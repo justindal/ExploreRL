@@ -180,6 +180,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				B9ECD2CB30239FA900B298C8 /* XCRemoteSwiftPackageReference "Gymnazo" */,
+				B9ECD2D030239FA900B298C8 /* XCRemoteSwiftPackageReference "mlx-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B954BC9B2ECA6A9B0081CE3F /* Products */;
@@ -563,6 +564,14 @@
 			requirement = {
 				branch = main;
 				kind = branch;
+			};
+		};
+		B9ECD2D030239FA900B298C8 /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/justindal/mlx-swift";
+			requirement = {
+				kind = exactVersion;
+				version = 0.33.2;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

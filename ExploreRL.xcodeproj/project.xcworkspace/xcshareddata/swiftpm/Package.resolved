@@ -1,5 +1,5 @@
 {
-  "originHash" : "8a313f273367d8d70649dec3a7b733b7c22b29b426e7ba70645567e209c0a8fd",
+  "originHash" : "dfc56041000b9964b60d076b6c7a5d93a39b2e3065806d035fae029495dfaddd",
   "pins" : [
     {
       "identity" : "gymnazo",
@@ -7,25 +7,16 @@
       "location" : "https://github.com/justindal/Gymnazo",
       "state" : {
         "branch" : "main",
-        "revision" : "e50155bfc68762ee50aaf98afc85e04b0a0788a6"
+        "revision" : "8f696e5514193cb0e572e9a8bae48dcd9a24d6aa"
       }
     },
     {
       "identity" : "mlx-swift",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/ml-explore/mlx-swift",
+      "location" : "https://github.com/justindal/mlx-swift",
       "state" : {
-        "revision" : "0bb916c67f4b9e5c682cbe02a42c701c93ab5021",
-        "version" : "0.31.6"
-      }
-    },
-    {
-      "identity" : "swift-argument-parser",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-argument-parser",
-      "state" : {
-        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
-        "version" : "1.8.2"
+        "revision" : "ba06e5ae4ccbf6c35aa1a1cfe9c4760843957663",
+        "version" : "0.33.2"
       }
     },
     {
