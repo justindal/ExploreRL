@@ -46,6 +46,9 @@ struct EnvView: View {
                 case .collection:
                     unavailableView(title: "No Frames Available")
 
+                case .depthArray:
+                    unavailableView(title: "No Preview Available")
+
                 #if canImport(CoreGraphics)
                     case .rgbArray(let image):
                         cgImageView(image)
