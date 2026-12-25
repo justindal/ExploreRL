@@ -221,7 +221,7 @@ extension DynamicProgrammingPage {
             Text(
                 "For large or unknown environments, we must turn to sampling-based methods like Monte Carlo, TD learning, and function approximation."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -262,7 +262,7 @@ extension DynamicProgrammingPage {
             Text(
                 "Understanding DP gives you the theoretical foundation to grasp why these sampling-based methods work and where their update rules come from."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 8)
         }
@@ -273,7 +273,7 @@ extension DynamicProgrammingPage {
             Text(method)
                 .fontWeight(.medium)
             Text(link)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
         }
     }

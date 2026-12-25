@@ -1,0 +1,37 @@
+import Gymnazo
+import SwiftUI
+
+struct TrainingStageView: View {
+    let id: String
+    let env: any Env
+    @Bindable var vm: TrainViewModel
+    let onEditSettings: () -> Void
+
+    var body: some View {
+        PosterStage(
+            poster: EnvironmentPoster(environmentID: id),
+            title: vm.runName(for: id),
+            activity: vm.runActivity(for: id),
+            reward: state.meanReward,
+            progress: state.progress(totalTimesteps: vm.trainingConfig(for: id).totalTimesteps)
+        ) {
+            TrainingStageHeader(id: id, env: env, vm: vm)
+        } sheet: {
+            TrainingRunDetails(id: id, env: env, vm: vm, onEditSettings: onEditSettings)
+        }
+        .task { vm.refreshSavedBestRewards() }
+    }
+
+    private var state: TrainingState { vm.trainingState(for: id) }
+}
+
+extension View {
+    @ViewBuilder
+    func withoutTopEdgeEffect() -> some View {
+        if #available(iOS 26, macOS 26, *) {
+            scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            self
+        }
+    }
+}

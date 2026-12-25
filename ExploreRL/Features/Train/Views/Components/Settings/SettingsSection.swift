@@ -30,7 +30,7 @@ struct SettingsSection<Content: View, Footer: View>: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let title {
                     Text(title)
-                        .font(.caption.weight(.semibold))
+                        .font(.app(.caption).weight(.semibold))
                         .foregroundStyle(.secondary)
                         .textCase(.uppercase)
                 }
@@ -41,7 +41,7 @@ struct SettingsSection<Content: View, Footer: View>: View {
 
                 if Footer.self != EmptyView.self {
                     footer
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(.secondary)
                 }
             }

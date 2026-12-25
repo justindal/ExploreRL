@@ -18,8 +18,15 @@ final class TrainViewModel {
     var renderSnapshots: [String: any Sendable] = [:]
     var reloadingEnvs: Set<String> = []
     var resettingEnvs: Set<String> = []
-    var trainingTasks: [String: Task<Void, Never>] = [:]
+    var trainingTasks: [String: Task<Void, Never>] = [:] {
+        didSet { TrainingActivity.shared.isTraining = !trainingTasks.isEmpty }
+    }
+    var trainingSegments: [String: Task<Void, any Error>] = [:]
+    var trainingDevice = TrainingDevice.gpu
     var isTrainingActive = true
+    var currentRunID: String?
+    var savedBestRewards: [String: Double] = [:]
+    @ObservationIgnored var backgroundTaskStorage: AnyObject?
     var invalidSettingsEnvs: Set<String> = []
     var unappliedSettingsEnvs: Set<String> = []
     var flushTasks: [String: Task<Void, Never>] = [:]
@@ -241,6 +248,7 @@ final class TrainViewModel {
             while !Task.isCancelled {
                 guard let self else { return }
                 self.flushAccumulator(for: id)
+                self.updateBackgroundTask()
                 try? await Task.sleep(for: .milliseconds(200))
             }
         }
@@ -259,6 +267,7 @@ final class TrainViewModel {
             task.cancel()
         }
         trainingTasks.removeAll()
+        currentRunID = nil
         flushTasks.removeAll()
         accumulators.removeAll()
         trainingTimings.removeAll()

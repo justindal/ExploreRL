@@ -65,7 +65,7 @@ extension OnboardingItem {
             id: 4,
             title: "Learn the concepts",
             subtitle:
-                "Use Explore to understand RL fundamentals, algorithms, and environments. Disable the tab in Settings if you are experienced!",
+                "Read short lessons on RL fundamentals, algorithms, and environments. You can hide them in Settings if you are experienced!",
             imageName: "ios-learn"
         ),
         OnboardingItem(

@@ -9,6 +9,8 @@ struct EvaluateView: View {
     @Binding var sessionToLoad: SavedSession?
     var onGoToLibrary: (() -> Void)?
     var usesWorkspaceNavigation: Bool
+    @Environment(\.usesPosters) private var usesPosters
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var viewModel = EvaluateViewModel()
     @State private var selectedSession: SavedSession?
     @State private var searchText = ""
@@ -29,11 +31,11 @@ struct EvaluateView: View {
 
     var body: some View {
         Group {
-            #if os(macOS)
-                macLayout
-            #else
-                mobileLayout
-            #endif
+            if usesWorkspaceNavigation {
+                workspaceLayout
+            } else {
+                sheetLayout
+            }
         }
         .onAppear {
             viewModel.loadSessions()
@@ -51,98 +53,56 @@ struct EvaluateView: View {
         }
     }
 
-    #if os(macOS)
-        private var macLayout: some View {
-            HSplitView {
-                VStack(spacing: 0) {
-                    TextField("Search agents", text: $searchText)
-                        .textFieldStyle(.roundedBorder)
-                        .padding(AppLayout.compactSpacing)
-
-                    Divider()
-
-                    browserContent
-                        .frame(
-                            maxWidth: .infinity,
-                            maxHeight: .infinity,
-                            alignment: .topLeading
-                        )
-                }
-                .frame(
-                    minWidth: 280,
-                    idealWidth: 340,
-                    maxWidth: 420,
-                    maxHeight: .infinity,
-                    alignment: .top
+    private var workspaceLayout: some View {
+        NavigationStack {
+            if let selectedSession {
+                EvaluateDetailView(
+                    session: selectedSession, vm: viewModel, showsCloseButton: false
                 )
-
-                NavigationStack {
-                    if let selectedSession {
-                        EvaluateDetailView(
-                            session: selectedSession,
-                            vm: viewModel,
-                            showsCloseButton: false
-                        )
-                    } else {
-                        ContentUnavailableView(
-                            "Select an Agent",
-                            systemImage: "play.square.stack",
-                            description: Text(
-                                "Choose a saved agent to configure and run an evaluation."
-                            )
-                        )
+                .id(selectedSession.id)
+                .runBarInset()
+                .toolbar {
+                    ToolbarItem(placement: .navigation) {
+                        Button("Agents", systemImage: "chevron.backward") {
+                            viewModel.stopEvaluation()
+                            self.selectedSession = nil
+                        }
+                        .tint(.primary)
                     }
                 }
-                .frame(
-                    minWidth: 540,
-                    maxWidth: .infinity,
-                    maxHeight: .infinity
-                )
+            } else {
+                browser
+                    .runBarInset()
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private var sheetLayout: some View {
+        NavigationStack {
+            browser
+                .runBarInset()
+        }
+        .sheet(item: $selectedSession) { session in
+            NavigationStack {
+                EvaluateDetailView(session: session, vm: viewModel)
+            }
+        }
+    }
+
+    private var browser: some View {
+        browserContent
             .navigationTitle("Evaluate")
-        }
-    #else
-        private var mobileLayout: some View {
-            Group {
-                if usesWorkspaceNavigation {
-                    NavigationStack {
-                        if let selectedSession {
-                            EvaluateDetailView(
-                                session: selectedSession, vm: viewModel, showsCloseButton: false
-                            )
-                            .toolbar {
-                                ToolbarItem(placement: .topBarLeading) {
-                                    Button("Agents", systemImage: "chevron.backward") {
-                                        viewModel.stopEvaluation()
-                                        self.selectedSession = nil
-                                    }
-                                }
-                            }
-                        } else {
-                            browserContent
-                                .navigationTitle("Evaluate")
-                                .searchable(text: $searchText, prompt: "Search agents")
-                        }
-                    }
-                } else {
-                    NavigationStack {
-                        browserContent
-                            .navigationTitle("Evaluate")
-                            .searchable(text: $searchText, prompt: "Search agents")
-                    }
-                    .sheet(item: $selectedSession) { session in
-                        NavigationStack {
-                            EvaluateDetailView(session: session, vm: viewModel)
-                        }
-                    }
-                }
-            }
-        }
-    #endif
+            .searchable(text: $searchText, prompt: "Search agents")
+    }
+
+    private var browserContent: some View {
+        browserResults
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(AppColor.paper)
+    }
 
     @ViewBuilder
-    private var browserContent: some View {
+    private var browserResults: some View {
         if viewModel.sessions.isEmpty {
             ContentUnavailableView {
                 Label("No Agents to Evaluate", systemImage: "play.square.stack")
@@ -153,30 +113,55 @@ struct EvaluateView: View {
                     Button("Go to Library") {
                         onGoToLibrary()
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.capsuleAction)
+                    .fixedSize()
                 }
             }
         } else if filteredSessions.isEmpty {
             ContentUnavailableView.search(text: searchText)
+        } else if usesPosters && horizontalSizeClass == .regular {
+            SessionPosterGrid(sessions: filteredSessions) { session in
+                Button {
+                    selectSession(session)
+                } label: {
+                    SessionPosterCard(session: session)
+                }
+                .accessibilityHint("Opens evaluation settings")
+            }
+        } else if usesPosters {
+            SessionShowcase(sessions: filteredSessions) { session, isFeatured in
+                Button {
+                    selectSession(session)
+                } label: {
+                    SessionShowcaseCard(
+                        session: session, isFeatured: isFeatured, showsPlayBadge: true)
+                }
+                .accessibilityHint("Opens evaluation settings")
+            }
         } else {
             sessionList
         }
     }
 
-    @ViewBuilder
     private var sessionList: some View {
         List {
-            ForEach(groupedSessions, id: \.algorithm) { group in
-                Section(group.algorithm) {
-                    ForEach(group.sessions) { session in
-                        EvaluateSessionRow(session: session) {
-                            selectSession(session)
-                        }
-                    }
+            if horizontalSizeClass == .compact {
+                sessionRows(filteredSessions)
+            } else {
+                ForEach(groupedSessions, id: \.algorithm) { group in
+                    Section(group.algorithm) { sessionRows(group.sessions) }
                 }
             }
         }
         .listStyle(evaluateListStyle)
+        .paperList()
+    }
+
+    private func sessionRows(_ sessions: [SavedSession]) -> some View {
+        ForEach(sessions) { session in
+            EvaluateSessionRow(session: session) { selectSession(session) }
+                .paperListRow()
+        }
     }
 
     private func selectSession(_ session: SavedSession) {

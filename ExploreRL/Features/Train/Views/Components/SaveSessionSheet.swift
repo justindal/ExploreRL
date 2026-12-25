@@ -6,7 +6,7 @@
 import SwiftUI
 
 struct SaveSessionSheet: View {
-    let environmentID: String
+    let environmentTitle: String
     let algorithmType: AlgorithmType
     let onSave: (String) async throws -> Void
 
@@ -23,7 +23,7 @@ struct SaveSessionSheet: View {
                 }
 
                 Section {
-                    LabeledContent("Environment", value: environmentID)
+                    LabeledContent("Environment", value: environmentTitle)
                     LabeledContent("Algorithm", value: algorithmType.rawValue)
                 }
 
@@ -31,7 +31,7 @@ struct SaveSessionSheet: View {
                     Section {
                         Text(errorMessage)
                             .foregroundStyle(.red)
-                            .font(.caption)
+                            .font(.app(.caption))
                     }
                 }
             }
@@ -50,10 +50,10 @@ struct SaveSessionSheet: View {
                 }
             }
             .onAppear {
-                let formatter = DateFormatter()
-                formatter.dateFormat = "MMM d, h:mm a"
-                name =
-                    "\(environmentID) - \(algorithmType.rawValue) - \(formatter.string(from: Date()))"
+                name = SessionName.suggested(
+                    for: environmentTitle,
+                    existing: SessionStorage.shared.listSessions().map(\.name)
+                )
             }
         }
     }

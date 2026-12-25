@@ -10,16 +10,27 @@ struct WorkspaceNavigationTests {
     func ipadSidebarSelectionKeepsTheCompactTrainingDestination() {
         var navigation = TrainNavigation()
         navigation.selectedEnvironmentID = "MetroRunner-v0"
-        let destination = IPadDestination(tab: .train, environmentID: navigation.selectedEnvironmentID)
+        let destination = WorkspaceDestination(tab: .train, environmentID: navigation.selectedEnvironmentID)
         #expect(destination == .environment("MetroRunner-v0"))
         #expect(destination.tab == .train)
         #expect(navigation.path == ["MetroRunner-v0"])
-        #expect(IPadDestination(tab: .library, environmentID: navigation.selectedEnvironmentID) == .tab(.library))
-        #expect(IPadDestination(tab: .train, environmentID: nil) == .tab(.train))
+        #expect(WorkspaceDestination(tab: .library, environmentID: navigation.selectedEnvironmentID) == .tab(.library))
+        #expect(WorkspaceDestination(tab: .train, environmentID: nil) == .tab(.train))
         #expect(AppTab(rawValue: "Train") == .train)
         #expect(AppTab(rawValue: "Evaluate") == .evaluate)
         #expect(AppTab(rawValue: "Home") == .home)
-        #expect(IPadDestination(tab: .home, environmentID: navigation.selectedEnvironmentID) == .tab(.home))
+        #expect(WorkspaceDestination(tab: .home, environmentID: navigation.selectedEnvironmentID) == .tab(.home))
+    }
+
+    @Test
+    @MainActor
+    func workspaceDestinationSurvivesStorage() {
+        let destinations =
+            AppTab.allCases.map(WorkspaceDestination.tab) + [.environment("MetroRunner-v0")]
+        for destination in destinations {
+            #expect(WorkspaceDestination(storageKey: destination.storageKey) == destination)
+        }
+        #expect(WorkspaceDestination(storageKey: "unknown") == nil)
     }
 
     @Test

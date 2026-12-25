@@ -72,7 +72,7 @@ extension SACPage {
             Text(
                 "This \"soft\" objective leads to policies that are stochastic by design, not just during training."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -127,7 +127,7 @@ extension SACPage {
             Text(
                 "This technique, called Clipped Double Q-Learning, was introduced in TD3 and adopted by SAC."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -155,7 +155,7 @@ extension SACPage {
             Text(
                 "This removes a sensitive hyperparameter and enables SAC to adapt exploration throughout training."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -190,11 +190,11 @@ extension SACPage {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Critic Loss:").fontWeight(.medium)
                     Text("Mean squared TD error using the soft Bellman backup:")
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(.secondary)
                     EquationBlock(text: "L_Q = E[ (Q(s,a) − y)² ]")
                     Text("where the soft target y is:")
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(.secondary)
                         .padding(.top, 2)
                     EquationBlock(text: "y = r + γ( min(Q₁⁻,Q₂⁻)(s′,a′) − α log π(a′|s′) )")
@@ -208,7 +208,7 @@ extension SACPage {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Actor Loss:").fontWeight(.medium)
                     Text("Maximize expected Q-value plus entropy:")
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(.secondary)
                     EquationBlock(text: "L_π = E[ α log π(a|s) − Q(s,a) ]")
                 }
@@ -216,7 +216,7 @@ extension SACPage {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Alpha Loss:").fontWeight(.medium)
                     Text("Adjusts temperature to match target entropy:")
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(.secondary)
                     EquationBlock(text: "L_α = E[ −α (log π(a|s) + H̄) ]")
                 }

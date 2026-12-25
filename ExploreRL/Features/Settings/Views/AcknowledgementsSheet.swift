@@ -56,16 +56,16 @@ struct AcknowledgementsSheet: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             Text(item.name)
-                                .font(.body.weight(.semibold))
+                                .font(.app(.body).weight(.semibold))
                             Spacer()
                             if item.url != nil {
                                 Image(systemName: "arrow.up.right")
-                                    .font(.caption)
+                                    .font(.app(.caption))
                                     .foregroundStyle(.secondary)
                             }
                         }
                         Text(item.description)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 2)

@@ -54,6 +54,8 @@ extension TrainViewModel {
         trainingPhases[id] = .preparing
         accumulators[id] = accumulator
         startFlushLoop(for: id)
+        currentRunID = id
+        beginBackgroundTask(for: id)
 
         trainingTasks[id] = Task { [weak self] in
             await self?.runTraining(
@@ -94,6 +96,8 @@ extension TrainViewModel {
         trainingPhases[id] = .preparing
         accumulators[id] = accumulator
         startFlushLoop(for: id)
+        currentRunID = id
+        beginBackgroundTask(for: id)
 
         let config = trainingConfig(for: id)
         trainingTasks[id] = Task { [weak self] in
@@ -142,6 +146,7 @@ extension TrainViewModel {
         td3Algorithms[id] = nil
         renderSnapshots[id] = nil
         updateTrainingState(for: id) { $0.reset() }
+        if currentRunID == id { currentRunID = nil }
         await reloadEnv(id: id)
     }
 
@@ -163,75 +168,25 @@ extension TrainViewModel {
             return
         }
 
-        var didBeginTraining = false
         defer {
-            if didBeginTraining {
-                Stream.gpu.synchronize()
-            }
             trainingTimings[id]?.pause(at: .now)
             flushAccumulator(for: id)
             stopFlushLoop(for: id)
             trainingTasks[id] = nil
             trainingPhases[id] = nil
+            updateBackgroundTask()
         }
 
-        let totalTimesteps = config.totalTimesteps
-        let renderEnabled = config.renderDuringTraining
-        let renderFPS = config.renderFPS
-
         do {
-            try Task.checkCancellation()
-            didBeginTraining = true
-            switch config.algorithm {
-            case .qLearning, .sarsa:
-                try await runTabularTraining(
-                    id: id,
-                    config: config,
-                    totalTimesteps: totalTimesteps,
-                    renderEnabled: renderEnabled,
-                    renderFPS: renderFPS,
-                    accumulator: accumulator
+            var resumes = isResuming
+            while true {
+                try Task.checkCancellation()
+                let device = trainingDevice
+                let isFinished = try await runSegment(
+                    for: id, config: config, accumulator: accumulator, isResuming: resumes, on: device
                 )
-            case .dqn:
-                try await runDQNTraining(
-                    id: id,
-                    config: config,
-                    totalTimesteps: totalTimesteps,
-                    renderEnabled: renderEnabled,
-                    renderFPS: renderFPS,
-                    isResuming: isResuming,
-                    accumulator: accumulator
-                )
-            case .ppo:
-                try await runPPOTraining(
-                    id: id,
-                    config: config,
-                    totalTimesteps: totalTimesteps,
-                    renderEnabled: renderEnabled,
-                    renderFPS: renderFPS,
-                    isResuming: isResuming,
-                    accumulator: accumulator
-                )
-            case .sac:
-                try await runSACTraining(
-                    id: id,
-                    config: config,
-                    totalTimesteps: totalTimesteps,
-                    renderEnabled: renderEnabled,
-                    renderFPS: renderFPS,
-                    isResuming: isResuming,
-                    accumulator: accumulator
-                )
-            case .td3:
-                try await runTD3Training(
-                    id: id,
-                    config: config,
-                    totalTimesteps: totalTimesteps,
-                    renderEnabled: renderEnabled,
-                    renderFPS: renderFPS,
-                    isResuming: isResuming,
-                    accumulator: accumulator
-                )
+                if isFinished { break }
+                resumes = true
             }
         } catch is CancellationError {
             updateTrainingState(for: id) { $0.status = .paused }
@@ -245,6 +200,116 @@ extension TrainViewModel {
 
         if trainingState(for: id).status == .training {
             updateTrainingState(for: id) { $0.status = .completed }
+        }
+    }
+
+    private func runSegment(
+        for id: String,
+        config: TrainingConfig,
+        accumulator: TrainingAccumulator,
+        isResuming: Bool,
+        on device: TrainingDevice
+    ) async throws -> Bool {
+        let segment = Task {
+            try await device.run {
+                try await self.runAlgorithm(
+                    for: id, config: config, accumulator: accumulator, isResuming: isResuming,
+                    renderEnabled: config.renderDuringTraining && device == .gpu
+                )
+            }
+        }
+        trainingSegments[id] = segment
+        defer { trainingSegments[id] = nil }
+        let result = await withTaskCancellationHandler {
+            await segment.result
+        } onCancel: {
+            segment.cancel()
+        }
+
+        try Task.checkCancellation()
+        if segment.isCancelled {
+            flushAccumulator(for: id)
+            return trainingState(for: id).currentTimestep >= config.totalTimesteps
+        }
+        try result.get()
+        return true
+    }
+
+    private func runAlgorithm(
+        for id: String,
+        config: TrainingConfig,
+        accumulator: TrainingAccumulator,
+        isResuming: Bool,
+        renderEnabled: Bool
+    ) async throws {
+        let totalTimesteps = config.totalTimesteps
+        let renderFPS = config.renderFPS
+
+        try Task.checkCancellation()
+        try await TrainingDevice.prepare {
+            try await self.prepareAlgorithm(for: id, config: config)
+        }
+        switch config.algorithm {
+        case .qLearning, .sarsa:
+            try await runTabularTraining(
+                id: id,
+                config: config,
+                totalTimesteps: totalTimesteps,
+                renderEnabled: renderEnabled,
+                renderFPS: renderFPS,
+                accumulator: accumulator
+            )
+        case .dqn:
+            try await runDQNTraining(
+                id: id,
+                config: config,
+                totalTimesteps: totalTimesteps,
+                renderEnabled: renderEnabled,
+                renderFPS: renderFPS,
+                isResuming: isResuming,
+                accumulator: accumulator
+            )
+        case .ppo:
+            try await runPPOTraining(
+                id: id,
+                config: config,
+                totalTimesteps: totalTimesteps,
+                renderEnabled: renderEnabled,
+                renderFPS: renderFPS,
+                isResuming: isResuming,
+                accumulator: accumulator
+            )
+        case .sac:
+            try await runSACTraining(
+                id: id,
+                config: config,
+                totalTimesteps: totalTimesteps,
+                renderEnabled: renderEnabled,
+                renderFPS: renderFPS,
+                isResuming: isResuming,
+                accumulator: accumulator
+            )
+        case .td3:
+            try await runTD3Training(
+                id: id,
+                config: config,
+                totalTimesteps: totalTimesteps,
+                renderEnabled: renderEnabled,
+                renderFPS: renderFPS,
+                isResuming: isResuming,
+                accumulator: accumulator
+            )
+        }
+    }
+
+    private func prepareAlgorithm(for id: String, config: TrainingConfig) async throws {
+        guard let env = env(for: id) else { throw TrainError.environmentNotLoaded }
+        switch config.algorithm {
+        case .qLearning, .sarsa: break
+        case .dqn: _ = try await dqnAlgorithm(for: id, env: env, config: config)
+        case .ppo: _ = try await ppoAlgorithm(for: id, env: env, config: config)
+        case .sac: _ = try await sacAlgorithm(for: id, env: env, config: config)
+        case .td3: _ = try await td3Algorithm(for: id, env: env, config: config)
         }
     }
 
@@ -274,7 +339,7 @@ extension TrainViewModel {
             let updateRule: TabularAgent.UpdateRule =
                 config.algorithm == .sarsa ? .sarsa : .qLearning
             let algorithmEnv = try await makeAlgorithmEnv(for: id)
-            agent = TabularAgent(
+            agent = try TabularAgent(
                 env: algorithmEnv,
                 updateRule: updateRule,
                 config: tabularConfig,

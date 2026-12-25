@@ -45,12 +45,12 @@ struct EnvironmentInfo: View {
     private func headerSection(env: any Env) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(env.spec?.displayName ?? env.spec?.id ?? "Unknown Environment")
-                .font(.title)
+                .font(.app(.title))
                 .fontWeight(.bold)
 
             if let category = env.spec?.category {
                 Text(category.rawValue)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
             }
         }
@@ -60,10 +60,10 @@ struct EnvironmentInfo: View {
     private func descriptionSection(_ description: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Description", systemImage: "text.alignleft")
-                .font(.headline)
+                .font(.app(.headline))
 
             Text(description)
-                .font(.body)
+                .font(.app(.body))
                 .foregroundStyle(.secondary)
         }
     }
@@ -72,7 +72,7 @@ struct EnvironmentInfo: View {
     private func specSection(env: any Env) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Specifications", systemImage: "list.bullet.rectangle")
-                .font(.headline)
+                .font(.app(.headline))
 
             LazyVGrid(
                 columns: [GridItem(.flexible()), GridItem(.flexible())],
@@ -108,10 +108,10 @@ struct EnvironmentInfo: View {
     private func specItem(label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(.secondary)
             Text(value)
-                .font(.body)
+                .font(.app(.body))
                 .fontWeight(.medium)
         }
     }
@@ -124,7 +124,7 @@ struct EnvironmentInfo: View {
                 systemImage: title.contains("Action")
                     ? "arrow.right.circle" : "eye.circle"
             )
-            .font(.headline)
+            .font(.app(.headline))
 
             VStack(alignment: .leading, spacing: 12) {
                 spaceTypeRow(space: space)
@@ -155,11 +155,11 @@ struct EnvironmentInfo: View {
     private func spaceTypeRow(space: any Space) -> some View {
         HStack {
             Text("Type")
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(.secondary)
             Spacer()
             Text(spaceTypeName(space))
-                .font(.body)
+                .font(.app(.body))
                 .fontWeight(.medium)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -171,11 +171,11 @@ struct EnvironmentInfo: View {
     private func spaceRow(label: String, value: String) -> some View {
         HStack {
             Text(label)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(.secondary)
             Spacer()
             Text(value)
-                .font(.body.monospaced())
+                .font(.app(.body).monospaced())
         }
     }
 

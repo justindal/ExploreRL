@@ -1,0 +1,98 @@
+import Gymnazo
+import SwiftUI
+
+struct TrainingWorkspaceStage<StageMenu: View>: View {
+    let id: String
+    let env: any Env
+    @Bindable var vm: TrainViewModel
+    let onOpenRun: (String) -> Void
+    @ViewBuilder let menu: StageMenu
+    @Environment(\.usesPosters) private var usesPosters
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(alignment: .top) {
+                TrainingStageTitle(
+                    id: id, vm: vm, color: ink,
+                    signal: usesPosters ? poster.signal : AppColor.brand)
+                Spacer(minLength: 16)
+                menu
+                    .menuStyle(.button)
+                    .buttonStyle(StageIconButtonStyle(ink: ink))
+                    .menuIndicator(.hidden)
+                    .labelStyle(.iconOnly)
+                    .fixedSize()
+            }
+            preview
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(.horizontal, 28)
+        .padding(.vertical, 20)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            TrainingDetailBar(id: id, vm: vm, onOpenRun: onOpenRun)
+            .environment(\.colorScheme, barColorScheme)
+            .frame(maxWidth: 400)
+            .padding(.horizontal, 28)
+            .padding(.bottom, 24)
+        }
+        .background { backdrop.ignoresSafeArea() }
+    }
+
+    @ViewBuilder
+    private var preview: some View {
+        if showsEnvironment {
+            GeometryReader { proxy in
+                EnvView(
+                    env: env,
+                    snapshot: vm.renderSnapshots[id],
+                    renderVersion: vm.trainingState(for: id).renderVersion
+                )
+                .environment(\.previewMaximumHeight, proxy.size.height)
+                .environment(\.previewMaximumScale, 2)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .id(id)
+            }
+        } else if usesPosters {
+            Color.clear
+        } else {
+            EnvironmentPosterArt(poster: poster)
+                .clipShape(.rect(cornerRadius: 30, style: .continuous))
+        }
+    }
+
+    @ViewBuilder
+    private var backdrop: some View {
+        if !usesPosters {
+            AppColor.paper
+        } else if showsEnvironment {
+            poster.background
+        } else {
+            EnvironmentPosterArt(poster: poster)
+        }
+    }
+
+    private var barColorScheme: ColorScheme {
+        guard usesPosters else { return colorScheme }
+        return poster.usesDarkInk ? .light : .dark
+    }
+
+    private var showsEnvironment: Bool { vm.trainingConfig(for: id).renderDuringTraining }
+
+    private var ink: Color { usesPosters ? poster.ink : AppColor.ink }
+
+    private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: id) }
+}
+
+private struct StageIconButtonStyle: ButtonStyle {
+    let ink: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.app(.body).weight(.semibold))
+            .foregroundStyle(ink)
+            .frame(width: 44, height: 44)
+            .background(ink.opacity(configuration.isPressed ? 0.24 : 0.14), in: .circle)
+            .contentShape(.circle)
+    }
+}

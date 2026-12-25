@@ -225,36 +225,10 @@ extension TrainViewModel {
         envValueContracts[id] = nil
     }
 
-    private func wrappedEnv(_ env: any Env, id: String) throws -> any Env {
-        let baseName = id.split(separator: "-").first.map(String.init) ?? id
-        guard baseName == "CarRacing" || baseName == "CarRacingDiscrete" else {
-            return env
-        }
-
-        let currentSettings = settings(for: id)
-        var wrapped: any Env = env
-
-        let grayscale = currentSettings["obs_grayscale"]?.boolValue ?? true
-        let resize = currentSettings["obs_resize"]?.boolValue ?? true
-        let size = max(32, min(96, currentSettings["obs_size"]?.intValue ?? 84))
-        let frameSkip = max(1, currentSettings["obs_frame_skip"]?.intValue ?? 2)
-        let frameStack = currentSettings["obs_frame_stack"]?.boolValue ?? true
-        let stackSize = max(1, currentSettings["obs_stack_size"]?.intValue ?? 4)
-        let paddingValue = currentSettings["obs_stack_padding"]?.stringValue ?? "reset"
-        let padding: FrameStackPadding = paddingValue == "zero" ? .zero : .reset
-
-        if frameSkip > 1 {
-            wrapped = try wrapped.frameSkipped(frameSkip)
-        }
-        if grayscale {
-            wrapped = try wrapped.grayscale(keepDim: false)
-        }
-        if resize, size != 96 {
-            wrapped = try wrapped.resized(to: (size, size))
-        }
-        if frameStack, stackSize > 1 {
-            wrapped = try wrapped.frameStacked(stackSize, paddingType: padding, stackAxis: -1)
-        }
-        return wrapped
+    private func wrappedEnv(_ env: sending any Env, id: String) throws -> sending any Env {
+        try ObservationWrappers.apply(
+            to: env,
+            settings: ObservationWrappers.settings(for: id, values: settings(for: id))
+        )
     }
 }

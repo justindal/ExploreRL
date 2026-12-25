@@ -1,0 +1,60 @@
+import SwiftUI
+
+struct SimplifiedSessionDetail: View {
+    let session: SavedSession
+    @Environment(\.environmentGoals) private var environmentGoals
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                header
+                    .padding(.horizontal, 20)
+                if session.trainingState.hasHistory {
+                    SessionRewardSummary(
+                        session: session, goal: environmentGoals[session.environmentID])
+                }
+                VStack(spacing: 0) {
+                    SessionFactList(facts: session.progressFacts + session.keySettings)
+                    Divider()
+                    allDetailsLink
+                }
+                .padding(.horizontal, 20)
+            }
+            .padding(.vertical, 8)
+        }
+        .background(AppColor.paper)
+        .toolbar {
+            #if os(iOS)
+                ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
+            #endif
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 14) {
+            EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: session.environmentID))
+                .frame(width: 76, height: 76)
+                .clipShape(.rect(cornerRadius: 19, style: .continuous))
+            SessionTitle(session: session)
+        }
+    }
+
+    private var allDetailsLink: some View {
+        NavigationLink {
+            SessionSettingsView(session: session, showsCharts: true)
+                .runBarInset()
+        } label: {
+            HStack {
+                Text("All charts and settings")
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .imageScale(.small)
+            }
+            .font(.app(.subheadline).weight(.semibold))
+            .foregroundStyle(AppColor.brand)
+            .frame(minHeight: 48)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+    }
+}

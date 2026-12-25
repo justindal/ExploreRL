@@ -1,0 +1,91 @@
+import Gymnazo
+import SwiftUI
+
+struct LiveRunStage: View {
+    let id: String
+    let vm: TrainViewModel
+    let isTraining: Bool
+    let showsEnvironment: Bool
+    @AppStorage(AppPreferenceKeys.liveHeroContent) private var preferred = LiveHeroContent.environment
+    @State private var snapshot: (any Sendable)?
+    @State private var curve = RewardCurve(steps: [], rewards: [])
+
+    init?(id: String?, vm: TrainViewModel) {
+        guard let id else { return nil }
+        let status = vm.trainingState(for: id).status
+        guard status == .training || status == .paused else { return nil }
+        self.id = id
+        self.vm = vm
+        isTraining = status == .training
+        showsEnvironment = vm.trainingConfig(for: id).renderDuringTraining
+    }
+
+    var body: some View {
+        Group {
+            switch content {
+            case .environment: environmentPreview
+            case .chart: chart
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .task(id: Sampling(id: id, content: content, isTraining: isTraining)) { await sample() }
+    }
+
+    @ViewBuilder
+    private var environmentPreview: some View {
+        if let snapshot, let env = vm.env(for: id) {
+            GeometryReader { proxy in
+                EnvView(env: env, snapshot: snapshot)
+                    .environment(\.previewMaximumHeight, proxy.size.height)
+                    .environment(\.previewMaximumScale, 2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .accessibilityElement()
+            .accessibilityLabel("Live environment")
+        } else {
+            placeholder("Waiting for the first frame")
+        }
+    }
+
+    @ViewBuilder
+    private var chart: some View {
+        if curve.average.count > 1 {
+            LiveRewardChart(curve: curve, goal: vm.env(for: id)?.spec?.rewardThreshold, poster: poster)
+        } else {
+            placeholder("The chart starts after two episodes")
+        }
+    }
+
+    private func placeholder(_ text: String) -> some View {
+        Text(text)
+            .font(.app(.subheadline).weight(.medium))
+            .foregroundStyle(poster.ink.opacity(0.75))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(poster.ink.opacity(0.08), in: .rect(cornerRadius: 20, style: .continuous))
+    }
+
+    private func sample() async {
+        repeat {
+            switch content {
+            case .environment:
+                snapshot = vm.renderSnapshots[id]
+            case .chart:
+                let state = vm.trainingState(for: id)
+                let latest = RewardCurve(steps: state.rewardStepHistory, rewards: state.rewardHistory)
+                if latest != curve { curve = latest }
+            }
+            try? await Task.sleep(for: content == .environment ? .milliseconds(50) : .seconds(1))
+        } while isTraining && !Task.isCancelled
+    }
+
+    private var content: LiveHeroContent { showsEnvironment ? preferred : .chart }
+
+    private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: id) }
+}
+
+private struct Sampling: Equatable {
+    let id: String
+    let content: LiveHeroContent
+    let isTraining: Bool
+}

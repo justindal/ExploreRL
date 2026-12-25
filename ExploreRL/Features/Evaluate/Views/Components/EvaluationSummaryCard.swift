@@ -2,42 +2,42 @@ import SwiftUI
 
 struct EvaluationSummaryCard: View {
     let state: EvaluationState
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let trainingReward: Double?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(state.status.summaryTitle, systemImage: state.status.summarySymbol)
-                .font(.headline)
-                .foregroundStyle(statusColor)
+        VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(state.status.summaryTitle)
+                    .font(.app(.subheadline).weight(.medium))
+                    .foregroundStyle(AppColor.secondaryInk)
+                Text(formatted(state.meanReward))
+                    .font(.system(size: 60, weight: .bold))
+                    .foregroundStyle(AppColor.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .contentTransition(.numericText())
+                Text(comparison)
+                    .font(.app(.subheadline))
+                    .foregroundStyle(AppColor.secondaryInk)
+            }
+            .monospacedDigit()
+            .accessibilityElement(children: .combine)
 
-            LazyVGrid(
-                columns: dynamicTypeSize.isAccessibilitySize
-                    ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 140))],
-                alignment: .leading,
-                spacing: 12
-            ) {
-                MetricCard(title: "Mean Reward", value: statistic(state.meanReward, deviation: state.stdReward))
-                MetricCard(title: "Best Reward", value: state.episodeRewards.max()?.formatted(.number.precision(.fractionLength(2))) ?? "—")
-                MetricCard(title: "Mean Length", value: statistic(state.meanLength, deviation: state.stdLength))
-                MetricCard(title: "Episodes", value: state.episodeRewards.count.formatted())
+            FactGrid {
+                FactView("Best", state.episodeRewards.max(), digits: 1)
+                FactView("Spread", state.stdReward.map { "± \(formatted($0))" } ?? "—")
+                FactView("Episode length", state.meanLength, digits: 0)
             }
         }
-        .padding(AppLayout.panelPadding)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: AppLayout.panelRadius))
+        .surfacePanel()
     }
 
-    private var statusColor: Color {
-        switch state.status {
-        case .completed: .green
-        case .failed: .red
-        default: .primary
-        }
+    private var comparison: String {
+        guard let trainingReward else { return "Average reward" }
+        return "Average reward, \(formatted(trainingReward)) in training"
     }
 
-    private func statistic(_ mean: Double?, deviation: Double?) -> String {
-        guard let mean else { return "—" }
-        let value = mean.formatted(.number.precision(.fractionLength(2)))
-        guard let deviation else { return value }
-        return "\(value) ± \(deviation.formatted(.number.precision(.fractionLength(2))))"
+    private func formatted(_ value: Double?) -> String {
+        value?.formatted(.number.precision(.fractionLength(1))) ?? "—"
     }
 }

@@ -6,7 +6,7 @@ import UIKit
 
 struct IOSRootView: View {
     @Bindable var trainViewModel: TrainViewModel
-    @Binding var envSpecs: [EnvSpec]
+    let envSpecs: [EnvSpec]
     @Binding var selectedTab: AppTab
     @Binding var sessionToLoad: SavedSession?
     @Binding var sessionToEvaluate: SavedSession?
@@ -14,11 +14,17 @@ struct IOSRootView: View {
     let showExploreTab: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @SceneStorage("ipadTrainInspectorVisible") private var showIPadSettingsInspector = false
+    @AppStorage(AppPreferenceKeys.showsTabLabels) private var showsTabLabels = true
     @State private var trainNavigation = TrainNavigation()
+    @State private var homePath = NavigationPath()
+
+    var body: some View {
+        layout
+            .readsInterfaceStyle()
+    }
 
     @ViewBuilder
-    var body: some View {
+    private var layout: some View {
         if horizontalSizeClass == .regular && verticalSizeClass == .regular {
             ipadLayout
         } else {
@@ -27,7 +33,7 @@ struct IOSRootView: View {
     }
 
     private var ipadLayout: some View {
-        IPadWorkspaceView(
+        WorkspaceView(
             trainViewModel: trainViewModel,
             selectedTab: $selectedTab,
             navigation: $trainNavigation,
@@ -35,13 +41,11 @@ struct IOSRootView: View {
             showExplore: showExploreTab
         ) {
             ipadDetail
-        }
-        .inspector(isPresented: ipadInspectorBinding) {
-            if let id = trainNavigation.selectedEnvironmentID {
-                TrainSettingsView(envID: id, vm: trainViewModel, showsDismissButton: false)
-                    .id(id)
-                    .inspectorColumnWidth(min: 300, ideal: 340, max: 420)
-            }
+                .currentRunBar(
+                    vm: trainViewModel,
+                    isEnabled: showsRunBar,
+                    onOpen: openRun
+                )
         }
     }
 
@@ -53,13 +57,7 @@ struct IOSRootView: View {
         case .library:
             libraryView
         case .train:
-            TrainView(
-                viewModel: trainViewModel,
-                envSpecs: $envSpecs,
-                sessionToLoad: $sessionToLoad,
-                navigation: $trainNavigation,
-                showSettingsInspector: $showIPadSettingsInspector
-            )
+            trainView
         case .evaluate:
             EvaluateView(
                 sessionToLoad: $sessionToEvaluate,
@@ -67,60 +65,87 @@ struct IOSRootView: View {
                 usesWorkspaceNavigation: true
             )
         case .explore:
-            ExploreView()
+            NavigationStack {
+                ExploreView()
+                    .runBarInset()
+                    .exploreDestinations()
+            }
         case .settings:
-            SettingsView()
+            NavigationStack { SettingsView().runBarInset() }
         }
     }
 
-    private var ipadInspectorBinding: Binding<Bool> {
-        Binding(
-            get: {
-                showIPadSettingsInspector && selectedTab == .train
-                    && trainNavigation.selectedEnvironmentID != nil
-            },
-            set: { showIPadSettingsInspector = $0 }
+    private var trainView: some View {
+        TrainView(
+            viewModel: trainViewModel,
+            envSpecs: envSpecs,
+            sessionToLoad: $sessionToLoad,
+            navigation: $trainNavigation
         )
     }
 
+    private var showsRunBar: Bool {
+        selectedTab != .train || trainNavigation.selectedEnvironmentID == nil
+    }
+
     private var tabLayout: some View {
-        TabView(selection: $selectedTab) {
-            if UIDevice.current.userInterfaceIdiom == .pad {
-                Tab("Home", systemImage: "house", value: AppTab.home) {
-                    NavigationStack {
-                        homeView
-                    }
-                }
+        TabView(selection: compactTab) {
+            Tab(value: AppTab.home) {
+                compactHome
+                    .currentRunBar(vm: trainViewModel, onOpen: openRun)
+            } label: {
+                CompactTabLabel(tab: .home, systemImage: "house", showsTitle: showsTabLabels)
             }
 
-            Tab("Library", systemImage: "books.vertical", value: AppTab.library) {
+            Tab(value: AppTab.train) {
+                trainView
+                    .currentRunBar(
+                        vm: trainViewModel,
+                        isEnabled: trainNavigation.selectedEnvironmentID == nil,
+                        onOpen: openRun
+                    )
+            } label: {
+                CompactTabLabel(tab: .train, systemImage: "waveform", showsTitle: showsTabLabels)
+            }
+
+            Tab(value: AppTab.library) {
                 libraryView
+                    .currentRunBar(vm: trainViewModel, onOpen: openRun)
+            } label: {
+                CompactTabLabel(tab: .library, systemImage: "archivebox", showsTitle: showsTabLabels)
             }
 
-            Tab("Train", systemImage: "brain", value: AppTab.train) {
-                TrainView(
-                    viewModel: trainViewModel,
-                    envSpecs: $envSpecs,
-                    sessionToLoad: $sessionToLoad,
-                    navigation: $trainNavigation
-                )
-            }
-
-            Tab("Evaluate", systemImage: "play.circle", value: AppTab.evaluate) {
+            Tab(value: AppTab.evaluate) {
                 makeEvaluateView {
                     selectedTab = .library
                 }
+                .currentRunBar(vm: trainViewModel, onOpen: openRun)
+            } label: {
+                CompactTabLabel(tab: .evaluate, systemImage: "play.circle", showsTitle: showsTabLabels)
             }
+        }
+        .tint(AppColor.brand)
+    }
 
-            if showExploreTab {
-                Tab("Explore", systemImage: "graduationcap", value: AppTab.explore) {
-                    ExploreView()
+    private var compactTab: Binding<AppTab> {
+        Binding(get: { selectedTab.compactTab }, set: { selectedTab = $0 })
+    }
+
+    private var compactHome: some View {
+        NavigationStack(path: $homePath) {
+            CompactHomeView(
+                envSpecs: envSpecs,
+                showsLearn: showExploreTab,
+                vm: trainViewModel,
+                actions: homeActions
+            )
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .explore: ExploreView(title: "Learn").runBarInset()
+                case .settings: SettingsView().runBarInset()
                 }
             }
-
-            Tab("Settings", systemImage: "gear", value: AppTab.settings) {
-                SettingsView()
-            }
+            .exploreDestinations()
         }
     }
 
@@ -133,20 +158,24 @@ struct IOSRootView: View {
     }
 
     private var homeView: some View {
-        HomeView(
-            envSpecs: envSpecs,
-            showExplore: showExploreTab,
-            onTrainEnvironment: { id in
-                trainNavigation.selectedEnvironmentID = id
-                selectedTab = .train
-            },
-            onOpenLibrary: { selectedTab = .library },
-            onOpenEvaluate: { selectedTab = .evaluate },
-            onOpenExplore: { selectedTab = .explore },
-            onOpenSettings: { selectedTab = .settings },
-            onLoadSession: loadSession,
-            onEvaluateSession: evaluateSession
+        WorkspaceHomeView(
+            envSpecs: envSpecs, showsLearn: showExploreTab, vm: trainViewModel,
+            actions: homeActions, openExplore: { selectedTab = .explore }
         )
+    }
+
+    private var homeActions: HomeActions {
+        HomeActions(
+            openEnvironment: openRun,
+            openLibrary: { selectedTab = .library },
+            continueTraining: loadSession,
+            evaluate: evaluateSession
+        )
+    }
+
+    private func openRun(_ id: String) {
+        trainNavigation.selectedEnvironmentID = id
+        selectedTab = .train
     }
 
     private func loadSession(_ session: SavedSession) {

@@ -111,6 +111,41 @@ struct TrainingLifecycleTests {
         #expect(vm.trainingState(for: id).currentTimestep == 0)
     }
 
+    @Test
+    @MainActor
+    func movingBetweenDevicesKeepsTheSameRunTraining() async throws {
+        let id = "CartPole"
+        let vm = TrainViewModel()
+        vm.updateTrainingConfig(for: id) {
+            $0.algorithm = .dqn
+            $0.totalTimesteps = 100_000
+            $0.renderDuringTraining = false
+            $0.dqn.learningStarts = 4
+            $0.dqn.bufferSize = 128
+            $0.dqn.batchSize = 4
+            $0.dqn.netArch = [16, 16]
+        }
+        await vm.loadEnv(id: id)
+        vm.startTraining(for: id)
+        try await waitForProgress(vm, id: id, after: 20)
+        let model = try #require(vm.dqnAlgorithms[id])
+        let task = try #require(vm.trainingTasks[id])
+
+        for device in [TrainingDevice.cpu, .gpu] {
+            let step = vm.trainingState(for: id).currentTimestep
+            vm.moveTraining(to: device)
+            #expect(vm.trainingState(for: id).status == .training)
+            try await waitForProgress(vm, id: id, after: step + 50)
+            #expect(vm.dqnAlgorithms[id] === model)
+            #expect(vm.trainingTasks[id] == task)
+            #expect(vm.currentRunID == id)
+        }
+
+        await vm.pauseTraining(for: id)
+        #expect(vm.trainingState(for: id).status == .paused)
+        #expect(vm.trainingSegments.isEmpty)
+    }
+
     @MainActor
     private func waitForProgress(_ vm: TrainViewModel, id: String, after timestep: Int) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(20))

@@ -51,7 +51,7 @@ extension MonteCarloPage {
             Text(
                 "Both converge to the true value function as the number of visits approaches infinity, but first-visit MC has more straightforward theoretical guarantees."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -106,7 +106,7 @@ extension MonteCarloPage {
                 Text(
                     "This ensures continual exploration while exploiting learned knowledge. As ε decays, the policy approaches optimal."
                 )
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
             }
@@ -170,7 +170,7 @@ extension MonteCarloPage {
             Text(
                 "Notice: returns are processed backwards, from episode end to start, computing G incrementally."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }

@@ -134,7 +134,7 @@ extension MultiArmedBanditsPage {
             Text(
                 "The key weakness: ε-greedy doesn't account for uncertainty. An arm pulled 1,000 times and an arm pulled 5 times get the same exploration probability."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }

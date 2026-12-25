@@ -28,7 +28,7 @@ struct RLLoopPage: View {
                     Text(
                         "The Markov property means the future depends only on the current state, not the history. All RL algorithms exploit this structure."
                     )
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
                     .padding(.top, 4)
                 }
@@ -55,7 +55,7 @@ struct RLLoopPage: View {
                     Text(
                         "Discrete observation spaces can use Q-tables. Continuous observations (images, sensors) require neural networks."
                     )
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
                     .padding(.top, 4)
                 }

@@ -91,7 +91,7 @@ extension DDPGPage {
             Text(
                 "These two ideas are what allow DDPG (and DQN) to train deep neural networks for RL without diverging."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -118,7 +118,7 @@ extension DDPGPage {
             Text(
                 "This is an off-policy gradient: the expectation is over states from the replay buffer, not the current policy's trajectory. This makes DDPG more sample-efficient than on-policy methods."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -196,7 +196,7 @@ extension DDPGPage {
             Text(
                 "Both actor and critic are updated every timestep using mini-batches from the replay buffer. Target networks are updated softly each step."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -232,7 +232,7 @@ extension DDPGPage {
             Text(
                 "Soft updates have become the standard for most actor-critic methods (DDPG, TD3, SAC). They're simpler and often more stable than tuning a hard-update frequency."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -329,7 +329,7 @@ extension DDPGPage {
             Text(
                 "These changes are small in code but large in impact; TD3 is often the preferred baseline over DDPG for continuous control benchmarks."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }

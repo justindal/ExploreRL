@@ -20,8 +20,11 @@ struct ExploreDocPage<Content: View>: View {
                     relatedTopicsSection
                 }
             }
+            .frame(maxWidth: AppLayout.contentMaxWidth, alignment: .leading)
+            .frame(maxWidth: .infinity)
             .padding()
         }
+        .background(AppColor.paper)
     }
 
     private var relatedTopicsSection: some View {
@@ -30,26 +33,26 @@ struct ExploreDocPage<Content: View>: View {
                 .padding(.top, 8)
 
             Text("Related Topics")
-                .font(.headline)
+                .font(.app(.headline))
 
             ForEach(relatedItems) { item in
                 NavigationLink(value: item) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.title)
-                                .font(.subheadline.weight(.medium))
+                                .font(.app(.subheadline).weight(.medium))
                                 .foregroundStyle(.primary)
                             Text(item.subtitle)
-                                .font(.caption)
+                                .font(.app(.caption))
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.caption)
+                            .font(.app(.caption))
                             .foregroundStyle(.tertiary)
                     }
                     .padding(10)
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+                    .background(AppColor.surface, in: .rect(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
             }

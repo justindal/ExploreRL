@@ -10,11 +10,18 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
+    var compactTab: AppTab {
+        switch self {
+        case .home, .explore, .settings: .home
+        case .library, .train, .evaluate: self
+        }
+    }
+
     var symbol: String {
         switch self {
         case .home: "house"
-        case .library: "books.vertical"
-        case .train: "brain"
+        case .library: "archivebox"
+        case .train: "waveform"
         case .evaluate: "play.circle"
         case .explore: "graduationcap"
         case .settings: "gear"

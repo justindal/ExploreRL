@@ -118,7 +118,7 @@ extension OptimizersPage {
             }
 
             Text("Common approach: start with 3e-4 for Adam, reduce if unstable.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 8)
         }
@@ -154,20 +154,20 @@ extension OptimizersPage {
             HStack(alignment: .top, spacing: 16) {
                 HStack(alignment: .top, spacing: 4) {
                     Text("✓")
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(.green)
                     Text(pros)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 HStack(alignment: .top, spacing: 4) {
                     Text("✗")
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(.red)
                     Text(cons)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -191,10 +191,10 @@ extension OptimizersPage {
                 Text("Typical configurations:").fontWeight(.medium)
                     .padding(.top, 8)
                 Text("DQN: Adam, lr=1e-4")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
                 Text("SAC: Adam, lr=3e-4 for actor and critics")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
             }
         }

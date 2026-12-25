@@ -19,7 +19,7 @@ struct InspectorPicker<Page: Hashable>: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .font(.subheadline.weight(.semibold))
+        .font(.app(.subheadline).weight(.semibold))
         .controlSize(.large)
         .frame(maxWidth: .infinity)
     }

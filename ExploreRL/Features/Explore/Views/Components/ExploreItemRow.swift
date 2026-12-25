@@ -14,11 +14,11 @@ struct ExploreItemRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(item.title)
-                .font(.body.weight(.semibold))
+                .font(.app(.body).weight(.semibold))
                 .lineLimit(1)
 
             Text(item.subtitle)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
 

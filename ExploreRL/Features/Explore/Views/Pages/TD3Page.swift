@@ -41,7 +41,7 @@ extension TD3Page {
             Text(
                 "DDPG works but is brittle: Q-values tend to overestimate, and the policy can exploit these errors, causing divergence. TD3 adds three fixes to address this."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }

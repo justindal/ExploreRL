@@ -5,6 +5,9 @@ struct LibraryView: View {
     var onLoad: (SavedSession) -> Void
     var onEvaluate: (SavedSession) -> Void
 
+    @Environment(\.environmentTitles) private var environmentTitles
+    @Environment(\.usesPosters) private var usesPosters
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var viewModel = LibraryViewModel()
     @State private var showImportPicker = false
     @State private var searchText = ""
@@ -18,6 +21,10 @@ struct LibraryView: View {
 
     private var groupedSessions: [(envID: String, sessions: [SavedSession])] {
         viewModel.groupedSessions(matching: searchText)
+    }
+
+    private var sessions: [SavedSession] {
+        viewModel.sortedAndFilteredSessions(matching: searchText)
     }
 
     private var noResultsDescription: String {
@@ -74,6 +81,7 @@ struct LibraryView: View {
     var body: some View {
         NavigationStack {
             sidebarContent
+                .runBarInset()
         }
         .onAppear {
             viewModel.loadSessions()
@@ -157,7 +165,7 @@ struct LibraryView: View {
         }
         .searchable(
             text: $searchText,
-            prompt: "Search sessions"
+            prompt: "Search agents"
         )
         .alert(
             "Rename Session",
@@ -202,74 +210,42 @@ struct LibraryView: View {
                     systemImage: "magnifyingglass",
                     description: Text(noResultsDescription)
                 )
+            } else if usesPosters && horizontalSizeClass == .regular {
+                SessionPosterGrid(sessions: groupedSessions.flatMap(\.sessions)) { session in
+                    NavigationLink(value: session.id) {
+                        SessionPosterCard(session: session)
+                    }
+                    .contextMenu { sessionActions(session) }
+                }
+            } else if usesPosters {
+                SessionShowcase(sessions: sessions) { session, isFeatured in
+                    NavigationLink(value: session.id) {
+                        SessionShowcaseCard(session: session, isFeatured: isFeatured)
+                    }
+                    .contextMenu { sessionActions(session) }
+                }
+                .refreshable { viewModel.loadSessions() }
             } else {
                 List {
-                    ForEach(groupedSessions, id: \.envID) { group in
-                        Section(group.envID) {
-                            ForEach(group.sessions) { session in
-                                NavigationLink(value: session.id) {
-                                    SavedSessionRow(session: session)
-                                }
-                                .swipeActions(
-                                    edge: .trailing,
-                                    allowsFullSwipe: true
-                                ) {
-                                    Button(role: .destructive) {
-                                        requestDelete(session)
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                }
-                                .contextMenu {
-                                    Button {
-                                        onLoad(session)
-                                    } label: {
-                                        Label(
-                                            "Load Session",
-                                            systemImage: "play.fill"
-                                        )
-                                    }
-                                    Button {
-                                        onEvaluate(session)
-                                    } label: {
-                                        Label(
-                                            "Evaluate",
-                                            systemImage: "checkmark.circle"
-                                        )
-                                    }
-                                    Button {
-                                        beginRenaming(session)
-                                    } label: {
-                                        Label(
-                                            "Rename",
-                                            systemImage: "pencil"
-                                        )
-                                    }
-                                    Button {
-                                        exportAndShare(session)
-                                    } label: {
-                                        Label(
-                                            "Export",
-                                            systemImage: "square.and.arrow.up"
-                                        )
-                                    }
-                                    Divider()
-                                    Button(role: .destructive) {
-                                        requestDelete(session)
-                                    } label: {
-                                        Label("Delete", systemImage: "trash")
-                                    }
-                                }
+                    if horizontalSizeClass == .compact {
+                        sessionRows(sessions)
+                    } else {
+                        ForEach(groupedSessions, id: \.envID) { group in
+                            Section(environmentTitles[group.envID] ?? group.envID) {
+                                sessionRows(group.sessions)
                             }
                         }
                     }
                 }
                 .listStyle(libraryListStyle)
+                .paperList()
                 .refreshable {
                     viewModel.loadSessions()
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppColor.paper)
         .navigationTitle("Library")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -318,6 +294,7 @@ struct LibraryView: View {
                     onRename: beginRenaming,
                     onDelete: { viewModel.delete(session: session) }
                 )
+                .runBarInset()
             } else {
                 ContentUnavailableView(
                     "Session Not Found",
@@ -327,9 +304,67 @@ struct LibraryView: View {
         }
     }
 
+    private func sessionRows(_ sessions: [SavedSession]) -> some View {
+        ForEach(sessions) { session in
+            NavigationLink(value: session.id) {
+                SavedSessionRow(session: session)
+            }
+            .navigationLinkIndicatorVisibility(.hidden)
+            .paperListRow()
+            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                Button("Delete", systemImage: "trash", role: .destructive) {
+                    requestDelete(session)
+                }
+            }
+            .contextMenu { sessionActions(session) }
+        }
+    }
+
+    @ViewBuilder
+    private func sessionActions(_ session: SavedSession) -> some View {
+        Button {
+            onLoad(session)
+        } label: {
+            Label(
+                "Keep Training",
+                systemImage: "play.fill"
+            )
+        }
+        Button {
+            onEvaluate(session)
+        } label: {
+            Label(
+                "Evaluate",
+                systemImage: "checkmark.circle"
+            )
+        }
+        Button {
+            beginRenaming(session)
+        } label: {
+            Label(
+                "Rename",
+                systemImage: "pencil"
+            )
+        }
+        Button {
+            exportAndShare(session)
+        } label: {
+            Label(
+                "Export",
+                systemImage: "square.and.arrow.up"
+            )
+        }
+        Divider()
+        Button(role: .destructive) {
+            requestDelete(session)
+        } label: {
+            Label("Delete", systemImage: "trash")
+        }
+    }
+
     private var libraryListStyle: some ListStyle {
         #if os(macOS)
-            return SidebarListStyle()
+            return InsetListStyle()
         #else
             return InsetGroupedListStyle()
         #endif

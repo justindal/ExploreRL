@@ -306,7 +306,7 @@ struct TrainSettingsView: View {
                 Text(
                     "Pause training to edit the next training segment."
                 )
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(.secondary)
             }
         }
@@ -350,7 +350,7 @@ struct TrainSettingsView: View {
             }
             if !canApplyTrainingConfig {
                 Text("Use a valid step target that includes the steps already trained.")
-                    .font(.caption).foregroundStyle(.red)
+                    .font(.app(.caption)).foregroundStyle(.red)
             }
         } footer: {
             Text("Pause to change the step target, visualization and supported learning settings. Algorithm, seed, network and environment stay fixed. Tuning preserves learned weights and history, and starts a fresh optimizer.")

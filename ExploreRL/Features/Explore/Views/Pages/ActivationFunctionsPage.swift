@@ -74,7 +74,7 @@ extension ActivationFunctionsPage {
             ])
 
             Text("In SAC, tanh squashes unbounded Gaussian samples to [-1, 1] for action bounds.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
         }
@@ -107,7 +107,7 @@ extension ActivationFunctionsPage {
             Text(
                 "In discrete action policies, softmax over Q-values or logits gives action probabilities."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -131,11 +131,11 @@ extension ActivationFunctionsPage {
                 .fontWeight(.medium)
                 .frame(width: 70, alignment: .leading)
             Text(range)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(.secondary)
                 .frame(width: 80, alignment: .leading)
             Text(use)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(.secondary)
         }
     }
@@ -145,14 +145,14 @@ extension ActivationFunctionsPage {
             VStack(alignment: .leading, spacing: 8) {
                 Text("DQN:").fontWeight(.medium)
                 Text("ReLU in hidden layers → Linear output (Q-values can be any real number)")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
             }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Discrete Policy:").fontWeight(.medium)
                 Text("ReLU in hidden layers → Softmax output (action probabilities)")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
             }
             .padding(.top, 8)
@@ -160,7 +160,7 @@ extension ActivationFunctionsPage {
             VStack(alignment: .leading, spacing: 8) {
                 Text("SAC (Continuous):").fontWeight(.medium)
                 Text("ReLU in hidden layers → Linear (mean) + Softplus (std) → Tanh squashing")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
             }
             .padding(.top, 8)

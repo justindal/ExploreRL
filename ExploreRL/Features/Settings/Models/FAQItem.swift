@@ -20,9 +20,9 @@ extension FAQItem {
                 "Tabular methods (Q-Learning, SARSA), Deep Q-Network (DQN), Soft Actor-Critic (SAC), Proximal Policy Optimization (PPO), and Twin Delayed DDPG (TD3). PPO provides stable on-policy learning, while SAC and TD3 do better in complex continuous control tasks."
         ),
         FAQItem(
-            question: "What is the Explore tab?",
+            question: "Where can I learn how this works?",
             answer:
-                "The Explore tab provides interactive, high-level overviews of reinforcement learning concepts and algorithms. You can toggle this tab on or off in Settings."
+                "On iPhone, open Learn on the Home page. On iPad and Mac, open Explore. Both hold interactive, high-level overviews of reinforcement learning concepts and algorithms, and you can hide them in Settings."
         ),
         FAQItem(
             question: "How do I train an agent?",
@@ -47,7 +47,7 @@ extension FAQItem {
         FAQItem(
             question: "Why is training slow?",
             answer:
-                "Training speed depends on the algorithm, environment complexity, and device hardware. Deep learning algorithms (DQN, SAC, PPO, TD3) use MLX for GPU acceleration. Try reducing buffer size or batch size if training is too slow, or use System Check in Settings to inspect live memory, thermal conditions and GPU computation."
+                "Training speed depends on the algorithm, environment complexity, and device hardware. Deep learning algorithms (DQN, SAC, PPO, TD3) use MLX for GPU acceleration. Try reducing buffer size or batch size if training is too slow, or turn off Render During Training. System Check in Settings measures how long training takes on this device and shows what is slowing it down."
         ),
         FAQItem(
             question: "What is MLX?",
