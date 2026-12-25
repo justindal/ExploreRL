@@ -8,21 +8,24 @@ struct TrainingStageView: View {
     let onEditSettings: () -> Void
 
     var body: some View {
-        PosterStage(
-            poster: EnvironmentPoster(environmentID: id),
-            title: vm.runName(for: id),
-            activity: vm.runActivity(for: id),
-            reward: state.meanReward,
+        StagePage(
+            poster: poster,
             progress: state.progress(totalTimesteps: vm.trainingConfig(for: id).totalTimesteps)
         ) {
             TrainingStageHeader(id: id, env: env, vm: vm)
         } sheet: {
             TrainingRunDetails(id: id, env: env, vm: vm, onEditSettings: onEditSettings)
+        } title: { scroll in
+            StageNavigationTitle(
+                poster: poster, title: vm.runName(for: id), activity: vm.runActivity(for: id),
+                reward: state.meanReward, scroll: scroll)
         }
         .task { vm.refreshSavedBestRewards() }
     }
 
     private var state: TrainingState { vm.trainingState(for: id) }
+
+    private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: id) }
 }
 
 extension View {

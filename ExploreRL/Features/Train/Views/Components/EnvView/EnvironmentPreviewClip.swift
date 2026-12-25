@@ -1,30 +1,42 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry var previewPinnedTop: CGFloat?
+    @Entry var previewTopBleed: CGFloat?
 }
 
 private struct EnvironmentPreviewClip: ViewModifier {
-    @Environment(\.previewPinnedTop) private var pinnedTop
+    @Environment(\.previewTopBleed) private var topBleed
 
     func body(content: Content) -> some View {
         content.mask {
-            GeometryReader { proxy in
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .padding(.top, hiddenHeight(in: proxy))
-            }
+            RoundedRectangle(cornerRadius: topBleed == nil ? 20 : 0, style: .continuous)
+                .padding(.top, -(topBleed ?? 0))
         }
     }
+}
 
-    private func hiddenHeight(in proxy: GeometryProxy) -> CGFloat {
-        guard let pinnedTop else { return 0 }
-        let overlap = pinnedTop - proxy.frame(in: .scrollView(axis: .vertical)).minY
-        return min(max(0, overlap), proxy.size.height)
+private struct PreviewTopBleed: ViewModifier {
+    @Environment(\.previewTopBleed) private var topBleed
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .top) {
+                LinearGradient(
+                    colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: topBleed ?? 0)
+                .allowsHitTesting(false)
+            }
+            .padding(.top, -(topBleed ?? 0))
     }
 }
 
 extension View {
     func environmentPreviewClip() -> some View {
         modifier(EnvironmentPreviewClip())
+    }
+
+    func bleedsIntoStage() -> some View {
+        modifier(PreviewTopBleed())
     }
 }
