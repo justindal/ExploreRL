@@ -9,6 +9,7 @@ struct LiveRunStage: View {
     @AppStorage(AppPreferenceKeys.liveHeroContent) private var preferred = LiveHeroContent.environment
     @State private var snapshot: (any Sendable)?
     @State private var curve = RewardCurve(steps: [], rewards: [])
+    @State private var pictureHeight: CGFloat?
 
     init?(id: String?, vm: TrainViewModel) {
         guard let id else { return nil }
@@ -27,21 +28,17 @@ struct LiveRunStage: View {
             case .chart: chart
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: Sampling(id: id, content: content, isTraining: isTraining)) { await sample() }
     }
 
     @ViewBuilder
     private var environmentPreview: some View {
         if let snapshot, let env = vm.env(for: id) {
-            GeometryReader { proxy in
-                EnvView(env: env, snapshot: snapshot)
-                    .environment(\.previewMaximumHeight, proxy.size.height)
-                    .environment(\.previewMaximumScale, 2)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .accessibilityElement()
-            .accessibilityLabel("Live environment")
+            EnvView(env: env, snapshot: snapshot)
+                .stageSky(poster.sky)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pictureHeight = $0 }
+                .accessibilityElement()
+                .accessibilityLabel("Live environment")
         } else {
             placeholder("Waiting for the first frame")
         }
@@ -51,6 +48,7 @@ struct LiveRunStage: View {
     private var chart: some View {
         if curve.average.count > 1 {
             LiveRewardChart(curve: curve, goal: vm.env(for: id)?.spec?.rewardThreshold, poster: poster)
+                .modifier(LivePanel(height: pictureHeight, poster: poster))
         } else {
             placeholder("The chart starts after two episodes")
         }
@@ -61,8 +59,7 @@ struct LiveRunStage: View {
             .font(.app(.subheadline).weight(.medium))
             .foregroundStyle(poster.ink.opacity(0.75))
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(poster.ink.opacity(0.08), in: .rect(cornerRadius: 20, style: .continuous))
+            .modifier(LivePanel(height: pictureHeight, poster: poster))
     }
 
     private func sample() async {
@@ -82,6 +79,30 @@ struct LiveRunStage: View {
     private var content: LiveHeroContent { showsEnvironment ? preferred : .chart }
 
     private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: id) }
+}
+
+private struct LivePanel: ViewModifier {
+    let height: CGFloat?
+    let poster: EnvironmentPoster
+
+    func body(content: Content) -> some View {
+        panel
+            .overlay {
+                content
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 20)
+            }
+            .stageSky(poster.ink.opacity(0.08))
+    }
+
+    @ViewBuilder
+    private var panel: some View {
+        if let height {
+            Color.clear.frame(height: height)
+        } else {
+            Color.clear.aspectRatio(1.5, contentMode: .fit)
+        }
+    }
 }
 
 private struct Sampling: Equatable {

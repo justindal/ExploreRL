@@ -43,6 +43,17 @@ enum EnvironmentPoster: CaseIterable {
         }
     }
 
+    var sky: Color {
+        switch self {
+        case .acrobot: Color(hex: 0x2B716C)
+        case .frozenLake: Color(hex: 0xE9F6FB)
+        case .blackjack: Color(hex: 0x226E51)
+        case .keyDoor: Color(hex: 0x3E2A4C)
+        case .metroRunner, .carRacing: Color(hex: 0xA3CDE4)
+        default: background
+        }
+    }
+
     var ink: Color {
         usesDarkInk ? Color(hex: 0x2A1C0A) : .white
     }

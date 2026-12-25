@@ -8,24 +8,22 @@ struct ModernWorkspaceHome: View {
     let openExplore: () -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                HomeHero(
-                    headline: story.headline, poster: story.poster,
-                    live: LiveRunStage(id: story.runID, vm: story.vm),
-                    openRun: actions.openEnvironment
-                ) {
-                    WorkspaceHeroBar(story: story, actions: actions)
-                        .frame(maxWidth: 440)
-                }
-                sheet
-                    .padding(.top, -HomeHero<EmptyView>.sheetOverlap)
+        StagePage(poster: story.poster) {
+            HomeHero(
+                headline: story.headline, poster: story.poster,
+                live: LiveRunStage(id: story.runID, vm: story.vm),
+                openRun: story.runID.map { id in { actions.openEnvironment(id) } }
+            ) {
+                WorkspaceHeroBar(story: story, actions: actions)
+                    .frame(maxWidth: 440)
             }
+        } sheet: {
+            sheet
+        } title: { scroll in
+            StageNavigationText(poster: story.poster, title: story.headline.title, scroll: scroll)
         }
         #if os(iOS)
             .navigationTitle("")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
         #else
             .navigationTitle("Home")
             .toolbar(removing: .title)
@@ -52,12 +50,6 @@ struct ModernWorkspaceHome: View {
             }
             .padding(.horizontal, 24)
         }
-        .padding(.vertical, 28)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            AppColor.paper,
-            in: .rect(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous)
-        )
     }
 
     private var agents: some View {

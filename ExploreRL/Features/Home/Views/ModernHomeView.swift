@@ -8,54 +8,23 @@ struct ModernHomeView: View {
     @Bindable var vm: TrainViewModel
     let home: HomeViewModel
     let actions: HomeActions
-    @State private var heroHeight = 0.0
-    @State private var scroll = StageScrollState()
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                HomeHero(
-                    headline: headline, poster: poster, live: LiveRunStage(id: runID, vm: vm),
-                    openRun: actions.openEnvironment
-                ) { heroBar }
-                    .onGeometryChange(for: Double.self) { $0.size.height } action: {
-                        heroHeight = $0 - HomeHero<EmptyView>.sheetOverlap
-                    }
-                sheet
-                    .padding(.top, -HomeHero<EmptyView>.sheetOverlap)
-            }
-        }
-        .onScrollGeometryChange(for: StageScrollState.self) { [heroHeight] geometry in
-            StageScrollState(
-                offset: geometry.contentOffset.y + geometry.contentInsets.top,
-                headerHeight: heroHeight
-            )
-        } action: { _, state in
-            scroll = state
-        }
-        .withoutTopEdgeEffect()
-        .overlay(alignment: .top) {
-            StageNavigationBackground(poster: poster, progress: 0, scroll: scroll)
+        StagePage(poster: poster) {
+            HomeHero(
+                headline: headline, poster: poster, live: LiveRunStage(id: runID, vm: vm),
+                openRun: runID.map { id in { actions.openEnvironment(id) } }
+            ) { heroBar }
+        } sheet: {
+            sheet
+        } title: { scroll in
+            StageNavigationText(poster: poster, title: headline.title, scroll: scroll)
         }
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text(headline.title)
-                    .font(.app(.headline))
-                    .foregroundStyle(navigationInk)
-                    .lineLimit(1)
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                    .opacity(scroll.title)
-                    .accessibilityHidden(scroll.title == 0)
-            }
             ToolbarItem(placement: .primaryAction) {
-                HomeSettingsLink(color: navigationInk)
+                HomeSettingsLink(color: .primary)
             }
         }
-        #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbarColorScheme(navigationColorScheme, for: .navigationBar)
-        #endif
     }
 
     @ViewBuilder
@@ -104,12 +73,6 @@ struct ModernHomeView: View {
                 .padding(.horizontal, AppLayout.spacing)
             }
         }
-        .padding(.vertical, 26)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            AppColor.paper,
-            in: .rect(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous)
-        )
     }
 
     private var agents: some View {
@@ -160,14 +123,6 @@ struct ModernHomeView: View {
     private var suggestion: EnvSpec? {
         let shown = runID ?? (home.sessions.isEmpty ? firstSpec?.id : nil)
         return home.suggestion(in: envSpecs, currentRunID: shown)
-    }
-
-    private var isOverSheet: Bool { scroll.sheet > 0.5 }
-
-    private var navigationInk: Color { isOverSheet ? AppColor.ink : poster.ink }
-
-    private var navigationColorScheme: ColorScheme? {
-        isOverSheet ? nil : (poster.usesDarkInk ? .light : .dark)
     }
 
     private func spec(for id: String) -> EnvSpec? {

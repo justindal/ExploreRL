@@ -10,9 +10,6 @@ struct LiveRewardChart: View {
         let goal = goal.flatMap { curve.isWithinReach($0) ? $0 : nil }
         let range = averageRange(including: goal)
         VStack(alignment: .leading, spacing: 8) {
-            Text("Average over the last 100 episodes")
-                .font(.app(.caption).weight(.medium))
-                .foregroundStyle(poster.ink.opacity(0.8))
             Chart {
                 ForEach(curve.average) { point in
                     AreaMark(
@@ -49,9 +46,10 @@ struct LiveRewardChart: View {
             .chartYScale(domain: range)
             .animation(.smooth, value: range)
             .animation(.smooth, value: horizontalRange)
+            Text("Average over the last 100 episodes")
+                .font(.app(.caption).weight(.medium))
+                .foregroundStyle(poster.ink.opacity(0.8))
         }
-        .padding(16)
-        .background(poster.ink.opacity(0.08), in: .rect(cornerRadius: 20, style: .continuous))
     }
 
     private func averageRange(including goal: Double?) -> ClosedRange<Double> {
