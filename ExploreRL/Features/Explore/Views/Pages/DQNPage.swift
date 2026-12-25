@@ -64,7 +64,7 @@ extension DQNPage {
             Text(
                 "This design is efficient: one forward pass gives Q-values for all actions, enabling fast argmax for action selection."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -89,7 +89,7 @@ extension DQNPage {
             EquationBlock(text: "Target: y = r + γ max Q⁻(s′, a′)")
 
             Text("This decouples the target from rapid changes, stabilizing learning.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
         }
@@ -137,7 +137,7 @@ extension DQNPage {
             }
 
             Text("Some implementations use Huber loss instead of MSE for robustness to outliers.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
         }
@@ -173,7 +173,7 @@ extension DQNPage {
             Text(
                 "Some implementations use soft updates (θ⁻ ← τθ + (1−τ)θ⁻) instead of hard periodic copies, but the original DQN uses hard updates every C steps."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -193,7 +193,7 @@ extension DQNPage {
             Text(
                 "Example: with 1M steps and exploration_fraction=0.1, ε decays from 1.0 to 0.01 over the first 100K steps, then stays at 0.01."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }

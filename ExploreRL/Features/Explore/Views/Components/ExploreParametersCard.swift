@@ -32,14 +32,14 @@ private struct ExploreParameterRow: View {
                 Text(parameter.name).fontWeight(.medium)
                 Spacer()
                 Text(parameter.typical)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 2)
                     .background(.quaternary, in: Capsule())
             }
             Text(parameter.description)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
         }
     }

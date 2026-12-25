@@ -264,39 +264,26 @@ struct TrainingChart: View {
         let display = sampled(from: data)
         let average =
             showAverage
-            ? rollingAverage(of: display, averageWindow: averageWindow)
+            ? sampled(from: rollingAverage(of: data, averageWindow: averageWindow))
             : []
         let yDomain = domain(for: display, scaleMode: scaleMode)
         return PreparedData(display: display, average: average, yDomain: yDomain)
     }
 
     private static func sampled(from values: [TrainingChartPoint]) -> [TrainingChartPoint] {
-        let maxPoints = Self.maxDisplayPoints
-        guard values.count > maxPoints, values.count > 2 else { return values }
+        guard values.count > Self.maxDisplayPoints else { return values }
 
-        let bucketCount = max(1, (maxPoints - 2) / 2)
-        let inner = Array(values.dropFirst().dropLast())
-        guard !inner.isEmpty else { return values }
-
+        let size = ChartScale.bucketSize(
+            count: values.count, maximumBuckets: Self.maxDisplayPoints / 2)
         var result: [TrainingChartPoint] = []
-        result.reserveCapacity(maxPoints)
-        if let first = values.first {
-            result.append(first)
-        }
+        result.reserveCapacity(Self.maxDisplayPoints)
 
-        let bucketSize = Double(inner.count) / Double(bucketCount)
-        for bucket in 0..<bucketCount {
-            let start = Int((Double(bucket) * bucketSize).rounded(.down))
-            var end = Int((Double(bucket + 1) * bucketSize).rounded(.down))
-            if bucket == bucketCount - 1 {
-                end = inner.count
-            }
-            guard start < end else { continue }
-
-            var minPoint = inner[start]
-            var maxPoint = inner[start]
+        for start in stride(from: 0, to: values.count, by: size) {
+            let end = min(start + size, values.count)
+            var minPoint = values[start]
+            var maxPoint = values[start]
             for index in start..<end {
-                let point = inner[index]
+                let point = values[index]
                 if point.value < minPoint.value {
                     minPoint = point
                 }
@@ -336,9 +323,8 @@ struct TrainingChart: View {
         of values: [TrainingChartPoint],
         averageWindow: Int
     ) -> [TrainingChartPoint] {
-        guard values.count > 1 else { return [] }
-        let window = min(averageWindow, values.count / 2)
-        guard window > 1 else { return [] }
+        guard values.count > 1, averageWindow > 1 else { return [] }
+        let window = averageWindow
         var result: [TrainingChartPoint] = []
         result.reserveCapacity(values.count)
         var windowSum = 0.0
@@ -378,8 +364,7 @@ struct TrainingChart: View {
                 let delta = max(1e-6, abs(low) * 0.05)
                 return (low - delta)...(high + delta)
             }
-            let padding = (high - low) * 0.05
-            return (low - padding)...(high + padding)
+            return ChartScale.values(covering: low, high)
         }
     }
 

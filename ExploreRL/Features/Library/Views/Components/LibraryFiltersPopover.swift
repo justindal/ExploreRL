@@ -15,7 +15,7 @@ struct LibraryFiltersPopover: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Filter Algorithms")
-                    .font(.headline)
+                    .font(.app(.headline))
 
                 ForEach(AlgorithmFilter.allCases) { filter in
                     Toggle(filter.rawValue, isOn: algorithmBinding(for: filter))

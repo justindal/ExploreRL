@@ -6,11 +6,10 @@ struct EvaluationResults: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             Text("Episode Results")
-                .font(.headline)
+                .font(.app(.headline))
             episodesSection
         }
-        .padding()
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+        .surfacePanel()
     }
 
     @ViewBuilder
@@ -21,7 +20,7 @@ struct EvaluationResults: View {
                 Text("Reward").frame(maxWidth: .infinity, alignment: .leading)
                 Text("Length").frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 4)
 
@@ -41,7 +40,7 @@ struct EvaluationResults: View {
                         Spacer()
                     }
                 }
-                .font(.subheadline.monospacedDigit())
+                .font(.app(.subheadline).monospacedDigit())
                 .padding(.horizontal, 4)
                 .padding(.vertical, 6)
 

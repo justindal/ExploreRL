@@ -80,7 +80,7 @@ extension A2CPage {
             Text(
                 "The advantage subtracts the state baseline V(s) from the return, centering the learning signal and significantly reducing variance."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -137,7 +137,7 @@ extension A2CPage {
             Text(
                 "The Critic is trained with MSE to predict these n-step returns, and its gradients are kept separate from the Actor (no gradient flow from Critic to Actor through shared layers)."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -201,7 +201,7 @@ extension A2CPage {
             Text(
                 "In practice, A2C is often preferred for its simpler implementation, better GPU utilization, and comparable performance. Most modern frameworks implement A2C, not A3C."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -299,7 +299,7 @@ extension A2CPage {
             Text(
                 "Understanding A2C makes PPO straightforward: PPO is A2C plus a safeguard that limits how much the policy can change in a single update, trading a small amount of simplicity for a large gain in stability."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }

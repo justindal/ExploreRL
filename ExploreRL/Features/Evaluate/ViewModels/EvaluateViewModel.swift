@@ -48,9 +48,13 @@ final class EvaluateViewModel {
             )
 
             let checkpointDir = checkpointDirectory ?? storage.checkpointDirectory(for: session.id)
-            let nextValueEnv = try await makeValueEnv(for: session)
-            try checkLoad(requestID)
-            valueEnv = nextValueEnv
+            if !ObservationWrappers.isActive(
+                for: session.environmentID, values: session.envSettings)
+            {
+                let nextValueEnv = try await makeValueEnv(for: session)
+                try checkLoad(requestID)
+                valueEnv = nextValueEnv
+            }
 
             env = previewEnv
 
@@ -242,10 +246,10 @@ final class EvaluateViewModel {
             for: session.environmentID,
             settings: session.envSettings
         )
-        for _ in 0..<episodes {
+        for episode in 0..<episodes {
             try Task.checkCancellation()
             var observation = try await environment.reset(
-                seed: resetSeed,
+                seed: episode == 0 ? resetSeed : nil,
                 options: resetOptions
             ).observation
             var reward = 0.0
@@ -351,10 +355,10 @@ final class EvaluateViewModel {
         let settings = session.envSettings
         let options = try envOptions(for: envID, settings: settings)
         let maxSteps = frozenLakeMaxSteps(for: envID, settings: settings)
-        var env = try await Gymnazo.make(
-            envID,
-            maxEpisodeSteps: maxSteps,
-            options: options
+        let wrappers = ObservationWrappers.settings(for: envID, values: settings)
+        var env = try ObservationWrappers.apply(
+            to: try await Gymnazo.make(envID, maxEpisodeSteps: maxSteps, options: options),
+            settings: wrappers
         )
         env.renderMode = .human
         return ConfiguredEnv(

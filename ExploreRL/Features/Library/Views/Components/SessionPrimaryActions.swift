@@ -5,7 +5,6 @@ struct SessionPrimaryActions: View {
     let onEvaluate: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .body) private var accessibleLabelHeight = 44
 
     var body: some View {
         Group {
@@ -15,74 +14,24 @@ struct SessionPrimaryActions: View {
                     evaluateButton
                 }
             } else {
-                Grid(horizontalSpacing: 12) {
-                    GridRow {
-                        loadButton
-                        evaluateButton
-                    }
+                HStack(spacing: 10) {
+                    loadButton
+                    evaluateButton
+                        .frame(maxWidth: 148)
                 }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .controlSize(.large)
-        .multilineTextAlignment(.center)
-        .modify { content in
-            if #available(iOS 26.0, macOS 26.0, *) {
-                GlassEffectContainer(spacing: 14) { content }
-            } else {
-                content
-            }
-        }
     }
 
     private var loadButton: some View {
-        Button {
-            onLoad()
-        } label: {
-            Label("Load in Training", systemImage: "play.fill")
-                .frame(
-                    maxWidth: .infinity,
-                    minHeight: dynamicTypeSize.isAccessibilitySize ? accessibleLabelHeight : nil,
-                    maxHeight: .infinity
-                )
-        }
-        .modify { button in
-            if #available(iOS 26.0, macOS 26.0, *) {
-                button
-                    .buttonStyle(.glass(.regular.tint(.blue).interactive()))
-                    #if os(macOS)
-                        .tint(.blue)
-                    #endif
-            } else {
-                button.buttonStyle(.borderedProminent)
-            }
-        }
+        Button("Keep Training", systemImage: "play.fill", action: onLoad)
+            .buttonStyle(.capsuleAction)
     }
 
     private var evaluateButton: some View {
-        Button {
-            onEvaluate()
-        } label: {
-            Label("Evaluate", systemImage: "checkmark.circle")
-                .frame(
-                    maxWidth: .infinity,
-                    minHeight: dynamicTypeSize.isAccessibilitySize ? accessibleLabelHeight : nil,
-                    maxHeight: .infinity
-                )
-        }
-        .modify { button in
-            if #available(iOS 26.0, macOS 26.0, *) {
-                button
-                    .buttonStyle(.glass(.regular.tint(.green).interactive()))
-                    #if os(macOS)
-                        .tint(.green)
-                    #endif
-            } else {
-                button
-                    .buttonStyle(.borderedProminent)
-                    .tint(.green)
-            }
-        }
+        Button("Evaluate", action: onEvaluate)
+            .buttonStyle(.quietCapsuleAction)
     }
 }
 

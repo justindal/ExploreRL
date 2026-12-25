@@ -119,7 +119,7 @@ struct HyperparametersSection: View {
 
             if let desc = def.description {
                 Text(desc)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(.secondary)
             }
         }
@@ -157,7 +157,7 @@ struct HyperparametersSection: View {
 
             if let desc = def.description {
                 Text(desc)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(.secondary)
             }
         }
@@ -195,7 +195,7 @@ struct HyperparametersSection: View {
 
             if let desc = def.description {
                 Text(desc)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(.secondary)
             }
         }
@@ -222,7 +222,7 @@ struct HyperparametersSection: View {
 
             if let desc = def.description {
                 Text(desc)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(.secondary)
             }
         }
@@ -286,13 +286,13 @@ struct HyperparametersSection: View {
 
             if let validationMessage {
                 Text(validationMessage)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(.red)
             }
 
             if let desc = def.description {
                 Text(desc)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(.secondary)
             }
         }

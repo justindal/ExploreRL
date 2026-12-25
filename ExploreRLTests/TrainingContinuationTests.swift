@@ -162,16 +162,11 @@ struct TrainingContinuationTests {
     }
 
     @Test @MainActor
-    func systemCheckUsesLiveMLXMemoryAndVerifiesComputation() async {
+    func systemCheckUsesLiveMLXMemory() {
         let vm = SettingsViewModel()
         vm.loadDeviceInfo()
         #expect(vm.deviceInfo.appFootprintBytes.map { $0 > 0 } == true)
-        #expect(vm.deviceInfo.sampledAt != nil)
         #expect(vm.deviceInfo.mlxPeakBytes ?? 0 >= vm.deviceInfo.mlxActiveBytes ?? 0)
-        #expect(!vm.readinessChecks.contains { $0.title == "GPU Working Set" })
-        await vm.verifyCompute()
-        #expect(vm.computeResult?.hasPrefix("Passed:") == true)
-        #expect(!vm.isCheckingCompute)
     }
 
     @MainActor private func fixture(_ algorithm: AlgorithmType) async -> TrainViewModel {

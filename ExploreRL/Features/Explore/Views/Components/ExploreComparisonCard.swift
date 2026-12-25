@@ -44,7 +44,7 @@ struct ExploreComparisonCard: View {
 
                 if let footer {
                     Text(footer)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(.secondary)
                         .padding(.top, 4)
                 }
@@ -66,19 +66,19 @@ private struct ExploreComparisonRow: View {
             HStack(alignment: .top, spacing: 16) {
                 HStack(alignment: .top, spacing: 4) {
                     Text("\(leftTitle):")
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(.secondary)
                     Text(left)
-                        .font(.caption)
+                        .font(.app(.caption))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 HStack(alignment: .top, spacing: 4) {
                     Text("\(rightTitle):")
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(.secondary)
                     Text(right)
-                        .font(.caption)
+                        .font(.app(.caption))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

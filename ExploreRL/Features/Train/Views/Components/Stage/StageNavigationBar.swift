@@ -1,0 +1,88 @@
+import SwiftUI
+
+struct StageScrollState: Equatable {
+    var title: Double = 0
+    var sheet: Double = 0
+
+    init() {}
+
+    init(offset: Double, headerHeight: Double) {
+        title = Self.progress(offset, from: 28, length: 32)
+        sheet = headerHeight > 0 ? Self.progress(offset, from: headerHeight - 6, length: 24) : 0
+    }
+
+    private static func progress(_ offset: Double, from start: Double, length: Double) -> Double {
+        min(1, max(0, (offset - start) / length))
+    }
+}
+
+struct StageNavigationTitle: View {
+    let poster: EnvironmentPoster
+    let title: String
+    let activity: String
+    let reward: Double?
+    let scroll: StageScrollState
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Text(title)
+                .font(.headline)
+            Text(subtitle)
+                .font(.caption.weight(.medium))
+                .monospacedDigit()
+                .opacity(0.75)
+                .contentTransition(.numericText())
+        }
+        .lineLimit(1)
+        .foregroundStyle(isOverSheet ? AppColor.ink : poster.ink)
+        .animation(.smooth(duration: 0.25), value: isOverSheet)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .opacity(scroll.title)
+        .offset(y: (1 - scroll.title) * 14)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var subtitle: String {
+        guard isOverSheet, let reward else {
+            return activity
+        }
+        return "Average \(reward.rewardText)"
+    }
+
+    private var isOverSheet: Bool { scroll.sheet > 0.5 }
+}
+
+struct StageNavigationBackground: View {
+    let poster: EnvironmentPoster
+    let progress: Double
+    let scroll: StageScrollState
+
+    var body: some View {
+        Color.clear
+            .frame(height: 6)
+            .frame(maxWidth: .infinity)
+            .background {
+                ZStack {
+                    poster.background
+                    AppColor.paper.opacity(scroll.sheet)
+                }
+                .ignoresSafeArea(edges: .top)
+            }
+            .overlay(alignment: .bottom) { progressLine }
+            .opacity(scroll.title)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private var progressLine: some View {
+        Rectangle()
+            .fill(AppColor.ink.opacity(0.1))
+            .overlay {
+                Rectangle()
+                    .fill(AppColor.brand)
+                    .scaleEffect(x: min(1, max(0, progress)), anchor: .leading)
+            }
+            .frame(height: 2)
+            .opacity(scroll.sheet)
+    }
+}

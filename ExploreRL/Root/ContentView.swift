@@ -8,34 +8,19 @@ import SwiftUI
 struct ContentView: View {
     @State private var trainViewModel = TrainViewModel()
     @State private var envSpecs: [EnvSpec] = []
+    @State private var sessionToLoad: SavedSession?
     @State private var sessionToEvaluate: SavedSession?
     @State private var pendingImportURLs: [URL] = []
     @State private var showOnboarding = false
 
     #if os(macOS)
-        @SceneStorage("trainInspectorVisible") private var showTrainSettingsInspector = true
-        @State private var selectedSidebarDestination: RootDestination = .home
-        @SceneStorage("sidebarDestination") private var storedSidebarDestination = "home"
-        @State private var trainLoadError: String?
-        @State private var isLoadingTrainSession = false
-        @State private var environmentSearchText = ""
-
-        private func restoreSidebarDestination() {
-            if let dest = RootDestination.fromStorageKey(storedSidebarDestination) {
-                switch dest {
-                case .explore where !showExploreTab:
-                    selectedSidebarDestination = .home
-                    storedSidebarDestination = RootDestination.home.storageKey
-                default:
-                    selectedSidebarDestination = dest
-                }
-            }
-        }
+        @State private var selectedTab: AppTab = .home
+        @State private var navigation = TrainNavigation()
+        @SceneStorage("sidebarDestination") private var storedDestination = "home"
     #else
         @Environment(\.scenePhase) private var scenePhase
-        @SceneStorage("selectedTab") private var selectedTab: AppTab = .train
+        @SceneStorage("selectedTab") private var selectedTab: AppTab = .home
         @State private var selectedIPadTab: AppTab = .home
-        @State private var sessionToLoad: SavedSession?
 
         private var mobileTab: Binding<AppTab> {
             UIDevice.current.userInterfaceIdiom == .pad ? $selectedIPadTab : $selectedTab
@@ -52,7 +37,7 @@ struct ContentView: View {
             #else
                 IOSRootView(
                     trainViewModel: trainViewModel,
-                    envSpecs: $envSpecs,
+                    envSpecs: envSpecs,
                     selectedTab: mobileTab,
                     sessionToLoad: $sessionToLoad,
                     sessionToEvaluate: $sessionToEvaluate,
@@ -65,18 +50,27 @@ struct ContentView: View {
             guard url.pathExtension.lowercased() == "xrlsession" else { return }
             pendingImportURLs.append(url)
             #if os(macOS)
-                selectedSidebarDestination = .library
-                storedSidebarDestination = selectedSidebarDestination.storageKey
+                selectedTab = .library
             #else
                 mobileTab.wrappedValue = .library
             #endif
         }
+        .environment(
+            \.environmentTitles,
+            Dictionary(envSpecs.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+        )
+        .environment(
+            \.environmentGoals,
+            Dictionary(
+                envSpecs.compactMap { spec in spec.rewardThreshold.map { (spec.id, Double($0)) } },
+                uniquingKeysWith: { first, _ in first })
+        )
         .task {
             envSpecs = await Gymnazo.registry().values.sorted { $0.id < $1.id }
         }
         .onAppear {
             #if os(macOS)
-                restoreSidebarDestination()
+                restoreDestination()
             #endif
             if !hasSeenOnboarding {
                 showOnboarding = true
@@ -85,29 +79,13 @@ struct ContentView: View {
         .onChange(of: showExploreTab) { _, show in
             guard !show else { return }
             #if os(macOS)
-                if selectedSidebarDestination == .explore {
-                    selectedSidebarDestination = .home
-                    storedSidebarDestination = selectedSidebarDestination.storageKey
-                }
+                if selectedTab == .explore { selectedTab = .home }
             #else
                 if mobileTab.wrappedValue == .explore {
                     mobileTab.wrappedValue = .train
                 }
             #endif
         }
-        #if os(macOS)
-            .alert(
-                "Load Failed",
-                isPresented: .init(
-                    get: { trainLoadError != nil },
-                    set: { if !$0 { trainLoadError = nil } }
-                )
-            ) {
-                Button("OK") { trainLoadError = nil }
-            } message: {
-                Text(trainLoadError ?? "")
-            }
-        #endif
         #if os(iOS)
             .onChange(of: scenePhase, initial: true) { _, phase in
                 trainViewModel.setTrainingActive(phase == .active)
@@ -136,298 +114,97 @@ struct ContentView: View {
         #endif
     }
 
-    // MARK: - Shared View Builders
-
-    private func makeLibraryView(
-        onLoad: @escaping (SavedSession) -> Void,
-        onEvaluate: @escaping (SavedSession) -> Void
-    ) -> some View {
-        LibraryView(
-            externalImportURLs: $pendingImportURLs,
-            onLoad: onLoad,
-            onEvaluate: onEvaluate
-        )
-    }
-
-    private var exploreView: some View {
-        ExploreView()
-    }
-
-    private func makeEvaluateView(onGoToLibrary: @escaping () -> Void) -> some View {
-        EvaluateView(
-            sessionToLoad: $sessionToEvaluate,
-            onGoToLibrary: onGoToLibrary
-        )
-    }
-
     // MARK: - macOS Layout
 
     #if os(macOS)
         private var macLayout: some View {
-            NavigationSplitView {
-                sidebarContent
-            } detail: {
-                detailContent
-                    .overlay {
-                        if isLoadingTrainSession {
-                            ZStack {
-                                Rectangle()
-                                    .fill(.ultraThinMaterial)
-                                    .ignoresSafeArea()
-                                ProgressView("Loading session...")
-                                    .padding(20)
-                                    .background(
-                                        .regularMaterial,
-                                        in: RoundedRectangle(cornerRadius: 12)
-                                    )
-                            }
-                        }
-                    }
-            }
-            .modify(if: selectedTrainEnvironmentID != nil) { content in
-                content
-                    .inspector(isPresented: $showTrainSettingsInspector) {
-                        trainInspectorContent
-                    }
-            }
-            .onChange(of: selectedTrainEnvironmentID) { oldValue, newValue in
-                if newValue == nil {
-                    showTrainSettingsInspector = false
-                } else if oldValue == nil {
-                    showTrainSettingsInspector = true
-                }
-            }
-        }
-
-        private var sidebarContent: some View {
-            List(selection: sidebarBinding) {
-                Section("App") {
-                    ForEach(appSidebarItems, id: \.destination) { item in
-                        Label(item.title, systemImage: item.systemImage)
-                            .tag(item.destination)
-                    }
-                }
-
-                ForEach(environmentSections, id: \.category) { section in
-                    Section(section.category.rawValue) {
-                        ForEach(section.items, id: \.id) { spec in
-                            trainSidebarLabel(spec)
-                                .tag(RootDestination.trainEnvironment(spec.id))
-                        }
-                    }
-                }
-            }
-            .listStyle(.sidebar)
-            .navigationTitle("ExploreRL")
-            .navigationSplitViewColumnWidth(min: 230, ideal: 280, max: 360)
-            .searchable(
-                text: $environmentSearchText,
-                placement: .sidebar,
-                prompt: "Search environments"
-            )
-        }
-
-        @ViewBuilder
-        private var detailContent: some View {
-            Group {
-                switch selectedSidebarDestination {
-                case .home:
-                    HomeView(
-                        envSpecs: envSpecs,
-                        showExplore: showExploreTab,
-                        onTrainEnvironment: selectTrainingEnvironment,
-                        onOpenLibrary: openLibrary,
-                        onOpenEvaluate: openEvaluate,
-                        onOpenExplore: openExplore,
-                        onOpenSettings: openSettings,
-                        onLoadSession: handleLibraryLoad,
-                        onEvaluateSession: handleLibraryEvaluate
-                    )
-                case .library:
-                    makeLibraryView(
-                        onLoad: handleLibraryLoad,
-                        onEvaluate: handleLibraryEvaluate
-                    )
-                case .trainEnvironment(let envID):
-                    TrainDetailView(
-                        id: envID,
+            WorkspaceView(
+                trainViewModel: trainViewModel,
+                selectedTab: $selectedTab,
+                navigation: $navigation,
+                envSpecs: envSpecs,
+                showExplore: showExploreTab
+            ) {
+                macDetail
+                    .currentRunBar(
                         vm: trainViewModel,
-                        showSettingsInspector: $showTrainSettingsInspector
+                        isEnabled: showsRunBar,
+                        onOpen: openRun
                     )
-                case .evaluate:
-                    makeEvaluateView(onGoToLibrary: openLibrary)
-                case .explore:
-                    exploreView
-                case .settings:
-                    SettingsView()
-                }
             }
-            .toolbar {
-                if selectedSidebarDestination != .home {
-                    ToolbarItem(placement: .automatic) {
-                        Button {
-                            goHome()
-                        } label: {
-                            Label("Home", systemImage: "house")
-                        }
-                    }
-                }
-            }
-        }
-
-        private var environmentSections: [(category: EnvCategory, items: [EnvSpec])] {
-            EnvCategory.allCases.compactMap { category in
-                let items = envSpecs.filter {
-                    $0.category == category && $0.matchesSearch(environmentSearchText)
-                }
-                return items.isEmpty ? nil : (category, items)
-            }
-        }
-
-        private var sidebarBinding: Binding<RootDestination?> {
-            Binding(
-                get: { selectedSidebarDestination },
-                set: { newValue in
-                    guard let newValue else { return }
-                    selectedSidebarDestination = newValue
-                    storedSidebarDestination = newValue.storageKey
-                }
-            )
-        }
-
-        private var appSidebarItems:
-            [(title: String, systemImage: String, destination: RootDestination)]
-        {
-            var items: [(String, String, RootDestination)] = [
-                ("Home", "house", .home),
-                ("Library", "books.vertical", .library),
-                ("Evaluate", "play.circle", .evaluate),
-            ]
-            if showExploreTab {
-                items.append(("Explore", "graduationcap", .explore))
-            }
-            items.append(("Settings", "gearshape", .settings))
-            return items
-        }
-
-        private func selectTrainingEnvironment(_ id: String) {
-            selectedSidebarDestination = .trainEnvironment(id)
-            storedSidebarDestination = selectedSidebarDestination.storageKey
-        }
-
-        private func openLibrary() {
-            selectedSidebarDestination = .library
-            storedSidebarDestination = selectedSidebarDestination.storageKey
-        }
-
-        private func openEvaluate() {
-            selectedSidebarDestination = .evaluate
-            storedSidebarDestination = selectedSidebarDestination.storageKey
-        }
-
-        private func openExplore() {
-            guard showExploreTab else { return }
-            selectedSidebarDestination = .explore
-            storedSidebarDestination = selectedSidebarDestination.storageKey
-        }
-
-        private func openSettings() {
-            selectedSidebarDestination = .settings
-            storedSidebarDestination = selectedSidebarDestination.storageKey
-        }
-
-        private func goHome() {
-            selectedSidebarDestination = .home
-            storedSidebarDestination = selectedSidebarDestination.storageKey
-        }
-
-        private func trainSidebarLabel(_ spec: EnvSpec) -> some View {
-            HStack(spacing: 8) {
-                Text(spec.displayName ?? spec.name)
-                    .lineLimit(1)
-                Spacer()
-                TrainingStatusIndicator(
-                    status: trainViewModel.trainingState(for: spec.id).status
-                )
-            }
-        }
-
-        private var selectedTrainEnvironmentID: String? {
-            if case .trainEnvironment(let envID) = selectedSidebarDestination {
-                envID
-            } else {
-                nil
+            .readsInterfaceStyle()
+            .onChange(of: destination) { _, newValue in
+                storedDestination = newValue.storageKey
             }
         }
 
         @ViewBuilder
-        private var trainInspectorContent: some View {
-            if let envID = selectedTrainEnvironmentID {
-                TrainSettingsView(
-                    envID: envID,
-                    vm: trainViewModel,
-                    showsDismissButton: false
+        private var macDetail: some View {
+            switch selectedTab {
+            case .home:
+                WorkspaceHomeView(
+                    envSpecs: envSpecs, showsLearn: showExploreTab, vm: trainViewModel,
+                    actions: HomeActions(
+                        openEnvironment: openRun, openLibrary: { selectedTab = .library },
+                        continueTraining: loadSession, evaluate: evaluateSession
+                    ),
+                    openExplore: { selectedTab = .explore }
                 )
-                .id(envID)
-                .inspectorColumnWidth(min: 320, ideal: 360, max: 440)
-            } else {
-                EmptyView()
+            case .library:
+                LibraryView(
+                    externalImportURLs: $pendingImportURLs,
+                    onLoad: loadSession,
+                    onEvaluate: evaluateSession
+                )
+            case .train:
+                TrainView(
+                    viewModel: trainViewModel,
+                    envSpecs: envSpecs,
+                    sessionToLoad: $sessionToLoad,
+                    navigation: $navigation
+                )
+            case .evaluate:
+                EvaluateView(
+                    sessionToLoad: $sessionToEvaluate,
+                    onGoToLibrary: { selectedTab = .library },
+                    usesWorkspaceNavigation: true
+                )
+            case .explore:
+                ExploreView()
+            case .settings:
+                NavigationStack { SettingsView().runBarInset() }
             }
         }
 
-        private func handleLibraryLoad(_ session: SavedSession) {
-            selectedSidebarDestination = .trainEnvironment(session.environmentID)
-            storedSidebarDestination = selectedSidebarDestination.storageKey
-            isLoadingTrainSession = true
-            Task { @MainActor in
-                do {
-                    try await trainViewModel.loadSession(session)
-                } catch {
-                    trainLoadError = error.localizedDescription
-                }
-                isLoadingTrainSession = false
-            }
+        private var showsRunBar: Bool {
+            destination.environmentID == nil
         }
 
-        private func handleLibraryEvaluate(_ session: SavedSession) {
+        private var destination: WorkspaceDestination {
+            WorkspaceDestination(tab: selectedTab, environmentID: navigation.selectedEnvironmentID)
+        }
+
+        private func restoreDestination() {
+            guard let stored = WorkspaceDestination(storageKey: storedDestination),
+                showExploreTab || stored != .tab(.explore)
+            else { return }
+            selectedTab = stored.tab
+            navigation.selectedEnvironmentID = stored.environmentID
+        }
+
+        private func openRun(_ id: String) {
+            navigation.selectedEnvironmentID = id
+            selectedTab = .train
+        }
+
+        private func loadSession(_ session: SavedSession) {
+            sessionToLoad = session
+            selectedTab = .train
+        }
+
+        private func evaluateSession(_ session: SavedSession) {
             sessionToEvaluate = session
-            selectedSidebarDestination = .evaluate
-            storedSidebarDestination = selectedSidebarDestination.storageKey
-        }
-
-        private enum RootDestination: Hashable {
-            case home
-            case library
-            case trainEnvironment(String)
-            case evaluate
-            case explore
-            case settings
-
-            var storageKey: String {
-                switch self {
-                case .home: return "home"
-                case .library: return "library"
-                case .evaluate: return "evaluate"
-                case .explore: return "explore"
-                case .settings: return "settings"
-                case .trainEnvironment(let id): return "train:\(id)"
-                }
-            }
-
-            static func fromStorageKey(_ key: String) -> RootDestination? {
-                switch key {
-                case "home": return .home
-                case "library": return .library
-                case "evaluate": return .evaluate
-                case "explore": return .explore
-                case "settings": return .settings
-                default:
-                    if key.hasPrefix("train:") {
-                        return .trainEnvironment(String(key.dropFirst(6)))
-                    }
-                    return nil
-                }
-            }
+            selectedTab = .evaluate
         }
     #endif
 }

@@ -18,12 +18,7 @@ struct MetroRunnerHUD: View {
                 status
             }
         }
-        .font(.caption.monospacedDigit().weight(.semibold))
-        .foregroundStyle(.white)
-        .padding(8)
-        .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
-        .padding(8)
-        .accessibilityHidden(true)
+        .previewHUDStyle()
     }
 
     private var metrics: some View {

@@ -1,0 +1,109 @@
+import SwiftUI
+
+struct SettingsRowGroup<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Group(subviews: content) { rows in
+                ForEach(rows) { row in
+                    row
+                    if row.id != rows.last?.id { Divider() }
+                }
+            }
+        }
+    }
+}
+
+struct SettingsRowLabel: View {
+    enum Accessory {
+        case disclosure
+        case external
+        case none
+    }
+
+    let title: String
+    var value: String? = nil
+    var accessory = Accessory.disclosure
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(title)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 8)
+            if let value {
+                Text(value)
+                    .foregroundStyle(AppColor.secondaryInk)
+                    .monospacedDigit()
+            }
+            switch accessory {
+            case .disclosure: icon("chevron.right")
+            case .external: icon("arrow.up.right")
+            case .none: EmptyView()
+            }
+        }
+        .padding(.vertical, 12)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+
+    private func icon(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.app(.footnote).weight(.semibold))
+            .foregroundStyle(AppColor.secondaryInk)
+            .accessibilityHidden(true)
+    }
+}
+
+struct SettingsRow: View {
+    let title: String
+    var value: String? = nil
+    var accessory = SettingsRowLabel.Accessory.disclosure
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            SettingsRowLabel(title: title, value: value, accessory: accessory)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(AppColor.ink)
+    }
+}
+
+struct SettingsToggle: View {
+    let title: String
+    var detail: String? = nil
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .fontWeight(detail == nil ? .regular : .semibold)
+                    .foregroundStyle(AppColor.ink)
+                if let detail {
+                    Text(detail)
+                        .font(.app(.footnote))
+                        .foregroundStyle(AppColor.secondaryInk)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .toggleStyle(.switch)
+        .tint(AppColor.brand)
+        .padding(.vertical, 10)
+        .frame(minHeight: 52)
+    }
+}
+
+struct SettingsHeading: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.app(.title3).bold())
+            .foregroundStyle(AppColor.ink)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

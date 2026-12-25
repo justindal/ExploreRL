@@ -86,7 +86,7 @@ extension NeuralNetworksPage {
             Text(
                 "Each layer transforms its input using weights and biases, then applies an activation function (except often the output layer)."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -109,7 +109,7 @@ extension NeuralNetworksPage {
             EquationBlock(text: "∂L/∂W = ∂L/∂y · ∂y/∂h · ∂h/∂W")
 
             Text("This is why it's called 'back' propagation: gradients flow from output to input.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
         }
@@ -132,7 +132,7 @@ extension NeuralNetworksPage {
             }
 
             Text("In RL, we typically use Adam with learning rates around 1e-4 to 1e-3.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
         }
@@ -187,7 +187,7 @@ extension NeuralNetworksPage {
         VStack(alignment: .leading, spacing: 2) {
             Text(name).fontWeight(.medium)
             Text(description)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
         }
     }

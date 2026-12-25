@@ -99,4 +99,98 @@ struct EvaluationTests {
         #expect(training.trainingState(for: id).status == .paused)
         #expect(training.trainingState(for: id).currentTimestep == pausedSteps)
     }
+
+    @Test @MainActor
+    func carRacingEvaluationUsesTrainingObservationWrappers() async throws {
+        let id = "CarRacingDiscrete"
+        let snapshot = try await trainedSnapshot(id: id) { config in
+            config.algorithm = .ppo
+            config.ppo.nSteps = 4
+            config.ppo.batchSize = 4
+            config.ppo.nEpochs = 1
+        }
+        defer { SessionStorage.shared.discard(snapshot) }
+
+        for renderEnabled in [false, true] {
+            let evaluation = EvaluateViewModel()
+            await evaluation.loadSession(
+                snapshot.session,
+                checkpointDirectory: snapshot.checkpointDirectory
+            )
+            #expect(evaluation.state.status == .idle)
+            #expect(evaluation.env?.observationSpace.shape == [84, 84, 4])
+            evaluation.state.totalEpisodes = 1
+            evaluation.state.renderFPS = 0
+            evaluation.state.renderEnabled = renderEnabled
+            evaluation.startEvaluation()
+            let deadline = ContinuousClock.now.advanced(by: .seconds(30))
+            while evaluation.state.status == .running,
+                evaluation.state.currentStep < 5,
+                ContinuousClock.now < deadline
+            {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(evaluation.state.currentStep >= 5)
+            #expect(evaluation.state.status == .running)
+            await evaluation.finishEvaluation()
+        }
+    }
+
+    @Test @MainActor
+    func seededEvaluationSeedsOnlyTheFirstEpisode() async throws {
+        let id = "FrozenLake"
+        let snapshot = try await trainedSnapshot(
+            id: id,
+            settings: ["seed": .string("7")]
+        ) { config in
+            config.algorithm = .qLearning
+        }
+        defer { SessionStorage.shared.discard(snapshot) }
+
+        let evaluation = EvaluateViewModel()
+        await evaluation.loadSession(
+            snapshot.session,
+            checkpointDirectory: snapshot.checkpointDirectory
+        )
+        evaluation.state.totalEpisodes = 8
+        evaluation.state.renderEnabled = false
+        evaluation.startEvaluation()
+        let deadline = ContinuousClock.now.advanced(by: .seconds(15))
+        while evaluation.state.status == .running, ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(evaluation.state.status == .completed)
+        #expect(evaluation.state.episodeLengths.count == 8)
+        #expect(Set(evaluation.state.episodeLengths).count > 1)
+        await evaluation.finishEvaluation()
+    }
+
+    @MainActor
+    private func trainedSnapshot(
+        id: String,
+        settings: [String: SettingValue] = [:],
+        configure: (inout TrainingConfig) -> Void
+    ) async throws -> TrainingSnapshot {
+        let training = TrainViewModel()
+        for (key, value) in settings {
+            training.updateSetting(for: id, key: key, value: value)
+        }
+        training.updateTrainingConfig(for: id) {
+            configure(&$0)
+            $0.totalTimesteps = 100_000
+            $0.renderDuringTraining = false
+        }
+        await training.loadEnv(id: id)
+        training.startTraining(for: id)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(30))
+        while training.trainingState(for: id).status == .training,
+            training.trainingState(for: id).currentTimestep < 8,
+            ContinuousClock.now < deadline
+        {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        await training.pauseTraining(for: id)
+        #expect(training.trainingState(for: id).currentTimestep >= 8)
+        return try await training.makeSnapshot(for: id)
+    }
 }

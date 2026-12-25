@@ -47,7 +47,7 @@ struct NumericSettingRow: View {
             }
             if !input.isEmpty || isFocused, parsedValue == nil {
                 Text(validationMessage)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(.red)
             }
         }

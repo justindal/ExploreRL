@@ -120,7 +120,7 @@ extension PolicyGradientPage {
             Text(
                 "This insight leads to modern actor-critic architectures like A2C, where a critic network learns V(s) and the actor uses advantages A(s,a) for lower-variance updates."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -211,7 +211,7 @@ extension PolicyGradientPage {
             Text(
                 "All of these trace back to the policy gradient theorem. Understanding REINFORCE gives you the intuition for why and how these more advanced algorithms work."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }

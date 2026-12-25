@@ -19,6 +19,7 @@ struct ExploreRLApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .readsAppTheme()
         }
         #if os(macOS)
             .defaultSize(width: 1280, height: 820)
@@ -27,6 +28,8 @@ struct ExploreRLApp: App {
         #if os(macOS)
             Settings {
                 SettingsView()
+                    .frame(width: 560, height: 680)
+                    .readsAppTheme()
             }
         #endif
     }

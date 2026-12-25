@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ExploreView: View {
+    var title = "Explore"
     @State private var viewModel = ExploreViewModel()
     @State private var searchText = ""
     @SceneStorage("exploreTopic") private var storedTopic: String?
@@ -29,14 +30,8 @@ struct ExploreView: View {
 
     #if os(iOS)
         private var iosLayout: some View {
-            NavigationStack {
-                topicList
-                    .navigationTitle("Explore")
-                    .navigationDestination(for: ExploreItem.self) { item in
-                        ExploreItemDetailView(item: item)
-                            .navigationTitle(item.title)
-                    }
-            }
+            topicList
+                .navigationTitle(title)
         }
     #endif
 
@@ -50,9 +45,12 @@ struct ExploreView: View {
 
                 NavigationStack {
                     exploreDetail
+                        .runBarInset()
+                        .exploreDestinations()
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .background(AppColor.paper)
         }
 
         private var exploreDetail: some View {
@@ -69,6 +67,8 @@ struct ExploreView: View {
                     .navigationTitle("Explore")
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(AppColor.paper)
         }
     #endif
 
@@ -78,6 +78,7 @@ struct ExploreView: View {
             return
                 listContent
                 .listStyle(.sidebar)
+                .scrollContentBackground(.hidden)
                 .searchable(text: $searchText, prompt: "Search topics")
                 .onAppear { restoreTopic() }
                 .onChange(of: viewModel.selection) { _, newValue in
@@ -87,6 +88,8 @@ struct ExploreView: View {
             return
                 listContent
                 .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                .background(AppColor.paper)
                 .searchable(text: $searchText, prompt: "Search topics")
                 .onAppear { restoreTopic() }
                 .onChange(of: viewModel.selection) { _, newValue in
@@ -132,6 +135,7 @@ struct ExploreView: View {
                             NavigationLink(value: item) {
                                 ExploreItemRow(item: item)
                             }
+                            .listRowBackground(AppColor.surface)
                         }
                     }
                 }
@@ -150,6 +154,19 @@ struct ExploreView: View {
     }
 }
 
+extension View {
+    func exploreDestinations() -> some View {
+        navigationDestination(for: ExploreItem.self) { item in
+            ExploreItemDetailView(item: item)
+                .navigationTitle(item.title)
+                .runBarInset()
+        }
+    }
+}
+
 #Preview {
-    ExploreView()
+    NavigationStack {
+        ExploreView()
+            .exploreDestinations()
+    }
 }

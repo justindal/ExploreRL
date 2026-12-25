@@ -1,0 +1,131 @@
+import Foundation
+
+struct SessionFact: Identifiable, Equatable {
+    let title: String
+    let value: String
+
+    var id: String { title }
+
+    init(_ title: String, _ value: String) {
+        self.title = title
+        self.value = value
+    }
+
+    init<Value: BinaryFloatingPoint>(_ title: String, _ value: Value) {
+        self.init(title, Double(value).formatted(.number.precision(.significantDigits(1...4))))
+    }
+}
+
+extension SavedSession {
+    func savedDescription(calendar: Calendar = .current) -> String {
+        let time = savedAt.formatted(date: .omitted, time: .shortened)
+        if calendar.isDateInToday(savedAt) { return "saved today at \(time)" }
+        if calendar.isDateInYesterday(savedAt) { return "saved yesterday at \(time)" }
+        return "saved \(savedAt.formatted(date: .abbreviated, time: .omitted))"
+    }
+
+    func goalDescription(_ goal: Double?) -> String? {
+        guard let goal, let reward = trainingState.meanReward else { return nil }
+        let remaining = goal - reward
+        return remaining > 0 ? "\(remaining.rewardText) points to solved" : "Solved"
+    }
+
+    var progressFacts: [SessionFact] {
+        let state = trainingState
+        var facts = [
+            SessionFact("Best reward", state.rewardHistory.max()?.rewardText ?? "—"),
+            SessionFact(
+                "Trained",
+                "\(state.currentTimestep.formatted()) of \(trainingConfig.totalTimesteps.formatted()) steps"),
+            SessionFact("Episodes", state.episodeCount.formatted()),
+        ]
+        if let length = state.meanEpisodeLength {
+            facts.append(
+                SessionFact("Episode length", length.formatted(.number.precision(.fractionLength(0)))))
+        }
+        if let rate = state.explorationRate, rate.isFinite {
+            facts.append(
+                SessionFact("Exploring", rate.formatted(.percent.precision(.fractionLength(0...1)))))
+        }
+        return facts
+    }
+
+    var keySettings: [SessionFact] {
+        hyperparameters.filter { ["Learning rate", "Batch size"].contains($0.title) }
+    }
+
+    var hyperparameters: [SessionFact] {
+        let config = trainingConfig
+        let seed = SessionFact("Seed", config.seed.isEmpty ? "None" : config.seed)
+        switch algorithmType {
+        case .qLearning, .sarsa:
+            let values = config.tabular
+            return [
+                seed,
+                SessionFact("Learning rate", values.learningRate),
+                SessionFact("Gamma", values.gamma),
+                SessionFact("Epsilon", values.epsilon),
+                SessionFact("Epsilon decay", values.epsilonDecay),
+                SessionFact("Minimum epsilon", values.minEpsilon),
+            ]
+        case .dqn:
+            let values = config.dqn
+            return [
+                seed,
+                SessionFact("Learning rate", values.learningRate),
+                SessionFact("Gamma", values.gamma),
+                SessionFact("Buffer size", values.bufferSize.formatted()),
+                SessionFact("Batch size", values.batchSize.formatted()),
+                SessionFact("Tau", values.tau),
+                SessionFact("Exploration", values.explorationFraction),
+            ]
+        case .ppo:
+            let values = config.ppo
+            return [
+                seed,
+                SessionFact("Learning rate", values.learningRate),
+                SessionFact("Gamma", values.gamma),
+                SessionFact("Rollout steps", values.nSteps.formatted()),
+                SessionFact("Batch size", values.batchSize.formatted()),
+                SessionFact("Epochs", values.nEpochs.formatted()),
+                SessionFact("Clip range", values.clipRange),
+            ]
+        case .sac:
+            let values = config.sac
+            return [
+                seed,
+                SessionFact("Learning rate", values.learningRate),
+                SessionFact("Gamma", values.gamma),
+                SessionFact("Buffer size", values.bufferSize.formatted()),
+                SessionFact("Batch size", values.batchSize.formatted()),
+                SessionFact("Tau", values.tau),
+            ]
+        case .td3:
+            let values = config.td3
+            return [
+                seed,
+                SessionFact("Learning rate", values.learningRate),
+                SessionFact("Gamma", values.gamma),
+                SessionFact("Buffer size", values.bufferSize.formatted()),
+                SessionFact("Batch size", values.batchSize.formatted()),
+                SessionFact("Tau", values.tau),
+            ]
+        }
+    }
+
+    var environmentFacts: [SessionFact] {
+        envSettings
+            .filter { key, value in
+                if key.hasPrefix("_") { return false }
+                if case .string(let text) = value { return !text.isEmpty }
+                return true
+            }
+            .sorted { $0.key < $1.key }
+            .map { key, value in
+                let title = key.split(separator: "_")
+                    .map { $0.prefix(1).uppercased() + $0.dropFirst() }
+                    .joined(separator: " ")
+                return SessionFact(title, value.displayString)
+            }
+    }
+}

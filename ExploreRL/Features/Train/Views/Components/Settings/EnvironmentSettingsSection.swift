@@ -93,7 +93,7 @@ struct EnvironmentSettingsSection: View {
 
             if let description = definition.description {
                 Text(description)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(.secondary)
             }
         }
@@ -170,7 +170,7 @@ struct EnvironmentSettingsSection: View {
 
                 if let validationMessage {
                     Text(validationMessage)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(.red)
                 }
             }

@@ -10,7 +10,7 @@ struct FAQSheet: View {
                 DisclosureGroup(item.question) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(item.answer)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(.secondary)
 
                         if item.hasAppFilesAction {
@@ -22,7 +22,7 @@ struct FAQSheet: View {
                                 .controlSize(.small)
                             #else
                                 Text("Files Location: On My iPhone → ExploreRL")
-                                    .font(.caption)
+                                    .font(.app(.caption))
                                     .fontWeight(.medium)
                                     .foregroundStyle(.secondary)
                                     .padding(.top, 4)
@@ -31,7 +31,7 @@ struct FAQSheet: View {
                     }
                     .padding(.vertical, 4)
                 }
-                .font(.headline)
+                .font(.app(.headline))
             }
             .navigationTitle("FAQ")
             .toolbar {

@@ -19,42 +19,48 @@ struct EvaluateDetailView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var reloadID = 0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    #if os(iOS)
-        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #endif
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var contentWidth = 0.0
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppLayout.sectionSpacing) {
-                agentInfoCard
+                if showsEnvironment {
+                    SessionTitle(session: session)
+                } else {
+                    SessionHero(session: session)
+                }
                 if let message = vm.state.status.errorMessage {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Evaluation failed", systemImage: "exclamationmark.triangle")
-                            .font(.headline)
+                            .font(.app(.headline))
                         Text(message)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .textSelection(.enabled)
                     }
-                    .foregroundStyle(.red)
+                    .foregroundStyle(AppColor.declining)
+                    .surfacePanel()
                     .accessibilityElement(children: .combine)
                 }
                 topSection
-                if vm.state.status == .completed || !vm.state.episodeRewards.isEmpty {
-                    EvaluationSummaryCard(state: vm.state)
-                }
                 if !vm.state.episodeRewards.isEmpty {
                     EvaluationResults(state: vm.state)
                 }
             }
             .frame(maxWidth: AppLayout.contentMaxWidth, alignment: .leading)
+            .onGeometryChange(for: Double.self) { $0.size.width } action: { contentWidth = $0 }
             .frame(maxWidth: .infinity)
             .padding(AppLayout.spacing)
         }
+        .background(AppColor.paper)
         .navigationTitle(session.name)
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
+            #if os(iOS)
+                ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
+            #endif
             if showsCloseButton {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "xmark") {
@@ -79,8 +85,16 @@ struct EvaluateDetailView: View {
             if startsOnLoad, !Task.isCancelled, vm.env != nil { vm.startEvaluation() }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if usesBottomControls && vm.state.status == .running {
-                EvaluationRunBar(state: vm.state, onStop: vm.stopEvaluation)
+            if usesBottomControls {
+                EvaluationRunBar(
+                    state: vm.state,
+                    isReady: vm.env != nil,
+                    onStart: vm.startEvaluation,
+                    onStop: vm.stopEvaluation,
+                    onReload: { reloadID += 1 }
+                )
+                .padding(.horizontal, AppLayout.spacing)
+                .padding(.bottom, AppLayout.compactSpacing)
             }
         }
     }
@@ -93,62 +107,38 @@ struct EvaluateDetailView: View {
         #endif
     }
 
-    @ViewBuilder
-    private var agentInfoCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Agent Info")
-                    .font(.headline)
-                Spacer()
-                AlgorithmBadge(text: session.algorithmType.rawValue)
-            }
-
-            LazyVGrid(
-                columns: dynamicTypeSize.isAccessibilitySize
-                    ? [GridItem(.flexible())]
-                    : [GridItem(.adaptive(minimum: 240))],
-                alignment: .leading,
-                spacing: 8
-            ) {
-                LabeledContent("Environment", value: session.environmentID)
-                LabeledContent("Steps Trained", value: "\(session.trainingState.currentTimestep)")
-                LabeledContent("Episodes Trained", value: "\(session.trainingState.episodeCount)")
-                if let reward = session.trainingState.meanReward {
-                    LabeledContent("Training Avg Reward", value: String(format: "%.2f", reward))
-                }
-            }
-            .font(.subheadline)
-            .labeledContentStyle(AdaptiveLabeledContentStyle())
-        }
-        .padding(AppLayout.panelPadding)
-        .background(
-            .regularMaterial,
-            in: RoundedRectangle(cornerRadius: AppLayout.panelRadius)
-        )
-    }
+    private var showsEnvironment: Bool { vm.state.renderEnabled && vm.env != nil }
 
     @ViewBuilder
     private var topSection: some View {
         if vm.state.renderEnabled, let env = vm.env {
-            ViewThatFits(in: .horizontal) {
-                if !dynamicTypeSize.isAccessibilitySize {
-                    HStack(alignment: .top, spacing: 20) {
-                        envSection(env: env)
-                            .frame(minWidth: 320, idealWidth: 560, maxWidth: .infinity)
-                            .layoutPriority(1)
-                        controlsCard
-                            .frame(minWidth: 280, idealWidth: 320, maxWidth: 360)
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: AppLayout.spacing) {
+            if usesColumns {
+                HStack(alignment: .top, spacing: 20) {
                     envSection(env: env)
-                        .frame(maxWidth: .infinity, alignment: .center)
+                        .environment(\.previewMaximumScale, 1.5)
+                        .environment(\.previewMaximumHeight, 560)
+                        .frame(maxWidth: .infinity)
                     controlsCard
+                        .frame(width: 320)
                 }
+                summary
+            } else {
+                envSection(env: env)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                summary
+                controlsCard
             }
         } else {
+            summary
             controlsCard
+        }
+    }
+
+    @ViewBuilder
+    private var summary: some View {
+        if vm.state.status == .completed || !vm.state.episodeRewards.isEmpty {
+            EvaluationSummaryCard(
+                state: vm.state, trainingReward: session.trainingState.meanReward)
         }
     }
 
@@ -165,27 +155,27 @@ struct EvaluateDetailView: View {
     private var controlsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Evaluation")
-                .font(.headline)
+                .font(.app(.headline))
 
-            if vm.state.status == .running {
+            if vm.state.status == .running && !usesBottomControls {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text("Episode \(vm.state.currentEpisode + 1) / \(vm.state.totalEpisodes)")
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .fontWeight(.medium)
                             .monospacedDigit()
                         Spacer()
                         Text(String(format: "%.0f%%", vm.state.progress * 100))
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
                     ProgressView(value: vm.state.progress)
-                        .tint(.green)
+                        .tint(AppColor.brand)
 
                     HStack {
                         Text("Step: \(vm.state.currentStep)")
-                            .font(.caption)
+                            .font(.app(.caption))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                         Spacer()
@@ -195,15 +185,11 @@ struct EvaluateDetailView: View {
             }
 
             settingsRow
-            if !usesBottomControls || vm.state.status != .running {
+            if !usesBottomControls {
                 actionButtons
             }
         }
-        .padding(AppLayout.panelPadding)
-        .background(
-            .regularMaterial,
-            in: RoundedRectangle(cornerRadius: AppLayout.panelRadius)
-        )
+        .surfacePanel()
     }
 
     @ViewBuilder
@@ -212,7 +198,8 @@ struct EvaluateDetailView: View {
         let isLoading = vm.state.status == .loading
 
         VStack(alignment: .leading, spacing: 12) {
-            let layout = dynamicTypeSize.isAccessibilitySize
+            let isStacked = usesColumns || dynamicTypeSize.isAccessibilitySize
+            let layout = isStacked
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                 : AnyLayout(HStackLayout())
             layout {
@@ -221,14 +208,14 @@ struct EvaluateDetailView: View {
                     value: $vm.state.totalEpisodes,
                     in: 1...100
                 )
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .disabled(isRunning || isLoading)
 
-                if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+                if !isStacked { Spacer() }
 
                 Toggle("Render", isOn: $vm.state.renderEnabled)
-                    .font(.subheadline)
-                    .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
+                    .font(.app(.subheadline))
+                    .fixedSize(horizontal: !isStacked, vertical: true)
                     .disabled(isRunning || isLoading)
             }
 
@@ -244,10 +231,10 @@ struct EvaluateDetailView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text("FPS")
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                         Spacer()
                         Text(vm.state.renderFPS <= 0 ? "Unlimited" : "\(vm.state.renderFPS) fps")
-                            .font(.caption)
+                            .font(.app(.caption))
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
                     }
@@ -260,86 +247,25 @@ struct EvaluateDetailView: View {
 
     @ViewBuilder
     private var actionButtons: some View {
-        HStack(spacing: 12) {
-            switch vm.state.status {
-            case .running:
-                Button {
-                    vm.stopEvaluation()
-                } label: {
-                    Label("Stop", systemImage: "stop.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .modify { button in
-                    if #available(iOS 26.0, macOS 26.0, *) {
-                        button
-                            .buttonStyle(.glass(.regular.tint(.red).interactive()))
-                            .controlSize(.large)
-                            #if os(macOS)
-                                .tint(.red)
-                            #endif
-                    } else {
-                        button
-                            .buttonStyle(.bordered)
-                            .controlSize(.large)
-                            .tint(.red)
-                    }
-                }
-
-            case .loading:
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-
-            case .failed:
-                Button("Reload Agent", systemImage: "arrow.clockwise") {
-                    reloadID += 1
-                }
-                .modify { button in
-                    if #available(iOS 26.0, macOS 26.0, *) {
-                        button
-                            .buttonStyle(.glass(.regular.tint(.blue).interactive()))
-                            #if os(macOS)
-                                .tint(.blue)
-                            #endif
-                    } else {
-                        button.buttonStyle(.borderedProminent)
-                    }
-                }
-                .controlSize(.large)
-
-            default:
-                Button {
-                    vm.startEvaluation()
-                } label: {
-                    Label("Run Evaluation", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
-                }
+        switch vm.state.status {
+        case .running:
+            Button("Stop", systemImage: "stop.fill", action: vm.stopEvaluation)
+                .buttonStyle(.quietCapsuleAction)
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity)
+        case .failed:
+            Button("Reload Agent", systemImage: "arrow.clockwise") { reloadID += 1 }
+                .buttonStyle(.capsuleAction)
+        case .idle, .completed:
+            Button("Run Evaluation", systemImage: "play.fill", action: vm.startEvaluation)
+                .buttonStyle(.capsuleAction)
                 .disabled(vm.env == nil)
-                .modify { button in
-                    if #available(iOS 26.0, macOS 26.0, *) {
-                        button
-                            .buttonStyle(.glass(.regular.tint(.green).interactive()))
-                            .controlSize(.large)
-                            #if os(macOS)
-                                .tint(.green)
-                            #endif
-                    } else {
-                        button
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.large)
-                            .tint(.green)
-                    }
-                }
-            }
         }
-        .modify { content in
-            if #available(iOS 26.0, macOS 26.0, *) {
-                GlassEffectContainer(spacing: 14) {
-                    content
-                }
-            } else {
-                content
-            }
-        }
+    }
+
+    private var usesColumns: Bool {
+        !usesBottomControls && !dynamicTypeSize.isAccessibilitySize && contentWidth >= 700
     }
 
     private var usesBottomControls: Bool {

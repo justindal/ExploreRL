@@ -148,7 +148,7 @@ extension QLearningPage {
             }
 
             Text("Example: ε = 0.1 means 10% random actions, 90% greedy actions.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
         }
@@ -202,7 +202,7 @@ extension QLearningPage {
             ])
 
             Text("Initial Q-table (all zeros):")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 8)
 
@@ -218,7 +218,7 @@ extension QLearningPage {
             )
 
             Text("After training, Q-values reflect the path to the goal:")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 8)
 
@@ -235,7 +235,7 @@ extension QLearningPage {
             )
 
             Text("The agent learned: from S, go right (→) to F, then down (↓) to reach G.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
         }
@@ -257,7 +257,7 @@ extension QLearningPage {
             Text(
                 "In practice, we use a fixed α and ε-decay, which works well for most tabular problems even without strict convergence guarantees."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }

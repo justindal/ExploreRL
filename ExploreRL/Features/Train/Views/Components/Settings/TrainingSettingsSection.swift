@@ -108,7 +108,7 @@ struct TrainingSettingsSection: View {
 
                 if !seedIsValid {
                     Text("Seed must be an unsigned integer.")
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(.red)
                 }
             }

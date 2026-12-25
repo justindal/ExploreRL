@@ -12,31 +12,12 @@ struct EnvView: View {
     let env: any Env
     let snapshot: (any Sendable)?
     var renderVersion: Int = 0
-    var renderDuringTraining: Bool = true
-    var trainingState: TrainingState? = nil
-    var trainingConfig: TrainingConfig? = nil
-    var elapsed: TimeInterval = 0
-    var timedSteps: Int? = nil
-    var trainingPhase: TrainingPhase? = nil
     @State private var output: RenderOutput?
 
     var body: some View {
         Group {
-            if !renderDuringTraining,
-                let trainingState,
-                let trainingConfig
-            {
-                TrainingOverviewView(
-                    trainingState: trainingState,
-                    trainingConfig: trainingConfig,
-                    elapsed: elapsed,
-                    timedSteps: timedSteps,
-                    trainingPhase: trainingPhase
-                )
-            } else if let snapshot {
-                snapshotView(snapshot)
-            } else if let output, let output = displayOutput(output) {
-                switch output {
+            if let displayedOutput {
+                switch displayedOutput {
                 case .ansi(let text):
                     ansiView(text)
 
@@ -66,8 +47,9 @@ struct EnvView: View {
         }
     }
 
-    private func displayOutput(_ output: RenderOutput) -> RenderOutput? {
-        var output = output
+    private var displayedOutput: RenderOutput? {
+        if let snapshot { return .other(snapshot) }
+        guard var output else { return nil }
         while case .collection(let outputs) = output {
             guard let last = outputs.last else { return nil }
             output = last
@@ -95,7 +77,7 @@ struct EnvView: View {
                 .resizable()
                 .interpolation(.none)
                 .scaledToFit()
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .environmentPreviewClip()
         }
     #endif
 
@@ -155,9 +137,7 @@ struct EnvView: View {
             }
 
         case let s as CarRacingSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 600, height: 400)) {
-                CarRacingView(snapshot: s)
-            }
+            CarRacingPreview(snapshot: s)
 
         case let s as FlappyBirdSnapshot:
             FixedSizeEnvWrapper(baseSize: CGSize(width: 600, height: 400)) {
@@ -172,6 +152,21 @@ struct EnvView: View {
         case let s as TwentyFortyEightSnapshot:
             FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
                 TwentyFortyEightView(snapshot: s)
+            }
+
+        case let s as KeyDoorSnapshot:
+            FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
+                KeyDoorView(snapshot: s)
+            }
+
+        case let s as DroneSnapshot:
+            FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
+                DroneView(snapshot: s)
+            }
+
+        case let s as BrickBreakerSnapshot:
+            FixedSizeEnvWrapper(baseSize: CGSize(width: 600, height: 400)) {
+                BrickBreakerView(snapshot: s)
             }
 
         default:

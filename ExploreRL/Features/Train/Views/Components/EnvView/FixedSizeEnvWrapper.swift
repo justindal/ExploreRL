@@ -1,21 +1,41 @@
 import SwiftUI
 
-struct FixedSizeEnvWrapper<Content: View>: View {
+extension EnvironmentValues {
+    @Entry var previewMaximumHeight: CGFloat = 480
+    @Entry var previewMaximumScale: CGFloat = 1
+}
+
+struct EnvPreviewFrame<Content: View>: View {
     let baseSize: CGSize
     @ViewBuilder let content: Content
+    @Environment(\.previewMaximumHeight) private var maximumHeight
+    @Environment(\.previewMaximumScale) private var maximumScale
 
     var body: some View {
         Color.clear
             .aspectRatio(baseSize.width / baseSize.height, contentMode: .fit)
-            .overlay {
-                GeometryReader { proxy in
-                    let scale = min(proxy.size.width / baseSize.width, 1)
-                    content
-                        .frame(width: baseSize.width, height: baseSize.height)
-                        .scaleEffect(scale, anchor: .topLeading)
-                }
+            .overlay { content }
+            .environmentPreviewClip()
+            .frame(
+                maxWidth: min(
+                    baseSize.width * maximumScale, maximumHeight * baseSize.width / baseSize.height)
+            )
+    }
+}
+
+struct FixedSizeEnvWrapper<Content: View>: View {
+    let baseSize: CGSize
+    @ViewBuilder let content: Content
+    @Environment(\.previewMaximumScale) private var maximumScale
+
+    var body: some View {
+        EnvPreviewFrame(baseSize: baseSize) {
+            GeometryReader { proxy in
+                let scale = min(proxy.size.width / baseSize.width, maximumScale)
+                content
+                    .frame(width: baseSize.width, height: baseSize.height)
+                    .scaleEffect(scale, anchor: .topLeading)
             }
-            .frame(maxWidth: min(baseSize.width, 480 * baseSize.width / baseSize.height))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
     }
 }

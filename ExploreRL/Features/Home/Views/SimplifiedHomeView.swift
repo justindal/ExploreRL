@@ -1,0 +1,91 @@
+import Gymnazo
+import SwiftUI
+
+struct SimplifiedHomeView: View {
+    let envSpecs: [EnvSpec]
+    let showsLearn: Bool
+    let runID: String?
+    @Bindable var vm: TrainViewModel
+    let home: HomeViewModel
+    let actions: HomeActions
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 32) {
+                if let runID {
+                    section("Training now") {
+                        HomeRunRow(id: runID, title: title(for: runID), vm: vm) {
+                            actions.openEnvironment(runID)
+                        }
+                    }
+                }
+                agents
+                if let suggestion {
+                    section("Try next") {
+                        HomeSuggestionRow(spec: suggestion) {
+                            actions.openEnvironment(suggestion.id)
+                        }
+                    }
+                }
+                if showsLearn {
+                    lessons
+                }
+            }
+            .padding(.vertical, 12)
+        }
+        .contentMargins(.horizontal, 20, for: .scrollContent)
+        .navigationTitle("Home")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { HomeSettingsLink(color: AppColor.ink) }
+        }
+    }
+
+    private var agents: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HomeSectionHeader(title: "Your agents") {
+                if !home.sessions.isEmpty {
+                    Button("See all", action: actions.openLibrary)
+                }
+            }
+            if home.sessions.isEmpty {
+                Text("Agents you save show up here.")
+                    .font(.app(.subheadline))
+                    .foregroundStyle(AppColor.secondaryInk)
+            }
+            ForEach(home.recentSessions.prefix(3)) { session in
+                Button { actions.evaluate(session) } label: { SavedSessionRow(session: session) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens this agent in Evaluate")
+                    .homeAgentMenu(session: session, actions: actions)
+            }
+        }
+    }
+
+    private var lessons: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HomeSectionHeader(title: "Learn") {
+                NavigationLink("See all", value: HomeRoute.explore)
+            }
+            ForEach([ExploreItem.rlLoop, .returns]) { item in
+                NavigationLink(value: item) { HomeLearnRow(item: item) }
+                    .buttonStyle(.plain)
+                if item == .rlLoop { Divider() }
+            }
+        }
+    }
+
+    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HomeSectionHeader(title: title)
+            content()
+        }
+    }
+
+    private var suggestion: EnvSpec? {
+        home.suggestion(in: envSpecs, currentRunID: runID)
+    }
+
+    private func title(for id: String) -> String {
+        envSpecs.first { $0.id == id }?.title ?? vm.runName(for: id)
+    }
+}

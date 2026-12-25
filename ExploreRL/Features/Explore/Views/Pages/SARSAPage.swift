@@ -108,7 +108,7 @@ extension SARSAPage {
             Text(
                 "Notice: the next action a′ is chosen before the update, then becomes the action for the next step."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(.secondary)
             .padding(.top, 4)
         }
@@ -127,7 +127,7 @@ extension SARSAPage {
             ])
 
             Text("This is SARSA's on-policy behaviour, it evaluates and improves the same policy.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
         }

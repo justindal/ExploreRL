@@ -1,17 +1,108 @@
 import Foundation
+import Gymnazo
 
 extension TrainViewModel {
     func setTrainingActive(_ isActive: Bool) {
         isTrainingActive = isActive
-        guard !isActive else { return }
+        if isActive {
+            moveTraining(to: .gpu)
+            if let id = trainingTasks.keys.first { beginBackgroundTask(for: id) }
+        } else if canTrainInBackground {
+            moveTraining(to: .cpu)
+        } else {
+            pauseAllTraining(message: "Paused when the app became inactive. Resume to continue.")
+        }
+    }
 
+    func pauseAllTraining(message: String) {
         for (id, task) in trainingTasks {
             trainingTimings[id]?.pause(at: .now)
             updateTrainingState(for: id) {
                 $0.status = .paused
-                $0.statusMessage = "Paused when the app became inactive. Resume to continue."
+                $0.statusMessage = message
             }
             task.cancel()
+        }
+    }
+
+    func moveTraining(to device: TrainingDevice) {
+        guard device != trainingDevice else { return }
+        trainingDevice = device
+        for segment in trainingSegments.values {
+            segment.cancel()
+        }
+    }
+
+    func runName(for id: String) -> String {
+        env(for: id)?.spec?.displayName ?? id
+    }
+
+    func runDetail(for id: String) -> String {
+        let state = trainingState(for: id)
+        switch state.status {
+        case .training: break
+        case .paused: return "Paused"
+        case .completed: return "Completed"
+        case .failed: return "Failed"
+        case .idle: return "Ready"
+        }
+        guard let eta = estimatedTimeLeft(for: id) else { return "Starting…" }
+        let rate = trainingSpeed(for: id)
+        return "\(formatTime(eta)) left · \(Int(rate.rounded()).formatted())/min"
+    }
+
+    func trainingSpeed(for id: String) -> Double {
+        stepsPerMin(timesteps: timedTrainingSteps(for: id), elapsed: activeTrainingElapsed(for: id))
+    }
+
+    func estimatedTimeLeft(for id: String) -> TimeInterval? {
+        etaSeconds(
+            stepsPerMinute: trainingSpeed(for: id),
+            currentTimestep: trainingState(for: id).currentTimestep,
+            totalTimesteps: trainingConfig(for: id).totalTimesteps
+        )
+    }
+
+    func runHeadline(for id: String) -> String {
+        switch trainingState(for: id).status {
+        case .idle: "Ready"
+        case .paused: "Paused"
+        case .completed: "Finished"
+        case .failed: "Stopped"
+        case .training: estimatedTimeLeft(for: id).map(formatTimeLeft) ?? "Starting…"
+        }
+    }
+
+    func runActivity(for id: String) -> String {
+        let state = trainingState(for: id)
+        let episode = state.episodeCount.formatted()
+        switch state.status {
+        case .idle: return "Ready to train"
+        case .paused: return "Paused at episode \(episode)"
+        case .completed: return "Finished after \(episode) episodes"
+        case .failed: return "Stopped by an error"
+        case .training: break
+        }
+        switch trainingPhases[id] {
+        case .preparing: return "Getting ready"
+        case .compiling: return "Warming up the model"
+        default: return "Learning, episode \((state.episodeCount + 1).formatted())"
+        }
+    }
+
+    func bestReward(for id: String) -> Double? {
+        [trainingState(for: id).rewardHistory.max(), savedBestRewards[id]].compactMap(\.self).max()
+    }
+
+    func bestRewardSummary(for id: String) -> String {
+        guard let reward = bestReward(for: id) else { return "Not trained yet" }
+        return "Best \(reward.formatted(.number.precision(.fractionLength(0...1))))"
+    }
+
+    func refreshSavedBestRewards() {
+        savedBestRewards = SessionStorage.shared.listSessions().reduce(into: [:]) { best, session in
+            guard let reward = session.trainingState.rewardHistory.max() else { return }
+            best[session.environmentID] = max(best[session.environmentID] ?? reward, reward)
         }
     }
 }

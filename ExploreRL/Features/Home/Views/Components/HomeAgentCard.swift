@@ -1,0 +1,62 @@
+import SwiftUI
+
+struct HomeAgentCard: View {
+    let session: SavedSession
+    let onWatch: () -> Void
+    @Environment(\.environmentTitles) private var environmentTitles
+    @ScaledMetric(relativeTo: .headline) private var width = 150.0
+
+    var body: some View {
+        Button(action: onWatch) {
+            EnvironmentPosterArt(poster: poster)
+                .frame(width: min(width, 260))
+                .frame(minHeight: 188)
+                .overlay(alignment: .topLeading) { label }
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(Color(hex: 0x10182F))
+                        .frame(width: 34, height: 34)
+                        .background(.white, in: .circle)
+                        .padding(12)
+                }
+                .clipShape(.rect(cornerRadius: 26, style: .continuous))
+                .contentShape(.rect(cornerRadius: 26, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens this agent in Evaluate")
+    }
+
+    private var label: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(environmentTitles[session.environmentID] ?? session.environmentID)
+                .font(.app(.headline))
+                .lineLimit(2)
+            Text(detail)
+                .font(.app(.footnote).weight(.medium))
+                .opacity(0.8)
+        }
+        .multilineTextAlignment(.leading)
+        .foregroundStyle(poster.ink)
+        .padding(16)
+    }
+
+    private var detail: String {
+        session.trainingState.meanReward.map { "\($0.scoreText) average" }
+            ?? session.algorithmType.rawValue
+    }
+
+    private var poster: EnvironmentPoster {
+        EnvironmentPoster(environmentID: session.environmentID)
+    }
+}
+
+extension View {
+    func homeAgentMenu(session: SavedSession, actions: HomeActions) -> some View {
+        contextMenu {
+            Button("Keep Training", systemImage: "play.fill") { actions.continueTraining(session) }
+            Button("Evaluate", systemImage: "checkmark.circle") { actions.evaluate(session) }
+        }
+    }
+}

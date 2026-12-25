@@ -26,3 +26,10 @@ func formatTime(_ seconds: TimeInterval) -> String {
     }
     return String(format: "%d:%02d", m, s)
 }
+
+func formatTimeLeft(_ seconds: TimeInterval) -> String {
+    guard seconds.isFinite, seconds < 1e9 else { return "—" }
+    let duration = Duration.seconds(max(0, seconds.rounded()))
+    let units: Set<Duration.UnitsFormatStyle.Unit> = seconds < 60 ? [.seconds] : [.hours, .minutes]
+    return "\(duration.formatted(.units(allowed: units, width: .abbreviated))) left"
+}
