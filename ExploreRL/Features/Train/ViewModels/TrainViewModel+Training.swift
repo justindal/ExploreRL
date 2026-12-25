@@ -924,7 +924,9 @@ func makeCallbacks(
         renderEnabled
         ? { @Sendable (snapshot: any Sendable) in
             accumulator.recordSnapshot(snapshot)
-            Task { @MainActor in onFlush() }
+            if accumulator.shouldDisplaySnapshot(renderFPS: renderFPS) {
+                Task { @MainActor in onFlush() }
+            }
             if renderFPS > 0 {
                 try? await Task.sleep(
                     for: .seconds(1.0 / Double(renderFPS))
