@@ -10,7 +10,9 @@ struct HomeHeadline: Equatable {
             title: "Train your first agent", detail: "\(name) is a good place to start")
     }
 
-    static func run(named name: String, state: TrainingState, goal: Double?) -> HomeHeadline {
+    static func run(
+        named name: String, state: TrainingState, goal: Double?, isCompiling: Bool = false
+    ) -> HomeHeadline {
         let episode = state.episodeCount.formatted()
         switch state.status {
         case .completed:
@@ -23,10 +25,17 @@ struct HomeHeadline: Equatable {
         case .failed:
             return HomeHeadline(title: "\(name) stopped", detail: "Stopped by an error")
         case .idle, .training, .paused:
-            let isPaused = state.status == .paused
+            let activity =
+                if state.status == .paused {
+                    "paused at episode \(episode)"
+                } else if isCompiling {
+                    "compiling…"
+                } else {
+                    "episode \(episode)"
+                }
             return HomeHeadline(
                 title: progressTitle(named: name, reward: state.meanReward, goal: goal),
-                detail: isPaused ? "\(name), paused at episode \(episode)" : "\(name), episode \(episode)",
+                detail: "\(name), \(activity)",
                 isLive: state.status == .training
             )
         }

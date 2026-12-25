@@ -25,7 +25,9 @@ struct RunControlButton: View {
             .frame(width: 44, height: 44)
             .background {
                 if let ringColor {
-                    ProgressRing(progress: progress, lineWidth: 3, color: ringColor)
+                    ProgressRing(
+                        progress: progress, lineWidth: 3, color: ringColor,
+                        isWorking: vm.isSettingUp(id))
                 } else {
                     Circle().fill(.primary.opacity(0.08))
                 }
