@@ -46,6 +46,7 @@ extension TrainViewModel {
         case .failed: return "Failed"
         case .idle: return "Ready"
         }
+        if isSettingUp(id) { return runHeadline(for: id) }
         guard let eta = estimatedTimeLeft(for: id) else { return "Starting…" }
         let rate = trainingSpeed(for: id)
         return "\(formatTime(eta)) left · \(Int(rate.rounded()).formatted())/min"
@@ -63,12 +64,23 @@ extension TrainViewModel {
         )
     }
 
+    func isCompiling(_ id: String) -> Bool {
+        trainingState(for: id).status == .training && trainingPhases[id] == .compiling
+    }
+
+    func isSettingUp(_ id: String) -> Bool {
+        isCompiling(id)
+            || (trainingState(for: id).status == .training && trainingPhases[id] == .preparing)
+    }
+
     func runHeadline(for id: String) -> String {
         switch trainingState(for: id).status {
         case .idle: "Ready"
         case .paused: "Paused"
         case .completed: "Finished"
         case .failed: "Stopped"
+        case .training where isCompiling(id): "Compiling…"
+        case .training where isSettingUp(id): "Starting…"
         case .training: estimatedTimeLeft(for: id).map(formatTimeLeft) ?? "Starting…"
         }
     }
@@ -85,7 +97,7 @@ extension TrainViewModel {
         }
         switch trainingPhases[id] {
         case .preparing: return "Getting ready"
-        case .compiling: return "Warming up the model"
+        case .compiling: return "Compiling the model"
         default: return "Learning, episode \((state.episodeCount + 1).formatted())"
         }
     }

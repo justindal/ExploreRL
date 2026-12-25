@@ -58,7 +58,7 @@ struct FloatingTrainingBar: View {
             .font(.app(.title2))
             .foregroundStyle(.primary)
             .frame(width: 60, height: 60)
-            .background { ProgressRing(progress: progress) }
+            .background { ProgressRing(progress: progress, isWorking: vm.isSettingUp(id)) }
             .contentShape(Circle())
             .buttonStyle(.plain)
             .contentTransition(.symbolEffect(.replace))
@@ -90,6 +90,7 @@ struct FloatingTrainingBar: View {
     }
 
     private var stepsText: String {
+        if vm.isCompiling(id) { return "One-time setup for this run" }
         let total = trainingConfig.totalTimesteps.formatted()
         guard trainingState.currentTimestep > 0 else { return "\(total) steps" }
         return "\(trainingState.currentTimestep.formatted()) of \(total) steps"

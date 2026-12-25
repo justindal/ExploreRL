@@ -85,7 +85,7 @@ struct LiveRunCard: View {
     }
 
     private var status: String {
-        state.status == .training
+        state.status == .training && !vm.isSettingUp(id)
             ? "Learning now, \(vm.runHeadline(for: id))" : vm.runHeadline(for: id)
     }
 
