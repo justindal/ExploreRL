@@ -1,0 +1,58 @@
+import SwiftUI
+
+struct StageBanner<Content: View>: View {
+    let poster: EnvironmentPoster
+    var hangsFromCorner = false
+    @ViewBuilder let content: Content
+    @Environment(\.stageTopInset) private var topInset
+    @State private var frame = CGRect.zero
+
+    var body: some View {
+        content
+            .environment(\.previewTopBleed, topInset)
+            .mask { shape.padding(.top, popOut.top) }
+            .background {
+                shape
+                    .fill(poster.background)
+                    .shadow(color: .black.opacity(0.24 * popOut.progress), radius: 14, y: 8)
+                    .padding(.top, popOut.top)
+            }
+            .scaleEffect(popOut.scale, anchor: hangsFromCorner ? stretchAnchor : .bottom)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .scrollView(axis: .vertical)) } action: {
+                frame = $0
+            }
+    }
+
+    private var popOut: StagePopOut {
+        StagePopOut(offset: -frame.minY, size: frame.size, topInset: topInset)
+    }
+
+    private var stretchAnchor: UnitPoint { popOut.scale > 1 ? .bottomTrailing : .bottom }
+
+    private var shape: UnevenRoundedRectangle {
+        let trailingRadius =
+            hangsFromCorner ? popOut.bottomRadius * popOut.progress : popOut.bottomRadius
+        return UnevenRoundedRectangle(
+            topLeadingRadius: popOut.topRadius, bottomLeadingRadius: popOut.bottomRadius,
+            bottomTrailingRadius: trailingRadius, topTrailingRadius: popOut.topRadius,
+            style: .continuous)
+    }
+}
+
+private struct StageSkyModifier: ViewModifier {
+    let color: Color
+    @Environment(\.stageTopInset) private var topInset
+    @Environment(\.stageFillsWidth) private var fillsWidth
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 220)
+            .background { color.padding(.top, -topInset) }
+    }
+}
+
+extension View {
+    func stageSky(_ color: Color) -> some View {
+        modifier(StageSkyModifier(color: color))
+    }
+}

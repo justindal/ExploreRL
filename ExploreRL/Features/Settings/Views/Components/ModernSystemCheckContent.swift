@@ -5,10 +5,7 @@ struct ModernSystemCheckContent: View {
     let headline: SystemCheckHeadline
 
     var body: some View {
-        PosterStage(
-            poster: .lunarLander, title: headline.title, activity: headline.detail,
-            reward: nil, progress: 0
-        ) {
+        StagePage(poster: .lunarLander) {
             header
         } sheet: {
             VStack(alignment: .leading, spacing: 30) {
@@ -22,10 +19,11 @@ struct ModernSystemCheckContent: View {
             }
             .padding(.horizontal, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
+        } title: { scroll in
+            StageNavigationTitle(
+                poster: .lunarLander, title: headline.title, activity: headline.detail,
+                reward: nil, scroll: scroll)
         }
-        #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 
     private var header: some View {
@@ -33,6 +31,7 @@ struct ModernSystemCheckContent: View {
             Text(headline.title)
                 .font(.app(.title).bold())
                 .contentTransition(.numericText())
+                .stageTitle()
             Text(headline.detail)
                 .font(.app(.subheadline).weight(.medium))
                 .opacity(0.85)

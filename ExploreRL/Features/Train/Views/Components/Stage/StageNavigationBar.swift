@@ -1,13 +1,15 @@
 import SwiftUI
 
 struct StageScrollState: Equatable {
+    var bar: Double = 0
     var title: Double = 0
     var sheet: Double = 0
 
     init() {}
 
-    init(offset: Double, headerHeight: Double) {
-        title = Self.progress(offset, from: 28, length: 32)
+    init(offset: Double, headerHeight: Double, titleBottom: Double) {
+        bar = Self.progress(offset, from: 28, length: 32)
+        title = titleBottom > 0 ? Self.progress(offset, from: titleBottom - 24, length: 24) : 0
         sheet = headerHeight > 0 ? Self.progress(offset, from: headerHeight - 6, length: 24) : 0
     }
 
@@ -52,6 +54,21 @@ struct StageNavigationTitle: View {
     private var isOverSheet: Bool { scroll.sheet > 0.5 }
 }
 
+struct StageNavigationText: View {
+    let poster: EnvironmentPoster
+    let title: String
+    let scroll: StageScrollState
+
+    var body: some View {
+        Text(title)
+            .font(.app(.headline))
+            .foregroundStyle(scroll.sheet > 0.5 ? AppColor.ink : poster.ink)
+            .lineLimit(1)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .opacity(scroll.title)
+    }
+}
+
 struct StageNavigationBackground: View {
     let poster: EnvironmentPoster
     let progress: Double
@@ -69,7 +86,7 @@ struct StageNavigationBackground: View {
                 .ignoresSafeArea(edges: .top)
             }
             .overlay(alignment: .bottom) { progressLine }
-            .opacity(scroll.title)
+            .opacity(scroll.bar)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

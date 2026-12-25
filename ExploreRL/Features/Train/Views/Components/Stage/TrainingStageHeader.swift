@@ -7,36 +7,28 @@ struct TrainingStageHeader: View {
     @Bindable var vm: TrainViewModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StageHeader(poster: poster) {
+            picture
+        } details: {
             TrainingStageTitle(id: id, vm: vm, color: poster.ink, signal: poster.signal)
-                .padding(.horizontal, 24)
-
-            preview
+                .stageTitle()
         }
-        .padding(.top, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
-    private var preview: some View {
+    private var picture: some View {
         if vm.trainingConfig(for: id).renderDuringTraining {
             EnvView(
                 env: env,
                 snapshot: vm.renderSnapshots[id],
-                renderVersion: state.renderVersion
+                renderVersion: vm.trainingState(for: id).renderVersion
             )
-            .environment(\.previewPinnedTop, 10)
-            .frame(maxWidth: .infinity, maxHeight: 340)
-            .padding(.horizontal, AppLayout.spacing)
-            .padding(.bottom, 12)
             .id(id)
+            .stageSky(poster.sky)
         } else {
-            EnvironmentPosterArt(poster: poster)
-                .frame(height: 280)
+            StagePosterPicture(poster: poster)
         }
     }
-
-    private var state: TrainingState { vm.trainingState(for: id) }
 
     private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: id) }
 }

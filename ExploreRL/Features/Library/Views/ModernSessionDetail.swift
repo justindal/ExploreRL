@@ -6,16 +6,17 @@ struct ModernSessionDetail: View {
     @Environment(\.environmentGoals) private var environmentGoals
 
     var body: some View {
-        PosterStage(
+        StagePage(
             poster: poster,
-            title: session.name,
-            activity: savedDescription,
-            reward: state.meanReward,
             progress: state.progress(totalTimesteps: session.trainingConfig.totalTimesteps)
         ) {
             header
         } sheet: {
             details
+        } title: { scroll in
+            StageNavigationTitle(
+                poster: poster, title: session.name, activity: savedDescription,
+                reward: state.meanReward, scroll: scroll)
         }
     }
 
@@ -31,6 +32,7 @@ struct ModernSessionDetail: View {
             .foregroundStyle(poster.ink)
             .padding(.horizontal, 24)
             .accessibilityElement(children: .combine)
+            .stageTitle()
 
             EnvironmentPosterArt(poster: poster)
                 .frame(height: 290)

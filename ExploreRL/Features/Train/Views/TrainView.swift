@@ -12,7 +12,9 @@ struct TrainView: View {
 
     var body: some View {
         NavigationStack(path: $navigation.path) {
-            EnvironmentListView(specs: envSpecs, vm: viewModel)
+            EnvironmentListView(specs: envSpecs, vm: viewModel) {
+                navigation.selectedEnvironmentID = $0
+            }
                 .navigationTitle("Train")
                 .runBarInset()
                 .navigationDestination(for: String.self) { envID in
