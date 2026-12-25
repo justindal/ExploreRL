@@ -35,6 +35,10 @@ enum EnvironmentDefaults {
             return snake
         case "2048":
             return twentyFortyEight
+        case "FallingBlocks":
+            return fallingBlocks
+        case "Minesweeper":
+            return minesweeper
         default:
             return TrainingConfig()
         }
@@ -118,6 +122,10 @@ enum EnvironmentDefaults {
             case .ppo: return 500_000
             default: return 300_000
             }
+        case "FallingBlocks":
+            return 300_000
+        case "Minesweeper":
+            return 100_000
         default:
             return TrainingConfig().totalTimesteps
         }
@@ -322,6 +330,58 @@ extension EnvironmentDefaults {
         c.ppo.gamma = 0.99
         c.ppo.gaeLambda = 0.95
         c.ppo.entCoef = 0.01
+        return c
+    }
+
+    private static var fallingBlocks: TrainingConfig {
+        var c = TrainingConfig()
+        c.algorithm = .dqn
+        c.totalTimesteps = 300_000
+        c.renderFPS = 30
+        c.dqn.learningRate = 5e-4
+        c.dqn.batchSize = 64
+        c.dqn.bufferSize = 100_000
+        c.dqn.learningStarts = 5_000
+        c.dqn.gamma = 0.99
+        c.dqn.targetUpdateInterval = 1_000
+        c.dqn.trainFrequency = 4
+        c.dqn.gradientSteps = 1
+        c.dqn.explorationFraction = 0.3
+        c.dqn.explorationFinalEps = 0.02
+        c.dqn.netArch = [128, 128]
+        c.ppo.nSteps = 2_048
+        c.ppo.batchSize = 256
+        c.ppo.nEpochs = 5
+        c.ppo.gamma = 0.99
+        c.ppo.gaeLambda = 0.95
+        c.ppo.entCoef = 0.01
+        c.ppo.netArch = [128, 128]
+        return c
+    }
+
+    private static var minesweeper: TrainingConfig {
+        var c = TrainingConfig()
+        c.algorithm = .dqn
+        c.totalTimesteps = 100_000
+        c.renderFPS = 30
+        c.dqn.learningRate = 5e-4
+        c.dqn.batchSize = 64
+        c.dqn.bufferSize = 100_000
+        c.dqn.learningStarts = 5_000
+        c.dqn.gamma = 0.9
+        c.dqn.targetUpdateInterval = 1_000
+        c.dqn.trainFrequency = 4
+        c.dqn.gradientSteps = 1
+        c.dqn.explorationFraction = 0.3
+        c.dqn.explorationFinalEps = 0.02
+        c.dqn.netArch = [256, 256]
+        c.ppo.nSteps = 2_048
+        c.ppo.batchSize = 256
+        c.ppo.nEpochs = 5
+        c.ppo.gamma = 0.9
+        c.ppo.gaeLambda = 0.95
+        c.ppo.entCoef = 0.01
+        c.ppo.netArch = [256, 256]
         return c
     }
 }

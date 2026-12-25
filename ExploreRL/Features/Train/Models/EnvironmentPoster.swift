@@ -2,7 +2,7 @@ import SwiftUI
 
 enum EnvironmentPoster: CaseIterable {
     case cartPole, mountainCar, pendulum, acrobot, drone
-    case metroRunner, flappyBird, snake, brickBreaker, twentyFortyEight
+    case metroRunner, flappyBird, snake, brickBreaker, twentyFortyEight, fallingBlocks, minesweeper
     case frozenLake, blackjack, taxi, cliffWalking, keyDoor
     case lunarLander, carRacing
     case generic
@@ -18,6 +18,7 @@ enum EnvironmentPoster: CaseIterable {
         ("2048", .twentyFortyEight), ("FrozenLake", .frozenLake), ("Blackjack", .blackjack),
         ("Taxi", .taxi), ("CliffWalking", .cliffWalking), ("KeyDoor", .keyDoor),
         ("LunarLander", .lunarLander), ("CarRacing", .carRacing),
+        ("FallingBlocks", .fallingBlocks), ("Minesweeper", .minesweeper),
     ]
 
     var background: Color {
@@ -32,6 +33,8 @@ enum EnvironmentPoster: CaseIterable {
         case .snake: Color(hex: 0x1E4D3A)
         case .brickBreaker: Color(hex: 0x3B2140)
         case .twentyFortyEight: Color(hex: 0xEFE3D0)
+        case .fallingBlocks: Color(hex: 0x2E3566)
+        case .minesweeper: Color(hex: 0x123B47)
         case .frozenLake: Color(hex: 0xBFE3F2)
         case .blackjack: Color(hex: 0x1C6146)
         case .taxi: Color(hex: 0xF5CF4B)
