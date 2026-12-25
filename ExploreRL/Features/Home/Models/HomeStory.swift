@@ -12,7 +12,7 @@ struct HomeStory {
         if let runID {
             .run(
                 named: title(for: runID), state: vm.trainingState(for: runID),
-                goal: spec(for: runID)?.rewardThreshold)
+                goal: spec(for: runID)?.rewardThreshold, isCompiling: vm.isCompiling(runID))
         } else if let latest {
             .agent(
                 named: spec(for: latest.environmentID)?.title ?? latest.environmentID,

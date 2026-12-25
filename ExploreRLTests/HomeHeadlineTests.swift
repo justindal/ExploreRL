@@ -21,6 +21,13 @@ struct HomeHeadlineTests {
         #expect(!headline.isLive)
     }
 
+    @Test func compilingReplacesTheEpisode() {
+        let headline = HomeHeadline.run(
+            named: "Snake", state: state(.training, reward: 12), goal: nil, isCompiling: true)
+        #expect(headline.detail == "Snake, compiling…")
+        #expect(headline.isLive)
+    }
+
     @Test func finishedRunIsSolvedOnlyAtTheGoal() {
         let solved = HomeHeadline.run(
             named: "CartPole", state: state(.completed, reward: 475), goal: 475)

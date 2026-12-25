@@ -99,7 +99,7 @@ struct ModernHomeView: View {
             .run(
                 named: spec(for: runID)?.title ?? vm.runName(for: runID),
                 state: vm.trainingState(for: runID),
-                goal: spec(for: runID)?.rewardThreshold)
+                goal: spec(for: runID)?.rewardThreshold, isCompiling: vm.isCompiling(runID))
         } else if let session = home.sessions.first {
             .agent(
                 named: spec(for: session.environmentID)?.title ?? session.environmentID,
