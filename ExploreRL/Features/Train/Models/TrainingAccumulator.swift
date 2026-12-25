@@ -13,7 +13,10 @@ final class TrainingAccumulator: Sendable {
         var phase: TrainingPhase?
     }
 
+    private nonisolated static let unlimitedDisplayInterval: Duration = .seconds(1.0 / 60)
+
     private let state: Mutex<Pending>
+    private let lastUnlimitedDisplay = Mutex<ContinuousClock.Instant?>(nil)
 
     nonisolated init(initialTimestep: Int = 0) {
         state = Mutex(Pending(timestep: initialTimestep))
@@ -54,6 +57,17 @@ final class TrainingAccumulator: Sendable {
     nonisolated func recordSnapshot(_ snapshot: any Sendable) {
         state.withLock {
             $0.renderSnapshot = snapshot
+        }
+    }
+
+    nonisolated func shouldDisplaySnapshot(
+        renderFPS: Int, at time: ContinuousClock.Instant = .now
+    ) -> Bool {
+        guard renderFPS <= 0 else { return true }
+        return lastUnlimitedDisplay.withLock {
+            if let last = $0, time - last < Self.unlimitedDisplayInterval { return false }
+            $0 = time
+            return true
         }
     }
 
