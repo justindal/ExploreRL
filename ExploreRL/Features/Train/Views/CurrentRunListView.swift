@@ -11,7 +11,7 @@ struct CurrentRunListView: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            StagePage(poster: poster, progress: progress, pinsHeader: true) {
+            StagePage(poster: poster, progress: vm.runProgress(for: run.id) ?? 0, pinsHeader: true) {
                 CurrentRunHeader(id: run.id, title: run.title, vm: vm) { openRun(run.id) }
             } sheet: {
                 VStack(alignment: .leading, spacing: 14) {
@@ -44,11 +44,6 @@ struct CurrentRunListView: View {
     }
 
     private static let listTitleID = "allEnvironments"
-
-    private var progress: Double {
-        vm.trainingState(for: run.id)
-            .progress(totalTimesteps: vm.trainingConfig(for: run.id).totalTimesteps)
-    }
 
     private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: run.id) }
 }

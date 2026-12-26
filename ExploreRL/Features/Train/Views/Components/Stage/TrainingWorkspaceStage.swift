@@ -50,6 +50,7 @@ struct TrainingWorkspaceStage<StageMenu: View>: View {
         }
         .background { backdrop.ignoresSafeArea() }
         .animation(reducesMotion ? nil : .smooth(duration: 0.4), value: showsCharts)
+        .animation(.smooth(duration: 0.3), value: vm.isFinished(id))
     }
 
     @ViewBuilder

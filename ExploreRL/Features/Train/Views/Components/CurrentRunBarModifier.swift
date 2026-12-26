@@ -27,7 +27,7 @@ private struct CurrentRunBarModifier: ViewModifier {
             }
     }
 
-    private var visibleRunID: String? { isEnabled ? vm.currentRunID : nil }
+    private var visibleRunID: String? { isEnabled ? vm.unfinishedRunID : nil }
 }
 
 private struct RunBarInsetModifier: ViewModifier {

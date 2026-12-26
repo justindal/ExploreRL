@@ -23,10 +23,12 @@ struct CurrentRunHeader: View {
                 RunStatusRow(
                     text: vm.runHeadline(for: id), isLive: state.status == .training,
                     control: preview.control, poster: poster)
-                ProgressView(value: min(1, progress))
-                    .tint(poster.ink)
-                    .padding(.top, 6)
-                    .accessibilityLabel("Training progress")
+                if let progress = vm.runProgress(for: id) {
+                    ProgressView(value: progress)
+                        .tint(poster.ink)
+                        .padding(.top, 6)
+                        .accessibilityLabel("Training progress")
+                }
             }
         }
     }
@@ -56,10 +58,6 @@ struct CurrentRunHeader: View {
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens this training run")
-    }
-
-    private var progress: Double {
-        state.progress(totalTimesteps: vm.trainingConfig(for: id).totalTimesteps)
     }
 
     private var state: TrainingState { vm.trainingState(for: id) }

@@ -18,6 +18,26 @@ struct TrainingRunBarTests {
         #expect(vm.otherRunID(whileViewing: "CarRacing") == nil)
     }
 
+    @Test func finishedRunHidesItsProgress() {
+        let vm = TrainViewModel()
+        vm.currentRunID = "CartPole"
+        vm.updateTrainingConfig(for: "CartPole") { $0.totalTimesteps = 200 }
+        vm.updateTrainingState(for: "CartPole") {
+            $0.status = .training
+            $0.currentTimestep = 100
+        }
+        #expect(vm.unfinishedRunID == "CartPole")
+        #expect(vm.runProgress(for: "CartPole") == 0.5)
+        vm.updateTrainingState(for: "CartPole") {
+            $0.status = .completed
+            $0.currentTimestep = 200
+        }
+        #expect(vm.unfinishedRunID == nil)
+        #expect(vm.runProgress(for: "CartPole") == nil)
+        #expect(vm.otherRunID(whileViewing: "Taxi") == nil)
+        #expect(vm.currentRunID == "CartPole")
+    }
+
     @Test func menuStaysTheSameWhileStepsAdvance() {
         let vm = TrainViewModel()
         vm.updateTrainingState(for: "CartPole") {

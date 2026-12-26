@@ -30,8 +30,10 @@ struct ModernHomeView: View {
 
     @ViewBuilder
     private var heroBar: some View {
-        if runID != nil {
-            EmptyView()
+        if let runID {
+            if vm.isFinished(runID) {
+                HomeFinishedBar(vm: vm) { actions.openEnvironment(runID, .hero) }
+            }
         } else if let session = home.latestSession {
             HomeHeroBar(
                 title: "Watch it play",

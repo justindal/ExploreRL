@@ -10,7 +10,7 @@ struct EnvironmentPosterTile: View {
         EnvironmentPosterArt(poster: poster)
             .frame(minHeight: 196)
             .overlay(alignment: .topLeading) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(title)
                             .font(.app(.headline))

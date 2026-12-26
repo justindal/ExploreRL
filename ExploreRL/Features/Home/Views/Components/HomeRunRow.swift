@@ -14,17 +14,25 @@ struct HomeRunRow: View {
                         .frame(width: 76, height: 76)
                         .clipShape(.rect(cornerRadius: 18, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(title)
-                            .font(.app(.headline))
-                            .foregroundStyle(AppColor.ink)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(title)
+                                .foregroundStyle(AppColor.ink)
+                            if vm.isSolved(id) {
+                                SolvedMark().foregroundStyle(AppColor.improving)
+                            }
+                        }
+                        .font(.app(.headline))
                         Text(vm.runHeadline(for: id))
                             .font(.app(.subheadline))
                             .foregroundStyle(AppColor.secondaryInk)
                             .monospacedDigit()
-                        ProgressView(value: progress)
-                            .tint(AppColor.brand)
-                            .accessibilityLabel("Training progress")
+                        if let progress = vm.runProgress(for: id) {
+                            ProgressView(value: progress)
+                                .tint(AppColor.brand)
+                                .accessibilityLabel("Training progress")
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .contentShape(Rectangle())
             }
@@ -33,12 +41,5 @@ struct HomeRunRow: View {
 
             RunControlButton(id: id, vm: vm, ringColor: nil)
         }
-    }
-
-    private var progress: Double {
-        min(
-            1,
-            vm.trainingState(for: id)
-                .progress(totalTimesteps: vm.trainingConfig(for: id).totalTimesteps))
     }
 }

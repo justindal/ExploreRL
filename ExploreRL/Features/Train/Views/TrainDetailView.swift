@@ -69,6 +69,7 @@ struct TrainDetailView: View {
                     .padding(.vertical, AppLayout.compactSpacing)
                 }
             }
+            .animation(.smooth(duration: 0.3), value: vm.isFinished(id))
     }
 
     @ViewBuilder
@@ -79,9 +80,14 @@ struct TrainDetailView: View {
                 .transition(.asymmetric(insertion: .opacity, removal: .heldUntilCovered))
                 .zIndex(-1)
         case .loaded(let env) where usesSidePanel:
-            TrainingWorkspaceView(id: id, env: env, vm: vm, showsSettings: $showsSettings, onOpenRun: onOpenRun) { menu }
+            TrainingWorkspaceView(
+                id: id, env: env, vm: vm, showsSettings: $showsSettings, onOpenRun: onOpenRun,
+                onEvaluate: { presentation = .evaluation }
+            ) { menu }
         case .loaded(let env):
-            TrainingStageView(id: id, env: env, vm: vm, onEditSettings: { showsSettings = true })
+            TrainingStageView(
+                id: id, env: env, vm: vm, onEditSettings: { showsSettings = true },
+                onEvaluate: { presentation = .evaluation })
         case .error(let error):
             ContentUnavailableView {
                 Label("Failed to load", systemImage: "exclamationmark.triangle")

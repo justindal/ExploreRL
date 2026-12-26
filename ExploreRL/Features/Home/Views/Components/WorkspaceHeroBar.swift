@@ -6,8 +6,10 @@ struct WorkspaceHeroBar: View {
     let actions: HomeActions
 
     var body: some View {
-        if story.runID != nil {
-            EmptyView()
+        if let runID = story.runID {
+            if story.vm.isFinished(runID) {
+                HomeFinishedBar(vm: story.vm) { actions.openEnvironment(runID, .hero) }
+            }
         } else if let session = story.latest {
             HomeHeroBar(
                 title: "Watch it play",
