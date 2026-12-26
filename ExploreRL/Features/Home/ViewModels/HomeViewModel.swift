@@ -5,6 +5,7 @@ import Gymnazo
 @Observable
 final class HomeViewModel {
     private(set) var sessions: [SavedSession] = []
+    private(set) var week: HomeWeek?
     private let storage = SessionStorage.shared
 
     var recentSessions: [SavedSession] { Array(sessions.prefix(6)) }
