@@ -52,13 +52,24 @@ struct HomeAgentCard: View {
     }
 }
 
-extension View {
-    func homeAgentMenu(session: SavedSession, actions: HomeActions) -> some View {
-        contextMenu {
+private struct HomeAgentMenu: ViewModifier {
+    let session: SavedSession
+    let actions: HomeActions
+    @Environment(\.openPlay) private var openPlay
+
+    func body(content: Content) -> some View {
+        content.contextMenu {
             Button("Keep Training", systemImage: "play.fill") {
                 actions.continueTraining(session, .agent(session.id))
             }
             Button("Evaluate", systemImage: "checkmark.circle") { actions.evaluate(session) }
+            RaceAgentMenuButton(session: session, openPlay: openPlay)
         }
+    }
+}
+
+extension View {
+    func homeAgentMenu(session: SavedSession, actions: HomeActions) -> some View {
+        modifier(HomeAgentMenu(session: session, actions: actions))
     }
 }

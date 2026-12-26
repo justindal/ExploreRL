@@ -6,6 +6,7 @@ import Gymnazo
 final class HomeViewModel {
     private(set) var sessions: [SavedSession] = []
     private(set) var collection: HomeCollection?
+    private(set) var play = HomePlay(sessions: [])
     private(set) var lessons = HomeLesson.picks(for: nil, titles: [:])
     private var closeAgents: [HomeCloseAgent] = []
     private let storage = SessionStorage.shared
@@ -21,6 +22,7 @@ final class HomeViewModel {
         collection =
             sessions.isEmpty || specs.isEmpty
             ? nil : HomeCollection(specs: specs, sessions: sessions)
+        play = HomePlay(sessions: sessions)
         lessons = HomeLesson.picks(for: sessions.first, titles: titles)
         closeAgents = HomeCloseAgent.ranked(sessions, goals: goals)
     }

@@ -13,6 +13,10 @@ struct SimplifiedSessionDetail: View {
                     SessionRewardSummary(
                         session: session, goal: environmentGoals[session.environmentID])
                 }
+                if session.playGame != nil {
+                    RaceAgentRow(session: session)
+                        .padding(.horizontal, 20)
+                }
                 VStack(spacing: 0) {
                     SessionFactList(facts: session.progressFacts + session.keySettings)
                     Divider()

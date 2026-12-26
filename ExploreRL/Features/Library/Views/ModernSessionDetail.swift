@@ -50,6 +50,10 @@ struct ModernSessionDetail: View {
                     state: state, algorithm: session.algorithmType, goal: goal,
                     caption: session.goalDescription(goal))
             }
+            if session.playGame != nil {
+                RaceAgentRow(session: session)
+                    .padding(.horizontal, AppLayout.spacing)
+            }
             SessionFacts(session: session, showsLosses: false)
                 .padding(.horizontal, 24)
             settings

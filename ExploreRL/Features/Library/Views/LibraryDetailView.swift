@@ -68,6 +68,7 @@ struct LibraryDetailView: View {
             VStack(alignment: .leading, spacing: 20) {
                 SessionHero(session: session)
                 primaryActions
+                RaceAgentRow(session: session)
                 metricsSection
                 SessionSettingsPanels(session: session)
             }
