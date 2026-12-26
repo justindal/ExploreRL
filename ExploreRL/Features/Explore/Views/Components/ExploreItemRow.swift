@@ -7,6 +7,7 @@ struct ExploreItemRow: View {
         switch kind {
         case .toyText: .orange
         case .classicControl: .teal
+        case .arcade: .indigo
         case .box2D: .pink
         }
     }

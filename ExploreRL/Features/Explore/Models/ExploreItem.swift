@@ -10,6 +10,7 @@ import Foundation
 enum EnvKind: String, Sendable, CaseIterable, Identifiable {
     case toyText
     case classicControl
+    case arcade
     case box2D
 
     var id: String { rawValue }
@@ -18,6 +19,7 @@ enum EnvKind: String, Sendable, CaseIterable, Identifiable {
         switch self {
         case .toyText: "Toy Text"
         case .classicControl: "Classic Control"
+        case .arcade: "Arcade"
         case .box2D: "Box2D"
         }
     }
@@ -49,8 +51,10 @@ enum ExploreSection: String, CaseIterable, Identifiable {
             [.qLearning, .sarsa, .policyGradient, .dqn, .ddpg, .ppo, .sac, .td3, .a2c]
         case .environments:
             [
-                .frozenLake, .blackjack, .taxi, .cliffWalking, .cartPole, .mountainCar, .acrobot,
-                .pendulum, .lunarLander, .carRacing,
+                .frozenLake, .blackjack, .taxi, .cliffWalking, .keyDoor, .cartPole, .mountainCar,
+                .acrobot, .pendulum, .drone, .flappyBird, .snake, .brickBreaker,
+                .twentyFortyEight, .minesweeper, .fallingBlocks, .metroRun, .lunarLander,
+                .carRacing,
             ]
         }
     }
@@ -82,10 +86,19 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
     case blackjack
     case taxi
     case cliffWalking
+    case keyDoor
     case cartPole
     case mountainCar
     case acrobot
     case pendulum
+    case drone
+    case flappyBird
+    case snake
+    case brickBreaker
+    case twentyFortyEight
+    case minesweeper
+    case fallingBlocks
+    case metroRun
     case lunarLander
     case carRacing
 
@@ -93,10 +106,13 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
 
     var environmentKind: EnvKind? {
         switch self {
-        case .frozenLake, .blackjack, .taxi, .cliffWalking:
+        case .frozenLake, .blackjack, .taxi, .cliffWalking, .keyDoor:
             .toyText
-        case .cartPole, .mountainCar, .acrobot, .pendulum:
+        case .cartPole, .mountainCar, .acrobot, .pendulum, .drone:
             .classicControl
+        case .flappyBird, .snake, .brickBreaker, .twentyFortyEight, .minesweeper, .fallingBlocks,
+            .metroRun:
+            .arcade
         case .lunarLander, .carRacing:
             .box2D
         default:
@@ -106,15 +122,16 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
 
     var suggestedAlgorithms: [String] {
         switch self {
-        case .frozenLake, .cliffWalking:
+        case .frozenLake, .cliffWalking, .keyDoor:
             ["Q-Learning", "SARSA"]
         case .blackjack, .taxi:
             ["Q-Learning"]
-        case .cartPole:
+        case .cartPole, .flappyBird, .snake, .brickBreaker, .twentyFortyEight, .minesweeper,
+            .fallingBlocks, .metroRun:
             ["DQN", "PPO"]
         case .mountainCar, .acrobot:
             ["DQN", "PPO", "SAC"]
-        case .pendulum:
+        case .pendulum, .drone:
             ["PPO", "SAC", "TD3"]
         case .lunarLander:
             ["DQN", "PPO", "SAC", "TD3"]
@@ -150,10 +167,19 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
         case .blackjack: [.qLearning, .monteCarlo]
         case .taxi: [.qLearning, .frozenLake]
         case .cliffWalking: [.sarsa, .qLearning, .frozenLake]
+        case .keyDoor: [.qLearning, .exploration, .taxi]
         case .cartPole: [.dqn, .ppo, .mountainCar]
         case .mountainCar: [.dqn, .sac, .cartPole]
         case .acrobot: [.dqn, .sac, .pendulum]
         case .pendulum: [.sac, .td3, .acrobot]
+        case .drone: [.sac, .td3, .pendulum]
+        case .flappyBird: [.dqn, .ppo, .cartPole]
+        case .snake: [.dqn, .exploration, .flappyBird]
+        case .brickBreaker: [.dqn, .returns, .cartPole]
+        case .twentyFortyEight: [.dqn, .ppo, .fallingBlocks]
+        case .minesweeper: [.dqn, .exploration, .fallingBlocks]
+        case .fallingBlocks: [.dqn, .returns, .twentyFortyEight]
+        case .metroRun: [.ppo, .dqn, .flappyBird]
         case .lunarLander: [.dqn, .sac, .carRacing]
         case .carRacing: [.dqn, .ppo, .lunarLander]
         }
@@ -184,10 +210,19 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
         case .blackjack: "Blackjack"
         case .taxi: "Taxi"
         case .cliffWalking: "Cliff Walking"
+        case .keyDoor: "Key and Door"
         case .cartPole: "Cart Pole"
         case .mountainCar: "Mountain Car"
         case .acrobot: "Acrobot"
         case .pendulum: "Pendulum"
+        case .drone: "Drone"
+        case .flappyBird: "Flappy Bird"
+        case .snake: "Snake"
+        case .brickBreaker: "Brick Breaker"
+        case .twentyFortyEight: "2048"
+        case .minesweeper: "Minesweeper"
+        case .fallingBlocks: "Falling Blocks"
+        case .metroRun: "Metro Run"
         case .lunarLander: "Lunar Lander"
         case .carRacing: "Car Racing"
         }
@@ -218,10 +253,19 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
         case .blackjack: "Beat the dealer without going over 21"
         case .taxi: "Pick up and drop off passengers"
         case .cliffWalking: "Find the safe path along a cliff"
+        case .keyDoor: "Fetch a key to unlock the way"
         case .cartPole: "Balance a pole on a moving cart"
         case .mountainCar: "Build momentum to reach the goal"
         case .acrobot: "Swing a double pendulum upward"
         case .pendulum: "Swing up and balance"
+        case .drone: "Fly to a target and hold there"
+        case .flappyBird: "Flap through the gaps between pipes"
+        case .snake: "Eat, grow and stay out of your own way"
+        case .brickBreaker: "Clear a wall with a paddle and a ball"
+        case .twentyFortyEight: "Merge tiles to build bigger ones"
+        case .minesweeper: "Open every safe cell"
+        case .fallingBlocks: "Place pieces to clear whole lines"
+        case .metroRun: "Dodge trains on three tracks"
         case .lunarLander: "Land a spacecraft safely"
         case .carRacing: "Drive around a procedural track"
         }

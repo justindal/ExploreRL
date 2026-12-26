@@ -206,6 +206,58 @@ struct EnvSettingsConfig {
                 ),
             ]
 
+        case "FallingBlocks":
+            return [
+                seedSetting,
+                SettingDefinition(
+                    id: "width",
+                    label: "Columns",
+                    defaultValue: .int(6),
+                    description: "The full-size board has 10. More columns mean more actions",
+                    range: 4...20
+                ),
+                SettingDefinition(
+                    id: "height",
+                    label: "Rows",
+                    defaultValue: .int(12),
+                    description: "The full-size board has 20",
+                    range: 4...40
+                ),
+                SettingDefinition(
+                    id: "observes_board",
+                    label: "Observe Every Cell",
+                    defaultValue: .bool(false),
+                    description:
+                        "Show the agent the whole board instead of each column's height and holes"
+                ),
+            ]
+
+        case "Minesweeper":
+            return [
+                seedSetting,
+                SettingDefinition(
+                    id: "width",
+                    label: "Columns",
+                    defaultValue: .int(5),
+                    description: "The classic beginner board has 9",
+                    range: 5...16
+                ),
+                SettingDefinition(
+                    id: "height",
+                    label: "Rows",
+                    defaultValue: .int(5),
+                    description: "The classic beginner board has 9",
+                    range: 5...16
+                ),
+                SettingDefinition(
+                    id: "mines",
+                    label: "Mines",
+                    defaultValue: .int(3),
+                    description: "The classic beginner board has 10",
+                    range: 1...24
+                ),
+            ]
+
         case "Pendulum":
             return [
                 seedSetting,

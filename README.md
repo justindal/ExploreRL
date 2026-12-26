@@ -36,10 +36,10 @@ Algorithm choices are filtered at runtime based on environment compatibility.
 
 ExploreRL supports the following environments from Gymnazo:
 
-- Toy Text: `FrozenLake`, `FrozenLake8x8`, `Blackjack`, `Taxi`, `CliffWalking`
-- Classic Control: `CartPole`, `MountainCar`, `MountainCarContinuous`, `Acrobot`, `Pendulum`
+- Toy Text: `FrozenLake`, `FrozenLake8x8`, `Blackjack`, `Taxi`, `CliffWalking`, `KeyDoor`
+- Classic Control: `CartPole`, `MountainCar`, `MountainCarContinuous`, `Acrobot`, `Pendulum`, `Drone`
 - Box2D: `LunarLander`, `LunarLanderContinuous`, `CarRacing`, `CarRacingDiscrete`
-- Arcade: `FlappyBird`, `Snake`, `2048`, `MetroRunner-v0`
+- Arcade: `BrickBreaker`, `FlappyBird`, `Snake`, `2048`, `FallingBlocks`, `Minesweeper`, `MetroRunner-v0`
 
 Metro Run uses the native Gymnazo port of the supplied Metro_Run simulator.
 Select **Arcade → Metro Run** to train with PPO and a perspective viewer.

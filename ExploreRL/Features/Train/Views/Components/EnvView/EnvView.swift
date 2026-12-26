@@ -154,6 +154,21 @@ struct EnvView: View {
                 TwentyFortyEightView(snapshot: s)
             }
 
+        case let s as FallingBlocksSnapshot:
+            FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
+                FallingBlocksView(snapshot: s)
+            }
+
+        case let s as MinesweeperSnapshot:
+            FixedSizeEnvWrapper(
+                baseSize: CGSize(
+                    width: CGFloat(s.width) * 50 + 40,
+                    height: CGFloat(s.height) * 50 + 66
+                )
+            ) {
+                MinesweeperView(snapshot: s)
+            }
+
         case let s as KeyDoorSnapshot:
             FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
                 KeyDoorView(snapshot: s)

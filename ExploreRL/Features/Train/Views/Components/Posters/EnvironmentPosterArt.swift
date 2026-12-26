@@ -39,6 +39,8 @@ struct EnvironmentPosterArt: View {
         case .snake: pen.drawSnake()
         case .brickBreaker: pen.drawBrickBreaker()
         case .twentyFortyEight: pen.drawTwentyFortyEight()
+        case .fallingBlocks: pen.drawFallingBlocks()
+        case .minesweeper: pen.drawMinesweeper()
         case .frozenLake: pen.drawFrozenLake()
         case .blackjack: pen.drawBlackjack()
         case .taxi: pen.drawTaxi()

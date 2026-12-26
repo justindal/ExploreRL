@@ -248,10 +248,12 @@ final class EvaluateViewModel {
         )
         for episode in 0..<episodes {
             try Task.checkCancellation()
-            var observation = try await environment.reset(
+            let reset = try await environment.reset(
                 seed: episode == 0 ? resetSeed : nil,
                 options: resetOptions
-            ).observation
+            )
+            var observation = reset.observation
+            var actionMask = reset.actionMask
             var reward = 0.0
             var length = 0
             var finished = false
@@ -259,10 +261,12 @@ final class EvaluateViewModel {
                 try Task.checkCancellation()
                 let action = try await valueAction(
                     for: observation,
+                    actionMask: actionMask,
                     algorithm: session.algorithmType
                 )
                 let step = try await environment.step(action)
                 observation = step.observation
+                actionMask = step.actionMask
                 reward += step.reward
                 length += 1
                 state.recordStep()
@@ -274,6 +278,7 @@ final class EvaluateViewModel {
 
     private func valueAction(
         for observation: SpaceValue,
+        actionMask: [Bool]?,
         algorithm: AlgorithmType
     ) async throws -> SpaceValue {
         switch algorithm {
@@ -281,20 +286,25 @@ final class EvaluateViewModel {
             guard let tabularAgent else {
                 throw TrainError.invalidConfiguration("No tabular agent is loaded")
             }
-            return try await tabularAgent.act(observation: observation).spaceValue
+            return try await tabularAgent.act(
+                observation: observation,
+                actionMask: actionMask
+            ).spaceValue
         case .dqn:
             guard let dqnAlgorithm else {
                 throw TrainError.invalidConfiguration("No DQN agent is loaded")
             }
             return try await dqnAlgorithm.act(
-                observation: tensorObservation(observation)
+                observation: tensorObservation(observation),
+                actionMask: actionMask
             ).spaceValue
         case .ppo:
             guard let ppoAlgorithm else {
                 throw TrainError.invalidConfiguration("No PPO agent is loaded")
             }
             return try await ppoAlgorithm.act(
-                observation: tensorObservation(observation)
+                observation: tensorObservation(observation).elements,
+                actionMask: actionMask
             ).spaceValue
         case .sac:
             guard let sacAlgorithm else {
