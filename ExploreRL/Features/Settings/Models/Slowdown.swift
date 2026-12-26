@@ -35,7 +35,7 @@ struct Slowdown: Identifiable, Equatable {
             slowdowns.append(
                 Slowdown(
                     title: "The app is almost out of memory",
-                    fix: "Reset runs you no longer need, or lower the buffer size in training settings.",
+                    fix: "Reset runs you no longer need, or lower the buffer size in run settings.",
                     symbol: "memorychip"))
         }
         return slowdowns

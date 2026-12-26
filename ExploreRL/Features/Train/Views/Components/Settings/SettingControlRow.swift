@@ -28,6 +28,7 @@ struct SettingControlRow: View {
         case .choice(let options):
             SettingChoiceRow(
                 title: control.title, detail: detail, options: options,
+                isChanged: viewModel.isChanged(field),
                 selection: $viewModel[text: field])
         case .text(let prompt):
             SettingTextRow(

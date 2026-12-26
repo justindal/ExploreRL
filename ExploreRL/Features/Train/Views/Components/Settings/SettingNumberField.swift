@@ -8,12 +8,14 @@ struct SettingNumberField: View {
     let onCommit: (Double) -> Void
     var onEditing: (Bool) -> Void = { _ in }
     @State private var draft: String?
+    @State private var selection: TextSelection?
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        TextField(title, text: text)
+        TextField(title, text: text, selection: $selection)
             .textFieldStyle(.plain)
             .labelsHidden()
+            .accessibilityLabel(title)
             .multilineTextAlignment(alignment)
             .monospacedDigit()
             .focused($isFocused)
@@ -26,7 +28,9 @@ struct SettingNumberField: View {
             .onSubmit { isFocused = false }
             .onChange(of: isFocused) { _, focused in
                 if focused {
-                    draft = style.entryText(value)
+                    let entry = style.entryText(value)
+                    draft = entry
+                    selection = TextSelection(range: entry.startIndex..<entry.endIndex)
                 } else {
                     commit()
                 }

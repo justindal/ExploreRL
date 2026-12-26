@@ -219,6 +219,7 @@ extension RunSettingsViewModel {
         switch field {
         case .hyperparameter(let id):
             return HyperparameterAccessor(config: config).stringValue(for: id)
+                .replacing(", ", with: ",").replacing(",", with: ", ")
         case .environment(let id): return settings[id]?.stringValue ?? ""
         case .runSeed: return config.seed
         }
@@ -359,9 +360,10 @@ extension RunSettingsViewModel {
     }
 
     func restoreTitle(for sheet: RunSettingsSheet) -> String? {
-        let changed = changedFields(in: sheet)
-        guard let first = changed.first, !isLocked else { return nil }
+        guard sections(for: sheet).flatMap(\.fields).contains(where: isEditable) else { return nil }
         let action = hasProgress ? "Undo" : "Back to default"
+        let changed = changedFields(in: sheet)
+        guard let first = changed.first else { return action }
         guard changed.count == 1 else { return hasProgress ? "Undo changes" : "Back to defaults" }
         guard case .number(let format)? = control(for: first)?.kind else { return action }
         let value = Self.number(

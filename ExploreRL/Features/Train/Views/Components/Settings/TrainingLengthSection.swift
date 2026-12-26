@@ -47,8 +47,11 @@ struct TrainingLengthSection: View {
     private var plain: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
-                SettingsHeading(title: "Training length")
+                Text("Training length")
+                    .font(.app(.title3).bold())
+                    .foregroundStyle(AppColor.ink)
                     .layoutPriority(1)
+                    .accessibilityAddTraits(.isHeader)
                 field(alignment: .trailing)
                     .foregroundStyle(AppColor.ink)
                 Text("steps")
@@ -122,7 +125,23 @@ private struct TrainingLengthArt: View {
     var body: some View {
         GeometryReader { proxy in
             EnvironmentPosterArt(poster: poster)
-                .frame(width: proxy.size.width * 1.5, height: proxy.size.height)
+                .frame(width: proxy.size.width * 1.5, height: proxy.size.height * 1.3)
+                .offset(y: proxy.size.height * -0.3)
         }
+        .overlay { textBackdrop }
+    }
+
+    private var textBackdrop: some View {
+        poster.background
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .black, location: 0.5), .init(color: .clear, location: 0.7)],
+                    startPoint: .leading, endPoint: .trailing)
+            }
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .black, location: 0.62), .init(color: .clear, location: 0.72)],
+                    startPoint: .top, endPoint: .bottom)
+            }
     }
 }

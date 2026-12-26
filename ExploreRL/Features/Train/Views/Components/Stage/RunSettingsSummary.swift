@@ -51,7 +51,7 @@ struct RunSettingsSummary: View {
             ("Learning rate", learningRate.formatted(.number.precision(.significantDigits(1...2)))),
         ]
         if let batchSize { rows.append(("Batch size", batchSize.formatted())) }
-        rows.append(("Show the environment", config.renderDuringTraining ? "On" : "Off"))
+        rows.append(("Live view", config.renderDuringTraining ? "On" : "Off"))
         return rows
     }
 }

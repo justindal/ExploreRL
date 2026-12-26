@@ -59,6 +59,7 @@ struct SettingChoiceRow: View {
     let title: String
     let detail: String?
     let options: [String]
+    let isChanged: Bool
     @Binding var selection: String
 
     var body: some View {
@@ -72,7 +73,8 @@ struct SettingChoiceRow: View {
                     }
                     .pickerStyle(.inline)
                 } label: {
-                    SettingsRowLabel(title: title, value: value, accessory: .menu)
+                    SettingsRowLabel(
+                        title: title, value: value, accessory: .menu, isEmphasized: isChanged)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(AppColor.ink)
@@ -106,6 +108,7 @@ struct SettingTextRow: View {
                 TextField(title, text: $text, prompt: Text(prompt))
                     .textFieldStyle(.plain)
                     .labelsHidden()
+                    .accessibilityLabel(title)
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()
                     .foregroundStyle(message == nil ? AppColor.secondaryInk : AppColor.declining)

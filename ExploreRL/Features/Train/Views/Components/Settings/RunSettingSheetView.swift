@@ -30,6 +30,7 @@ struct RunSettingSheetView: View {
                 if let title = viewModel.restoreTitle(for: sheet) {
                     Button(title) { viewModel.restore(sheet) }
                         .buttonStyle(.quietCapsuleAction)
+                        .disabled(viewModel.changedFields(in: sheet).isEmpty)
                 }
             }
             .padding(.horizontal, AppLayout.spacing)
@@ -42,6 +43,7 @@ struct RunSettingSheetView: View {
         .background(AppColor.paper)
         .presentationBackground(AppColor.paper)
         .presentationDetents([.height(height)])
+        .presentationSizing(.form.fitted(horizontal: false, vertical: true))
         .presentationDragIndicator(.visible)
         #if os(macOS)
             .frame(width: 440, height: min(640, height))
@@ -55,7 +57,7 @@ struct RunSettingSheetView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top) {
+            HStack {
                 Text(viewModel.title(for: sheet))
                     .font(.app(.title2).bold())
                     .foregroundStyle(AppColor.ink)

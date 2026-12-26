@@ -78,7 +78,7 @@ struct SettingCurveChart: View {
 
     private func annotationPosition(_ mark: SettingCurve.Mark) -> AnnotationPosition {
         let share = mark.point.position / curve.length
-        return share < 0.1 ? .topTrailing : share > 0.9 ? .topLeading : .top
+        return share > 0.8 ? .topLeading : .topTrailing
     }
 
     private var description: String {

@@ -21,7 +21,6 @@ struct FloatingTrainingBar: View {
                 Text(notice.text)
                     .font(.app(.caption))
                     .foregroundStyle(notice.color)
-                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.trailing, 16)
                     .padding(.bottom, 8)
             }

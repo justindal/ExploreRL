@@ -12,7 +12,9 @@ enum RunSettingTitles {
         }
     }
 
-    static func explainsItself(_ id: String) -> Bool { selfExplanatory.contains(id) }
+    static func explainsItself(_ id: String) -> Bool {
+        id.hasPrefix("optimizer") || selfExplanatory.contains(id)
+    }
 
     private static func hasMovingLearningRate(_ config: TrainingConfig) -> Bool {
         guard !config.algorithm.isTabular else { return false }
