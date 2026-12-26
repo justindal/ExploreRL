@@ -9,11 +9,7 @@ final class EvaluateViewModel {
     var renderSnapshot: (any Sendable)?
     var isEvaluationActive = true
 
-    private var tabularAgent: TabularAgent?
-    private var dqnAlgorithm: DQN?
-    private var ppoAlgorithm: PPO?
-    private var sacAlgorithm: SAC?
-    private var td3Algorithm: TD3?
+    private var agent: SessionAgent?
     private var valueEnv: AnyValueEnvironment?
     private var loadedSession: SavedSession?
     private var evalTask: Task<Void, Never>?
@@ -35,10 +31,10 @@ final class EvaluateViewModel {
         do {
             try checkLoad(requestID)
             try SessionCompatibility.validate(session)
-            var previewEnv = try await makeEnv(for: session)
+            var previewEnv = try await SessionEnvironment.make(for: session)
             try checkLoad(requestID)
             _ = try previewEnv.reset(
-                seed: envResetSeed(settings: session.envSettings),
+                seed: SessionEnvironment.resetSeed(settings: session.envSettings),
                 options: nil
             )
 
@@ -53,39 +49,9 @@ final class EvaluateViewModel {
 
             env = previewEnv
 
-            switch session.algorithmType {
-            case .qLearning, .sarsa:
-                let algorithmEnv = try await makeEnv(for: session)
-                try checkLoad(requestID)
-                tabularAgent = try TabularAgent.load(from: checkpointDir, env: algorithmEnv)
-            case .dqn:
-                let algorithmEnv = try await makeEnv(for: session)
-                try checkLoad(requestID)
-                let algorithm = try await DQN.load(
-                    from: checkpointDir, env: algorithmEnv, includeBuffer: false)
-                try checkLoad(requestID)
-                dqnAlgorithm = algorithm
-            case .ppo:
-                let algorithmEnv = try await makeEnv(for: session)
-                try checkLoad(requestID)
-                let algorithm = try await PPO.load(from: checkpointDir, env: algorithmEnv)
-                try checkLoad(requestID)
-                ppoAlgorithm = algorithm
-            case .sac:
-                let algorithmEnv = try await makeEnv(for: session)
-                try checkLoad(requestID)
-                let algorithm = try await SAC.load(
-                    from: checkpointDir, env: algorithmEnv, includeBuffer: false)
-                try checkLoad(requestID)
-                sacAlgorithm = algorithm
-            case .td3:
-                let algorithmEnv = try await makeEnv(for: session)
-                try checkLoad(requestID)
-                let algorithm = try await TD3.load(
-                    from: checkpointDir, env: algorithmEnv, includeBuffer: false)
-                try checkLoad(requestID)
-                td3Algorithm = algorithm
-            }
+            let nextAgent = try await SessionAgent.load(session, from: checkpointDir)
+            try checkLoad(requestID)
+            agent = nextAgent
 
             loadedSession = session
             state.status = .idle
@@ -181,11 +147,7 @@ final class EvaluateViewModel {
                     episodes: totalEpisodes
                 )
             } else {
-                try await runCompatibilityEvaluation(
-                    session: session,
-                    episodes: totalEpisodes,
-                    callbacks: callbacks
-                )
+                try await agent?.evaluate(episodes: totalEpisodes, callbacks: callbacks)
             }
 
             if !Task.isCancelled {
@@ -198,46 +160,12 @@ final class EvaluateViewModel {
         }
     }
 
-    private func runCompatibilityEvaluation(
-        session: SavedSession,
-        episodes: Int,
-        callbacks: EvaluateCallbacks
-    ) async throws {
-        switch session.algorithmType {
-        case .qLearning, .sarsa:
-            try await tabularAgent?.evaluate(
-                episodes: episodes,
-                callbacks: callbacks
-            )
-        case .dqn:
-            try await dqnAlgorithm?.evaluate(
-                episodes: episodes,
-                callbacks: callbacks
-            )
-        case .ppo:
-            try await ppoAlgorithm?.evaluate(
-                episodes: episodes,
-                callbacks: callbacks
-            )
-        case .sac:
-            try await sacAlgorithm?.evaluate(
-                episodes: episodes,
-                callbacks: callbacks
-            )
-        case .td3:
-            try await td3Algorithm?.evaluate(
-                episodes: episodes,
-                callbacks: callbacks
-            )
-        }
-    }
-
     private func runValueEvaluation(
         session: SavedSession,
         environment: AnyValueEnvironment,
         episodes: Int
     ) async throws {
-        let resetSeed = envResetSeed(settings: session.envSettings)
+        let resetSeed = SessionEnvironment.resetSeed(settings: session.envSettings)
         let resetOptions = valueResetOptions(
             for: session.environmentID,
             settings: session.envSettings
@@ -257,8 +185,7 @@ final class EvaluateViewModel {
                 try Task.checkCancellation()
                 let action = try await valueAction(
                     for: observation,
-                    actionMask: actionMask,
-                    algorithm: session.algorithmType
+                    actionMask: actionMask
                 )
                 let step = try await environment.step(action)
                 observation = step.observation
@@ -274,48 +201,34 @@ final class EvaluateViewModel {
 
     private func valueAction(
         for observation: SpaceValue,
-        actionMask: [Bool]?,
-        algorithm: AlgorithmType
+        actionMask: [Bool]?
     ) async throws -> SpaceValue {
-        switch algorithm {
-        case .qLearning, .sarsa:
-            guard let tabularAgent else {
-                throw TrainError.invalidConfiguration("No tabular agent is loaded")
-            }
-            return try await tabularAgent.act(
+        switch agent {
+        case .tabular(let agent):
+            return try await agent.act(
                 observation: observation,
                 actionMask: actionMask
             ).spaceValue
-        case .dqn:
-            guard let dqnAlgorithm else {
-                throw TrainError.invalidConfiguration("No DQN agent is loaded")
-            }
-            return try await dqnAlgorithm.act(
+        case .dqn(let agent):
+            return try await agent.act(
                 observation: tensorObservation(observation),
                 actionMask: actionMask
             ).spaceValue
-        case .ppo:
-            guard let ppoAlgorithm else {
-                throw TrainError.invalidConfiguration("No PPO agent is loaded")
-            }
-            return try await ppoAlgorithm.act(
+        case .ppo(let agent):
+            return try await agent.act(
                 observation: tensorObservation(observation).elements,
                 actionMask: actionMask
             ).spaceValue
-        case .sac:
-            guard let sacAlgorithm else {
-                throw TrainError.invalidConfiguration("No SAC agent is loaded")
-            }
-            return try await sacAlgorithm.act(
+        case .sac(let agent):
+            return try await agent.act(
                 observation: tensorObservation(observation)
             ).spaceValue
-        case .td3:
-            guard let td3Algorithm else {
-                throw TrainError.invalidConfiguration("No TD3 agent is loaded")
-            }
-            return try await td3Algorithm.act(
+        case .td3(let agent):
+            return try await agent.act(
                 observation: tensorObservation(observation)
             ).spaceValue
+        case nil:
+            throw TrainError.invalidConfiguration("No agent is loaded")
         }
     }
 
@@ -346,171 +259,32 @@ final class EvaluateViewModel {
         await previousTask?.value
         evalTask = nil
         valueEnv = nil
-        tabularAgent = nil
-        dqnAlgorithm = nil
-        ppoAlgorithm = nil
-        sacAlgorithm = nil
-        td3Algorithm = nil
+        agent = nil
         loadedSession = nil
         renderSnapshot = nil
         await previousEnvironment?.close()
     }
 
-    private func makeEnv(for session: SavedSession) async throws -> sending ConfiguredEnv {
-        let envID = session.environmentID
-        let settings = session.envSettings
-        let options = try envOptions(for: envID, settings: settings)
-        let maxSteps = frozenLakeMaxSteps(for: envID, settings: settings)
-        let wrappers = ObservationWrappers.settings(for: envID, values: settings)
-        var env = try ObservationWrappers.apply(
-            to: try await Gymnazo.make(envID, maxEpisodeSteps: maxSteps, options: options),
-            settings: wrappers
-        )
-        env.renderMode = .human
-        return ConfiguredEnv(
-            base: env,
-            resetSeed: envResetSeed(settings: settings),
-            resetOptions: envResetOptions(for: envID, settings: settings)
-        )
-    }
-
     private func makeValueEnv(for session: SavedSession) async throws -> AnyValueEnvironment {
-        let maxSteps = frozenLakeMaxSteps(
+        let maxSteps = SessionEnvironment.frozenLakeMaxSteps(
             for: session.environmentID,
             settings: session.envSettings
         )
         return try await Gymnazo.makeValue(
             session.environmentID,
             maxEpisodeSteps: maxSteps,
-            options: try envOptions(
+            options: try SessionEnvironment.options(
                 for: session.environmentID,
                 settings: session.envSettings
             )
         )
     }
 
-    private func envOptions(for envID: String, settings: [String: SettingValue]) throws -> EnvOptions {
-        if envID == MetroRunnerSettings.id {
-            return ["config": try MetroRunnerSettings.config(from: settings)]
-        }
-        var options = EnvOptions()
-
-        if envID.hasPrefix("FrozenLake") {
-            let defaultSize = envID.contains("8x8") ? 8 : 4
-            let size = settings["size"]?.intValue ?? defaultSize
-            let isSlippery = settings["is_slippery"]?.boolValue ?? true
-            let successRate = settings["success_rate"]?.floatValue ?? Float(1.0 / 3.0)
-            let customMap =
-                settings["custom_map"]?.stringValue?
-                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let generatedDesc = settings["_generated_desc"]?.stringValue ?? ""
-
-            if !customMap.isEmpty {
-                let rows =
-                    customMap
-                    .components(separatedBy: CharacterSet(charactersIn: ",\n"))
-                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                    .filter { !$0.isEmpty }
-                if !rows.isEmpty {
-                    options["desc"] = rows
-                }
-            } else if !generatedDesc.isEmpty {
-                let rows = generatedDesc.components(separatedBy: ",").filter { !$0.isEmpty }
-                if !rows.isEmpty {
-                    options["desc"] = rows
-                }
-            } else if size == 4 {
-                options["map_name"] = "4x4"
-            } else if size == 8 {
-                options["map_name"] = "8x8"
-            }
-
-            options["is_slippery"] = isSlippery
-            options["success_rate"] = successRate
-        } else {
-            let resetKeys: Set<String> = [
-                "seed",
-                "x_init",
-                "y_init",
-                "low",
-                "high",
-                "randomize",
-                "obs_grayscale",
-                "obs_resize",
-                "obs_size",
-                "obs_frame_stack",
-                "obs_frame_skip",
-                "obs_stack_size",
-                "obs_replay_stack_compression",
-                "obs_stack_padding",
-            ]
-            for (key, value) in settings {
-                if resetKeys.contains(key) { continue }
-                switch value {
-                case .bool(let b): options[key] = b
-                case .float(let f): options[key] = f
-                case .string(let s): options[key] = s
-                case .int(let i): options[key] = i
-                }
-            }
-        }
-
-        return options
-    }
-
-    private func frozenLakeMaxSteps(
-        for envID: String, settings: [String: SettingValue]
-    ) -> Int? {
-        guard envID.hasPrefix("FrozenLake") else { return nil }
-        let defaultSize = envID.contains("8x8") ? 8 : 4
-        let size = settings["size"]?.intValue ?? defaultSize
-        guard size != 4, size != 8 else { return nil }
-        return size * 25
-    }
-
-    private func envResetOptions(
-        for envID: String,
-        settings: [String: SettingValue]
-    ) -> EnvOptions {
-        let baseName = envID.split(separator: "-").first.map(String.init) ?? envID
-        var options = EnvOptions()
-
-        if baseName == "Pendulum" {
-            if let xInit = settings["x_init"]?.floatValue {
-                options["x_init"] = xInit
-            }
-            if let yInit = settings["y_init"]?.floatValue {
-                options["y_init"] = yInit
-            }
-        } else if baseName == "Acrobot" {
-            if let low = settings["low"]?.floatValue {
-                options["low"] = low
-            }
-            if let high = settings["high"]?.floatValue {
-                options["high"] = high
-            }
-        } else if baseName == "CarRacing" || baseName == "CarRacingDiscrete" {
-            if let randomize = settings["randomize"]?.boolValue {
-                options["randomize"] = randomize
-            }
-        }
-
-        return options
-    }
-
-    private func envResetSeed(settings: [String: SettingValue]) -> UInt64? {
-        let seedValue =
-            settings["seed"]?.stringValue?
-            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if seedValue.isEmpty { return nil }
-        return UInt64(seedValue)
-    }
-
     private func valueResetOptions(
         for envID: String,
         settings: [String: SettingValue]
     ) -> ValueResetOptions? {
-        let options = envResetOptions(for: envID, settings: settings)
+        let options = SessionEnvironment.resetOptions(for: envID, settings: settings)
         var values: ValueResetOptions = [:]
         for (key, value) in options.storage {
             switch value {

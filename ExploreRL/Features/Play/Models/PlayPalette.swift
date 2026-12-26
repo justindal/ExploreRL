@@ -6,7 +6,11 @@ struct PlayPalette {
     let colorScheme: ColorScheme?
 
     init(game: PlayGame, usesPosters: Bool) {
-        let poster = EnvironmentPoster(environmentID: game.id)
+        self.init(environmentID: game.id, usesPosters: usesPosters)
+    }
+
+    init(environmentID: String, usesPosters: Bool) {
+        let poster = EnvironmentPoster(environmentID: environmentID)
         background = usesPosters ? poster.background : AppColor.paper
         ink = usesPosters ? poster.ink : AppColor.ink
         colorScheme = usesPosters ? (poster.usesDarkInk ? .light : .dark) : nil

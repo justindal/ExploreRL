@@ -22,7 +22,7 @@ struct EnvView: View {
                     ansiView(text)
 
                 case .other(let snapshot):
-                    snapshotView(snapshot)
+                    EnvSnapshotView(snapshot: snapshot)
 
                 case .collection:
                     unavailableView(title: "No Frames Available")
@@ -80,117 +80,6 @@ struct EnvView: View {
                 .environmentPreviewClip()
         }
     #endif
-
-    @ViewBuilder
-    private func snapshotView(_ snapshot: any Sendable) -> some View {
-        switch snapshot {
-        case let s as MetroRunnerSnapshot:
-            MetroRunnerPreview(snapshot: s)
-        case let s as FrozenLakeRenderSnapshot:
-            FixedSizeEnvWrapper(
-                baseSize: CGSize(
-                    width: CGFloat(s.cols) * 100,
-                    height: CGFloat(s.rows) * 100
-                )
-            ) {
-                FrozenLakeCanvasView(snapshot: s)
-            }
-
-        case let s as BlackjackRenderSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 600, height: 500)) {
-                BlackjackCanvasView(snapshot: s)
-            }
-
-        case let s as CliffWalkingRenderSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 640, height: 240)) {
-                CliffWalkingCanvasView(snapshot: s)
-            }
-
-        case let s as TaxiRenderSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 340, height: 360)) {
-                TaxiCanvasView(snapshot: s)
-            }
-
-        case let s as CartPoleSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 600, height: 400)) {
-                CartPoleView(snapshot: s)
-            }
-
-        case let s as PendulumSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
-                PendulumView(snapshot: s)
-            }
-
-        case let s as AcrobotSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 500, height: 500)) {
-                AcrobotView(snapshot: s)
-            }
-
-        case let s as MountainCarSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 600, height: 400)) {
-                MountainCarView(snapshot: s)
-            }
-
-        case let s as LunarLanderSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 600, height: 400)) {
-                LunarLanderView(snapshot: s)
-            }
-
-        case let s as CarRacingSnapshot:
-            CarRacingPreview(snapshot: s)
-
-        case let s as FlappyBirdSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 600, height: 400)) {
-                FlappyBirdView(snapshot: s)
-            }
-
-        case let s as SnakeSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
-                SnakeView(snapshot: s)
-            }
-
-        case let s as TwentyFortyEightSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
-                TwentyFortyEightView(snapshot: s)
-            }
-
-        case let s as FallingBlocksSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
-                FallingBlocksView(snapshot: s)
-            }
-
-        case let s as MinesweeperSnapshot:
-            FixedSizeEnvWrapper(
-                baseSize: CGSize(
-                    width: CGFloat(s.width) * 50 + 40,
-                    height: CGFloat(s.height) * 50 + 66
-                )
-            ) {
-                MinesweeperView(snapshot: s)
-            }
-
-        case let s as KeyDoorSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
-                KeyDoorView(snapshot: s)
-            }
-
-        case let s as DroneSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 400, height: 400)) {
-                DroneView(snapshot: s)
-            }
-
-        case let s as BrickBreakerSnapshot:
-            FixedSizeEnvWrapper(baseSize: CGSize(width: 600, height: 400)) {
-                BrickBreakerView(snapshot: s)
-            }
-
-        default:
-            ContentUnavailableView(
-                "Renderer Not Implemented",
-                systemImage: "questionmark.square.dashed"
-            )
-        }
-    }
 
     @ViewBuilder
     private func unavailableView(title: String) -> some View {

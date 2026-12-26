@@ -3,16 +3,19 @@ import GymnazoRealityKit
 import SwiftUI
 
 struct MetroRunnerPreview: View {
+    static let size = CGSize(width: 720, height: 500)
+
     let snapshot: MetroRunnerSnapshot
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.isStagePreview) private var isStagePreview
+    @Environment(\.showsPreviewHUD) private var showsHUD
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppLayout.compactSpacing) {
             if showsHUDAbove {
                 MetroRunnerHUD(snapshot: snapshot)
             }
-            EnvPreviewFrame(baseSize: CGSize(width: 720, height: 500)) {
+            EnvPreviewFrame(baseSize: Self.size) {
                 MetroRunner3DView(snapshot: snapshot)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Metro Run simulation")
@@ -21,7 +24,7 @@ struct MetroRunnerPreview: View {
                     )
             }
             .overlay(alignment: isStagePreview ? .bottomLeading : .topLeading) {
-                if !showsHUDAbove {
+                if showsHUD, !showsHUDAbove {
                     MetroRunnerHUD(snapshot: snapshot)
                         .padding(isStagePreview ? 10 : 0)
                         .dynamicTypeSize(...(isStagePreview ? .xxLarge : .accessibility5))
@@ -30,5 +33,7 @@ struct MetroRunnerPreview: View {
         }
     }
 
-    private var showsHUDAbove: Bool { dynamicTypeSize.isAccessibilitySize && !isStagePreview }
+    private var showsHUDAbove: Bool {
+        showsHUD && dynamicTypeSize.isAccessibilitySize && !isStagePreview
+    }
 }
