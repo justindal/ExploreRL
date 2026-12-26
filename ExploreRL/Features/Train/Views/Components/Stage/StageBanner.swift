@@ -2,33 +2,32 @@ import SwiftUI
 
 struct StageBanner<Content: View>: View {
     let poster: EnvironmentPoster
-    var hangsFromCorner = false
     @ViewBuilder let content: Content
-    @Environment(\.stageTopInset) private var topInset
     @Environment(\.stageFold) private var fold
     @State private var frame = CGRect.zero
 
     var body: some View {
         content
-            .environment(\.previewTopBleed, topInset)
-            .mask { shape.padding(.top, popOut.top) }
+            .environment(\.isStagePreview, true)
+            .mask { card }
             .overlay { edge }
             .background {
                 shadow
-                shape
-                    .fill(poster.background)
-                    .padding(.top, popOut.top)
+                card.foregroundStyle(poster.background)
             }
-            .scaleEffect(popOut.scale, anchor: hangsFromCorner ? stretchAnchor : .bottom)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .scrollView(axis: .vertical)) } action: {
                 frame = $0
             }
     }
 
+    private var card: some View {
+        shape.padding(.top, hiddenTop)
+    }
+
     private var shadow: some View {
         shape
             .fill(poster.background)
-            .shadow(color: .black.opacity(0.24 * popOut.progress), radius: 14, y: 8)
+            .shadow(color: .black.opacity(0.24), radius: 14, y: 8)
             .mask {
                 VStack(spacing: 0) {
                     LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
@@ -37,41 +36,35 @@ struct StageBanner<Content: View>: View {
                 }
                 .padding([.horizontal, .bottom], -44)
             }
-            .padding(.top, popOut.top)
+            .padding(.top, hiddenTop)
             .accessibilityHidden(true)
     }
 
     private var edge: some View {
         shape
-            .strokeBorder(poster.ink.opacity(0.22 * popOut.progress), lineWidth: 1.5 / popOut.scale)
-            .padding(.top, popOut.top)
+            .strokeBorder(poster.ink.opacity(0.22), lineWidth: 1.5)
+            .padding(.top, hiddenTop)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
 
-    private var popOut: StagePopOut {
-        StagePopOut(offset: fold > 0 ? 0 : -frame.minY, size: frame.size, topInset: topInset)
+    private var hiddenTop: CGFloat {
+        fold > 0 ? 0 : StageCard.hiddenTop(minY: frame.minY, height: frame.height)
     }
 
-    private var stretchAnchor: UnitPoint { popOut.scale > 1 ? .bottomTrailing : .bottom }
-
-    private var shape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(
-            topLeadingRadius: popOut.topRadius, bottomLeadingRadius: popOut.bottomRadius,
-            bottomTrailingRadius: popOut.bottomRadius, topTrailingRadius: popOut.topRadius,
-            style: .continuous)
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: StageCard.cornerRadius, style: .continuous)
     }
 }
 
 private struct StageSkyModifier: ViewModifier {
     let color: Color
-    @Environment(\.stageTopInset) private var topInset
     @Environment(\.stageFillsWidth) private var fillsWidth
 
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: 220)
-            .background { color.padding(.top, -topInset) }
+            .background(color)
     }
 }
 

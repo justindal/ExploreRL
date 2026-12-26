@@ -1,42 +1,19 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry var previewTopBleed: CGFloat?
+    @Entry var isStagePreview = false
 }
 
 private struct EnvironmentPreviewClip: ViewModifier {
-    @Environment(\.previewTopBleed) private var topBleed
+    @Environment(\.isStagePreview) private var isStagePreview
 
     func body(content: Content) -> some View {
-        content.mask {
-            RoundedRectangle(cornerRadius: topBleed == nil ? 20 : 0, style: .continuous)
-                .padding(.top, -(topBleed ?? 0))
-        }
-    }
-}
-
-private struct PreviewTopBleed: ViewModifier {
-    @Environment(\.previewTopBleed) private var topBleed
-
-    func body(content: Content) -> some View {
-        content
-            .overlay(alignment: .top) {
-                LinearGradient(
-                    colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom
-                )
-                .frame(height: topBleed ?? 0)
-                .allowsHitTesting(false)
-            }
-            .padding(.top, -(topBleed ?? 0))
+        content.clipShape(.rect(cornerRadius: isStagePreview ? 0 : 20, style: .continuous))
     }
 }
 
 extension View {
     func environmentPreviewClip() -> some View {
         modifier(EnvironmentPreviewClip())
-    }
-
-    func bleedsIntoStage() -> some View {
-        modifier(PreviewTopBleed())
     }
 }
