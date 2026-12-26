@@ -56,7 +56,9 @@ struct PlayView: View {
             }
         #endif
         .task {
-            await vm.open(opponents: SessionStorage.shared.listSessions(), choosing: request.opponentID)
+            await vm.open(
+                opponents: SessionStorage.shared.opponents(including: request.opponentID),
+                choosing: request.opponentID)
         }
         .onDisappear(perform: vm.close)
         .alert(

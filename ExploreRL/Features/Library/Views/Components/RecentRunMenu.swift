@@ -3,6 +3,7 @@ import SwiftUI
 struct RecentRunMenu: View {
     let run: SavedSession
     let actions: RecentRunActions
+    let openPlay: OpenPlayAction
 
     var body: some View {
         Group {
@@ -10,6 +11,7 @@ struct RecentRunMenu: View {
             Button("Evaluate", systemImage: "checkmark.circle") { actions.evaluate(run) }
         }
         .disabled(SessionCompatibility.issue(with: run) != nil)
+        RaceAgentMenuButton(session: run, openPlay: openPlay)
         Divider()
         RecentRunSaveButtons(run: run, actions: actions)
         Divider()

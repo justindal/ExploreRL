@@ -5,6 +5,7 @@ struct RecentRunList: View {
 
     let runs: [SavedSession]
     let actions: RecentRunActions
+    @Environment(\.openPlay) private var openPlay
     @State private var showsAll = false
 
     private let collapsedCount = 3
@@ -21,7 +22,7 @@ struct RecentRunList: View {
                     Button("Keep", systemImage: "square.and.arrow.down") { actions.keep(run) }
                         .tint(AppColor.brand)
                 }
-                .contextMenu { RecentRunMenu(run: run, actions: actions) }
+                .contextMenu { RecentRunMenu(run: run, actions: actions, openPlay: openPlay) }
         }
         if runs.count > collapsedCount {
             Button(showsAll ? "Show Fewer" : "Show All \(runs.count.formatted())") {

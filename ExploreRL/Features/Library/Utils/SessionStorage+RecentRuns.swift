@@ -21,6 +21,12 @@ nonisolated extension SessionStorage {
         try? librarySession(in: folder(for: id))
     }
 
+    /// Every saved agent, plus the recent run with `id` when there is one.
+    func opponents(including id: UUID?) -> [SavedSession] {
+        let listing = listing()
+        return listing.sessions + listing.recentRuns.filter { $0.id == id }
+    }
+
     /// Replaces a run's entry with its newest state and moves `checkpoint` into it.
     ///
     /// Throws ``RecentRunError/alreadyKept`` and changes nothing when the run is now a saved agent.
