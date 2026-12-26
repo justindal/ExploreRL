@@ -34,9 +34,9 @@ struct TrainingHistoryTests {
     }
 
     @Test func testGymnazoRelease_matchesTheResolvedPackage() throws {
-        let resolved = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "ExploreRL.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved")
-        guard let contents = try? String(contentsOf: resolved, encoding: .utf8) else { return }
+        let resolved = try #require(
+            Bundle(for: SessionStorageFixture.self).url(forResource: "Package", withExtension: "resolved"))
+        let contents = try String(contentsOf: resolved, encoding: .utf8)
         #expect(contents.contains(GymnazoRelease.revision))
     }
 }
