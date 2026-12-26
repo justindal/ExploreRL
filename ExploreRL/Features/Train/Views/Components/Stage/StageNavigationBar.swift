@@ -7,10 +7,11 @@ struct StageScrollState: Equatable {
 
     init() {}
 
-    init(offset: Double, headerHeight: Double, titleBottom: Double) {
-        bar = Self.progress(offset, from: 28, length: 32)
-        title = titleBottom > 0 ? Self.progress(offset, from: titleBottom - 24, length: 24) : 0
+    init(offset: Double, headerHeight: Double, titleBottom: Double, pinsHeader: Bool = false) {
         sheet = headerHeight > 0 ? Self.progress(offset, from: headerHeight - 6, length: 24) : 0
+        bar = pinsHeader ? sheet : Self.progress(offset, from: 28, length: 32)
+        let titlePasses = pinsHeader ? headerHeight - titleBottom + 34 : titleBottom
+        title = titleBottom > 0 ? Self.progress(offset, from: titlePasses - 24, length: 24) : 0
     }
 
     private static func progress(_ offset: Double, from start: Double, length: Double) -> Double {
@@ -70,7 +71,7 @@ struct StageNavigationText: View {
 }
 
 struct StageNavigationBackground: View {
-    let poster: EnvironmentPoster
+    let color: Color
     let progress: Double
     let scroll: StageScrollState
 
@@ -80,7 +81,7 @@ struct StageNavigationBackground: View {
             .frame(maxWidth: .infinity)
             .background {
                 ZStack {
-                    poster.background
+                    color
                     AppColor.paper.opacity(scroll.sheet)
                 }
                 .ignoresSafeArea(edges: .top)

@@ -4,6 +4,7 @@ struct StageBanner<Content: View>: View {
     let poster: EnvironmentPoster
     @ViewBuilder let content: Content
     @Environment(\.stageFold) private var fold
+    @Environment(\.stageHeaderIsPinned) private var isPinned
     @State private var frame = CGRect.zero
 
     var body: some View {
@@ -49,7 +50,7 @@ struct StageBanner<Content: View>: View {
     }
 
     private var hiddenTop: CGFloat {
-        fold > 0 ? 0 : StageCard.hiddenTop(minY: frame.minY, height: frame.height)
+        fold > 0 || isPinned ? 0 : StageCard.hiddenTop(minY: frame.minY, height: frame.height)
     }
 
     private var shape: RoundedRectangle {

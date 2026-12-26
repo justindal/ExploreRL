@@ -10,7 +10,7 @@ struct ModernHomeView: View {
     let actions: HomeActions
 
     var body: some View {
-        StagePage(poster: poster) {
+        StagePage(poster: poster, pinsHeader: true) {
             HomeHero(
                 headline: headline, poster: poster, live: LiveRunStage(id: runID, vm: vm),
                 isRendering: runID.map { vm.trainingConfig(for: $0).renderDuringTraining } ?? true,

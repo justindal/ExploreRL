@@ -8,7 +8,7 @@ struct ModernWorkspaceHome: View {
     let openExplore: () -> Void
 
     var body: some View {
-        StagePage(poster: story.poster) {
+        StagePage(poster: story.poster, pinsHeader: true) {
             HomeHero(
                 headline: story.headline, poster: story.poster,
                 live: LiveRunStage(id: story.runID, vm: story.vm),
