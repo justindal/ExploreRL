@@ -35,7 +35,7 @@ struct TrainDetailView: View {
                 }
             }
             .sheet(isPresented: settingsSheet) {
-                TrainSettingsView(envID: id, vm: vm, showsDismissButton: true)
+                RunSettingsView(environmentID: id, train: vm, isSheet: true)
                     .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
                     .presentationContentInteraction(.scrolls)

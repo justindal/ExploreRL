@@ -538,3 +538,23 @@ extension EnvironmentDefaults {
         return c
     }
 }
+
+extension TrainingConfig {
+    mutating func adoptDefaults(for environmentID: String, replacing previous: AlgorithmType) {
+        let base = TrainingConfig()
+        let defaults = EnvironmentDefaults.config(for: environmentID)
+        let previousSteps = EnvironmentDefaults.totalTimestepsDefault(
+            for: environmentID, algorithm: previous)
+        if totalTimesteps == previousSteps || totalTimesteps == base.totalTimesteps {
+            totalTimesteps = EnvironmentDefaults.totalTimestepsDefault(
+                for: environmentID, algorithm: algorithm)
+        }
+        switch algorithm {
+        case .qLearning, .sarsa: if tabular == base.tabular { tabular = defaults.tabular }
+        case .dqn: if dqn == base.dqn { dqn = defaults.dqn }
+        case .ppo: if ppo == base.ppo { ppo = defaults.ppo }
+        case .sac: if sac == base.sac { sac = defaults.sac }
+        case .td3: if td3 == base.td3 { td3 = defaults.td3 }
+        }
+    }
+}

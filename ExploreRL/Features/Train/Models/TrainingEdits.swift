@@ -41,18 +41,8 @@ enum TrainingEdits {
         let accessor = HyperparameterAccessor(config: proposed)
         for definition in HyperparameterConfig.definitions(for: original.algorithm)
         where editableIDs(for: original.algorithm).contains(definition.id) {
-            switch definition.type {
-            case .double:
-                HyperparameterAccessor.setDouble(id: definition.id, value: accessor.doubleValue(for: definition.id), on: &allowed)
-            case .float:
-                HyperparameterAccessor.setFloat(id: definition.id, value: accessor.floatValue(for: definition.id), on: &allowed)
-            case .int:
-                HyperparameterAccessor.setInt(id: definition.id, value: accessor.intValue(for: definition.id), on: &allowed)
-            case .bool:
-                HyperparameterAccessor.setBool(id: definition.id, value: accessor.boolValue(for: definition.id), on: &allowed)
-            case .string:
-                HyperparameterAccessor.setString(id: definition.id, value: accessor.stringValue(for: definition.id), on: &allowed)
-            }
+            HyperparameterAccessor.set(
+                accessor.value(for: definition), id: definition.id, on: &allowed)
         }
         guard allowed == proposed else {
             throw TrainError.invalidConfiguration("Changing the algorithm, seed, network, optimizer or replay layout requires a new run.")
