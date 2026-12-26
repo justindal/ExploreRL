@@ -11,6 +11,7 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
     @Bindable var vm: TrainViewModel
     @Binding var showsSettings: Bool
     let onOpenRun: (String) -> Void
+    let onEvaluate: () -> Void
     @ViewBuilder let menu: StageMenu
     @State private var width = 0.0
 
@@ -51,8 +52,9 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
         } else {
             ScrollView {
                 TrainingRunDetails(
-                    id: id, env: env, vm: vm, showsCharts: !vm.showsChartsOnStage(for: id)
-                ) { showsSettings = true }
+                    id: id, env: env, vm: vm, showsCharts: !vm.showsChartsOnStage(for: id),
+                    onEditSettings: { showsSettings = true }, onEvaluate: onEvaluate
+                )
                 .padding(.vertical, 20)
             }
         }

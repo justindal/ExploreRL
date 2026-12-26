@@ -7,9 +7,14 @@ struct TrainingRunDetails: View {
     @Bindable var vm: TrainViewModel
     var showsCharts = true
     let onEditSettings: () -> Void
+    let onEvaluate: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
+            if vm.isFinished(id) {
+                FinishedRunActions(id: id, vm: vm, onEvaluate: onEvaluate)
+                    .padding(.horizontal, AppLayout.spacing)
+            }
             if state.hasHistory {
                 if showsCharts {
                     TrainingRewardPanel(

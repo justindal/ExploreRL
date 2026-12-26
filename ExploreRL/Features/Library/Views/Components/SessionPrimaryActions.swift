@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SessionPrimaryActions: View {
+    var canTrain = true
     let onLoad: () -> Void
     let onEvaluate: () -> Void
 
@@ -27,6 +28,7 @@ struct SessionPrimaryActions: View {
     private var loadButton: some View {
         Button("Keep Training", systemImage: "play.fill", action: onLoad)
             .buttonStyle(.capsuleAction)
+            .disabled(!canTrain)
     }
 
     private var evaluateButton: some View {

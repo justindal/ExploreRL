@@ -15,7 +15,7 @@ struct SimplifiedWorkspaceHome: View {
             ) {
                 VStack(alignment: .leading, spacing: 32) {
                     if let runID = story.runID {
-                        section("Training now") {
+                        section(story.vm.isFinished(runID) ? "Finished training" : "Training now") {
                             HomeRunRow(id: runID, title: story.title(for: runID), vm: story.vm) {
                                 actions.openEnvironment(runID, .hero)
                             }

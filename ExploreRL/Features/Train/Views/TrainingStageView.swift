@@ -6,16 +6,18 @@ struct TrainingStageView: View {
     let env: any Env
     @Bindable var vm: TrainViewModel
     let onEditSettings: () -> Void
+    let onEvaluate: () -> Void
 
     var body: some View {
         StagePage(
             poster: poster,
-            progress: state.progress(totalTimesteps: vm.trainingConfig(for: id).totalTimesteps),
+            progress: vm.runProgress(for: id) ?? 0,
             pinsHeader: true, fillsBackground: false
         ) {
             TrainingStageHeader(id: id, env: env, vm: vm)
         } sheet: {
-            TrainingRunDetails(id: id, env: env, vm: vm, onEditSettings: onEditSettings)
+            TrainingRunDetails(
+                id: id, env: env, vm: vm, onEditSettings: onEditSettings, onEvaluate: onEvaluate)
         } title: { scroll in
             StageNavigationTitle(
                 poster: poster, title: vm.runName(for: id), activity: vm.runActivity(for: id),

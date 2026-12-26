@@ -13,7 +13,7 @@ struct SimplifiedHomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
                 if let runID {
-                    section("Training now") {
+                    section(vm.isFinished(runID) ? "Finished training" : "Training now") {
                         HomeRunRow(id: runID, title: title(for: runID), vm: vm) {
                             actions.openEnvironment(runID, .hero)
                         }
