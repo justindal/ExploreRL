@@ -1,85 +1,102 @@
-//
-//  OnboardingView.swift
-//  ExploreRL
-//
-//  Created by Justin Daludado on 2026-03-21.
-//
-
 import SwiftUI
 
 struct OnboardingView: View {
-    @State private var currentIndex: Int
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let pages: [OnboardingItem]
-    let onFinish: () -> Void
+    let result: (FirstEnvironment) -> OnboardingResult
+    let onFinish: (OnboardingResult) async -> Void
+
+    @State private var step: OnboardingStep
+    @State private var scene = EnvironmentPoster.cartPole
+    @State private var practice = 0.0
+    @State private var pick = FirstEnvironment.cartPole
+    @State private var isLeaving = false
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     init(
-        pages: [OnboardingItem],
-        initialIndex: Int = 0,
-        onFinish: @escaping () -> Void = {}
+        step: OnboardingStep = .welcome,
+        result: @escaping (FirstEnvironment) -> OnboardingResult,
+        onFinish: @escaping (OnboardingResult) async -> Void
     ) {
-        self.pages = pages
+        _step = State(initialValue: step)
+        self.result = result
         self.onFinish = onFinish
-        _currentIndex = State(initialValue: initialIndex)
-    }
-
-    private var currentPage: OnboardingItem? {
-        guard pages.indices.contains(currentIndex) else {
-            return nil
-        }
-        return pages[currentIndex]
-    }
-
-    private var showsImage: Bool {
-        currentPage?.imageName != nil
     }
 
     var body: some View {
-
-        ScrollView {
-            VStack(spacing: 24) {
-                if showsImage {
-                    OnboardingImage(pages: pages, currentIndex: currentIndex)
-                        .frame(height: dynamicTypeSize.isAccessibilitySize ? 120 : 300)
-                        .padding(.horizontal, 24)
-                        .accessibilityHidden(true)
-                }
-                OnboardingTexts(pages: pages, currentIndex: currentIndex)
-            }
-            .frame(maxWidth: 600)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 24)
-        }
-        .id(currentIndex)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 8) {
-                Indicator(currentIndex: currentIndex, count: pages.count)
-                    .accessibilityLabel("Page \(currentIndex + 1) of \(pages.count)")
-                ActionRow(
-                    currentIndex: $currentIndex,
-                    pageCount: pages.count,
-                    onFinish: onFinish
+        GeometryReader { proxy in
+            page
+                .environment(
+                    \.onboardingIsWide,
+                    proxy.size.width >= 700 && proxy.size.width > proxy.size.height
                 )
-            }
-            .padding(.vertical, 8)
-            .background(.bar)
         }
-
+        .overlay(alignment: .top) {
+            OnboardingBar(
+                back: step.previous.map { previous in { move(to: previous) } },
+                skip: step == .choice ? nil : { finish(.home) }
+            )
+            .opacity(isLeaving ? 0 : 1)
+        }
+        .background { poster.background.ignoresSafeArea() }
+        .foregroundStyle(poster.ink)
+        .environment(\.colorScheme, poster.usesDarkInk ? .light : .dark)
+        .disabled(isLeaving)
+        #if os(iOS)
+            .statusBarColorScheme(poster.usesDarkInk ? .light : .dark)
+        #endif
     }
 
+    @ViewBuilder
+    private var page: some View {
+        switch step {
+        case .welcome:
+            OnboardingWelcomePage(scene: $scene) { move(to: .learning) }
+                .transition(.opacity)
+        case .learning:
+            OnboardingLearningPage(practice: $practice) { move(to: .choice) }
+                .transition(.opacity)
+        case .choice:
+            OnboardingChoicePage(
+                pick: $pick, isLeaving: isLeaving, result: result(pick), onFinish: finish
+            )
+            .transition(.opacity)
+        }
+    }
+
+    private var poster: EnvironmentPoster {
+        switch step {
+        case .welcome: scene
+        case .learning: .cartPole
+        case .choice: pick.poster
+        }
+    }
+
+    private func move(to next: OnboardingStep) {
+        withAnimation(.smooth(duration: 0.45)) { step = next }
+    }
+
+    private func finish(_ result: OnboardingResult) {
+        guard !isLeaving else { return }
+        let settles = result.environmentID != nil && !reducesMotion
+        withAnimation(.smooth(duration: 0.45)) { isLeaving = true }
+        Task {
+            if settles { try? await Task.sleep(for: .milliseconds(450)) }
+            await onFinish(result)
+        }
+    }
 }
 
-#Preview {
-    OnboardingView(pages: OnboardingItem.pages)
+extension EnvironmentValues {
+    @Entry var onboardingIsWide = false
 }
 
-#Preview("Page 2") {
-    OnboardingView(pages: OnboardingItem.pages, initialIndex: 1)
+#Preview("Welcome") {
+    OnboardingView(result: { .train($0.id) }, onFinish: { _ in })
 }
 
-#Preview("Last Page") {
-    OnboardingView(
-        pages: OnboardingItem.pages,
-        initialIndex: OnboardingItem.pages.count - 1
-    )
+#Preview("How it learns") {
+    OnboardingView(step: .learning, result: { .train($0.id) }, onFinish: { _ in })
+}
+
+#Preview("First agent") {
+    OnboardingView(step: .choice, result: { .train($0.id) }, onFinish: { _ in })
 }

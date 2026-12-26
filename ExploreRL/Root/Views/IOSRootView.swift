@@ -11,6 +11,7 @@ struct IOSRootView: View {
     @Binding var sessionToLoad: SavedSession?
     @Binding var sessionToEvaluate: SavedSession?
     @Binding var pendingImportURLs: [URL]
+    @Binding var environmentToOpen: String?
     let showExploreTab: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -21,6 +22,11 @@ struct IOSRootView: View {
     var body: some View {
         layout
             .readsInterfaceStyle()
+            .onChange(of: environmentToOpen, initial: true) { _, id in
+                guard let id else { return }
+                environmentToOpen = nil
+                openRun(id)
+            }
     }
 
     @ViewBuilder

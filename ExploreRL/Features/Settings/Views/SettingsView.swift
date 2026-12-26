@@ -8,7 +8,6 @@ struct SettingsView: View {
     @State private var viewModel = SettingsViewModel()
     @State private var sheet: SettingsSheet?
     @State private var showsImporter = false
-    @State private var showsIntroduction = false
 
     @AppStorage(AppPreferenceKeys.showExploreTab) private var showsLessons = true
     @AppStorage(AppPreferenceKeys.allowMultiEnvTraining) private var trainsSeveral = false
@@ -51,9 +50,7 @@ struct SettingsView: View {
         }
         .modifier(
             SettingsPresentations(
-                viewModel: viewModel, sheet: $sheet, showsImporter: $showsImporter,
-                showsIntroduction: $showsIntroduction,
-                onIntroductionFinished: { hasSeenOnboarding = true }))
+                viewModel: viewModel, sheet: $sheet, showsImporter: $showsImporter))
     }
 
     private func perform(_ action: SettingsAction) {
@@ -61,7 +58,7 @@ struct SettingsView: View {
         case .systemCheck: sheet = .systemCheck
         case .questions: sheet = .questions
         case .acknowledgements: sheet = .acknowledgements
-        case .introduction: showsIntroduction = true
+        case .introduction: hasSeenOnboarding = false
         case .importAgents: showsImporter = true
         case .exportAgents: Task { await viewModel.exportAllSessions() }
         case .deleteAgents: viewModel.deleteAllSavedAgents()
