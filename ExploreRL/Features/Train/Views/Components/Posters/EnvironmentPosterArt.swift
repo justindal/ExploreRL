@@ -3,6 +3,7 @@ import SwiftUI
 struct EnvironmentPosterArt: View {
     let poster: EnvironmentPoster
     var bottomInset: CGFloat = 0
+    var fillsSky = false
 
     static let canvasSize = CGSize(width: 180, height: 196)
 
@@ -41,7 +42,7 @@ struct EnvironmentPosterArt: View {
         case .twentyFortyEight: pen.drawTwentyFortyEight()
         case .fallingBlocks: pen.drawFallingBlocks()
         case .minesweeper: pen.drawMinesweeper()
-        case .frozenLake: pen.drawFrozenLake()
+        case .frozenLake: pen.drawFrozenLake(fillsSky: fillsSky)
         case .blackjack: pen.drawBlackjack()
         case .taxi: pen.drawTaxi()
         case .cliffWalking: pen.drawCliffWalking()

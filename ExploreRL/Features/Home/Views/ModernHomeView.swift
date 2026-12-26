@@ -13,6 +13,7 @@ struct ModernHomeView: View {
         StagePage(poster: poster) {
             HomeHero(
                 headline: headline, poster: poster, live: LiveRunStage(id: runID, vm: vm),
+                isRendering: runID.map { vm.trainingConfig(for: $0).renderDuringTraining } ?? true,
                 openRun: runID.map { id in { actions.openEnvironment(id) } }
             ) { heroBar }
         } sheet: {

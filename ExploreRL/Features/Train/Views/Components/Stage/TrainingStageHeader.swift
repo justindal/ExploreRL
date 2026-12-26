@@ -7,7 +7,7 @@ struct TrainingStageHeader: View {
     @Bindable var vm: TrainViewModel
 
     var body: some View {
-        StageHeader(poster: poster) {
+        StageHeader(poster: poster, isFolded: !isRendering) {
             picture
         } details: {
             TrainingStageTitle(id: id, vm: vm, color: poster.ink, signal: poster.signal)
@@ -15,20 +15,17 @@ struct TrainingStageHeader: View {
         }
     }
 
-    @ViewBuilder
     private var picture: some View {
-        if vm.trainingConfig(for: id).renderDuringTraining {
-            EnvView(
-                env: env,
-                snapshot: vm.renderSnapshots[id],
-                renderVersion: vm.trainingState(for: id).renderVersion
-            )
-            .id(id)
-            .stageSky(poster.sky)
-        } else {
-            StagePosterPicture(poster: poster)
-        }
+        EnvView(
+            env: env,
+            snapshot: vm.renderSnapshots[id],
+            renderVersion: vm.trainingState(for: id).renderVersion
+        )
+        .id(id)
+        .stageSky(poster.sky)
     }
+
+    private var isRendering: Bool { vm.trainingConfig(for: id).renderDuringTraining }
 
     private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: id) }
 }

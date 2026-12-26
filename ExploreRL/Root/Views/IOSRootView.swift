@@ -58,12 +58,6 @@ struct IOSRootView: View {
             libraryView
         case .train:
             trainView
-        case .evaluate:
-            EvaluateView(
-                sessionToLoad: $sessionToEvaluate,
-                onGoToLibrary: { selectedTab = .library },
-                usesWorkspaceNavigation: true
-            )
         case .explore:
             NavigationStack {
                 ExploreView()
@@ -114,15 +108,6 @@ struct IOSRootView: View {
             } label: {
                 CompactTabLabel(tab: .library, systemImage: "archivebox", showsTitle: showsTabLabels)
             }
-
-            Tab(value: AppTab.evaluate) {
-                makeEvaluateView {
-                    selectedTab = .library
-                }
-                .currentRunBar(vm: trainViewModel, onOpen: openRun)
-            } label: {
-                CompactTabLabel(tab: .evaluate, systemImage: "play.circle", showsTitle: showsTabLabels)
-            }
         }
         .tint(AppColor.brand)
     }
@@ -153,7 +138,7 @@ struct IOSRootView: View {
         LibraryView(
             externalImportURLs: $pendingImportURLs,
             onLoad: loadSession,
-            onEvaluate: evaluateSession
+            onEvaluate: { sessionToEvaluate = $0 }
         )
     }
 
@@ -169,7 +154,7 @@ struct IOSRootView: View {
             openEnvironment: openRun,
             openLibrary: { selectedTab = .library },
             continueTraining: loadSession,
-            evaluate: evaluateSession
+            evaluate: { sessionToEvaluate = $0 }
         )
     }
 
@@ -181,15 +166,6 @@ struct IOSRootView: View {
     private func loadSession(_ session: SavedSession) {
         sessionToLoad = session
         selectedTab = .train
-    }
-
-    private func evaluateSession(_ session: SavedSession) {
-        sessionToEvaluate = session
-        selectedTab = .evaluate
-    }
-
-    private func makeEvaluateView(onGoToLibrary: @escaping () -> Void) -> some View {
-        EvaluateView(sessionToLoad: $sessionToEvaluate, onGoToLibrary: onGoToLibrary)
     }
 }
 #endif

@@ -8,5 +8,6 @@ enum AppPreferenceKeys {
     static let showsTabLabels = "showsTabLabels"
     static let trainingSpeedHistory = "trainingSpeedHistory"
     static let liveHeroContent = "liveHeroContent"
+    static let showsChartWhenFolded = "showsChartWhenFolded"
     static let hasSeenOnboarding = "hasSeenOnboarding"
 }

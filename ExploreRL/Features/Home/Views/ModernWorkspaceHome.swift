@@ -12,6 +12,9 @@ struct ModernWorkspaceHome: View {
             HomeHero(
                 headline: story.headline, poster: story.poster,
                 live: LiveRunStage(id: story.runID, vm: story.vm),
+                isRendering: story.runID.map {
+                    story.vm.trainingConfig(for: $0).renderDuringTraining
+                } ?? true,
                 openRun: story.runID.map { id in { actions.openEnvironment(id) } }
             ) {
                 WorkspaceHeroBar(story: story, actions: actions)

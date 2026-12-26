@@ -60,7 +60,7 @@ struct SimplifiedWorkspaceHome: View {
             ForEach(story.home.recentSessions) { session in
                 Button { actions.evaluate(session) } label: { SavedSessionRow(session: session) }
                     .buttonStyle(.plain)
-                    .accessibilityHint("Opens this agent in Evaluate")
+                    .accessibilityHint("Opens the evaluation for this agent")
                     .homeAgentMenu(session: session, actions: actions)
             }
         }

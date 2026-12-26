@@ -7,18 +7,28 @@ struct LiveRunStage: View {
     let isTraining: Bool
     let showsEnvironment: Bool
     @AppStorage(AppPreferenceKeys.liveHeroContent) private var preferred = LiveHeroContent.environment
+    @AppStorage(AppPreferenceKeys.showsChartWhenFolded) private var showsChartWhenFolded = false
     @State private var snapshot: (any Sendable)?
     @State private var curve = RewardCurve(steps: [], rewards: [])
     @State private var pictureHeight: CGFloat?
 
     init?(id: String?, vm: TrainViewModel) {
         guard let id else { return nil }
-        let status = vm.trainingState(for: id).status
-        guard status == .training || status == .paused else { return nil }
+        let state = vm.trainingState(for: id)
+        let isRendering = vm.trainingConfig(for: id).renderDuringTraining
+        switch state.status {
+        case .idle:
+            return nil
+        case .training, .paused:
+            showsEnvironment = isRendering
+        case .completed, .failed:
+            let hasFrame = isRendering && vm.renderSnapshots[id] != nil
+            guard hasFrame || state.rewardHistory.count > 1 else { return nil }
+            showsEnvironment = hasFrame
+        }
         self.id = id
         self.vm = vm
-        isTraining = status == .training
-        showsEnvironment = vm.trainingConfig(for: id).renderDuringTraining
+        isTraining = state.status == .training
     }
 
     var body: some View {
@@ -76,7 +86,13 @@ struct LiveRunStage: View {
         } while isTraining && !Task.isCancelled
     }
 
-    private var content: LiveHeroContent { showsEnvironment ? preferred : .chart }
+    private var content: LiveHeroContent {
+        showsEnvironment || isFolded ? preferred : .chart
+    }
+
+    private var isFolded: Bool {
+        !vm.trainingConfig(for: id).renderDuringTraining && !showsChartWhenFolded
+    }
 
     private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: id) }
 }
