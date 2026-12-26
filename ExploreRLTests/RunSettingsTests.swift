@@ -48,7 +48,11 @@ struct RunSettingsModelTests {
             #expect(style.value(of: style.entryText(value)) == value)
             #expect(style.value(of: style.text(value)) == value)
         }
-        #expect(SettingNumberStyle.plain.value(of: "fast") == nil)
+        for text in ["fast", "1^-4", "1-4", "1/10000", "0..1", "1 e-4", "-", ""] {
+            #expect(SettingNumberStyle.plain.value(of: text) == nil, "\(text)")
+        }
+        #expect(SettingNumberStyle.plain.value(of: "1e-4") == 0.0001)
+        #expect(SettingNumberStyle.plain.value(of: "-3") == -3)
         #expect(SettingNumberStyle.plain.text(1_234_567) == 1_234_567.formatted())
     }
 

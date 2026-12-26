@@ -10,6 +10,18 @@ extension RunSettingsViewModel {
         }
     }
 
+    func warning(for field: RunSettingField) -> String? {
+        guard field == .hyperparameter("learningRate"), !config.algorithm.isTabular,
+            case .number(let format)? = control(for: field)?.kind,
+            let highest = format.sliderRange?.upperBound, number(for: field) > highest
+        else { return nil }
+        var usual = EnvironmentDefaults.config(for: environmentID)
+        usual.algorithm = config.algorithm
+        let rate = SettingNumberStyle.plain.text(
+            Double(decimal: HyperparameterAccessor(config: usual).floatValue(for: "learningRate")))
+        return "Far above the usual \(rate), so the agent may not learn."
+    }
+
     private var learningRateCurve: SettingCurve? {
         guard !config.algorithm.isTabular else { return nil }
         let accessor = HyperparameterAccessor(config: config)

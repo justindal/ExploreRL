@@ -13,19 +13,10 @@ struct RunSettingSheetView: View {
                 if let curve = viewModel.curve(for: sheet) {
                     SettingCurveChart(curve: curve)
                 }
-                ForEach(viewModel.sections(for: sheet)) { section in
-                    if let title = section.title {
-                        SettingsHeading(title: title)
-                            .padding(.horizontal, 8)
-                            .padding(.bottom, -8)
-                    }
-                    SettingsRowGroup {
-                        ForEach(section.fields) { field in
-                            SettingControlRow(
-                                field: field, viewModel: viewModel, showsDetail: showsDetails)
-                        }
-                    }
-                    .runSettingsCard()
+                if sheet == .topic(.network) {
+                    NetworkSettingsView(viewModel: viewModel)
+                } else {
+                    sections
                 }
                 if let title = viewModel.restoreTitle(for: sheet) {
                     Button(title) { viewModel.restore(sheet) }
@@ -49,6 +40,23 @@ struct RunSettingSheetView: View {
         #if os(macOS)
             .frame(width: 440, height: min(640, height))
         #endif
+    }
+
+    private var sections: some View {
+        ForEach(viewModel.sections(for: sheet)) { section in
+            if let title = section.title {
+                SettingsHeading(title: title)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, -8)
+            }
+            SettingsRowGroup {
+                ForEach(section.fields) { field in
+                    SettingControlRow(
+                        field: field, viewModel: viewModel, showsDetail: showsDetails)
+                }
+            }
+            .runSettingsCard()
+        }
     }
 
     private var showsDetails: Bool {

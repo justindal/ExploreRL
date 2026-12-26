@@ -6,6 +6,7 @@ struct SettingNumberRow: View {
     let format: RunSettingControl.NumberFormat
     let value: Double
     let isChanged: Bool
+    var warning: String?
     let onChange: (Double) -> Void
     @State private var draggedRange: ClosedRange<Double>?
 
@@ -27,6 +28,12 @@ struct SettingNumberRow: View {
                     position: format.scale.position(of: value, in: range),
                     onMove: { onChange(format.scale.value(at: $0, in: range)) },
                     onEditing: { draggedRange = $0 ? range : nil })
+            }
+            if let warning {
+                Text(warning)
+                    .font(.app(.footnote))
+                    .foregroundStyle(AppColor.declining)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             SettingDetail(text: detail)
         }

@@ -5,10 +5,7 @@ extension RunSettingTopic {
         let accessor = HyperparameterAccessor(config: config)
         switch self {
         case .learningRate:
-            return SettingNumberStyle.plain.text(
-                config.algorithm.isTabular
-                    ? accessor.doubleValue(for: "learningRate")
-                    : Double(decimal: accessor.floatValue(for: "learningRate")))
+            return learningRateSummary(for: config)
         case .exploration:
             return explorationSummary(for: config)
         case .updates:
@@ -22,11 +19,39 @@ extension RunSettingTopic {
                 ? "Automatic"
                 : SettingNumberStyle.plain.text(Double(decimal: config.sac.fixedEntCoef))
         case .network:
-            return accessor.stringValue(for: "netArch")
-                .split(separator: ",").joined(separator: " × ")
+            let layers = accessor.stringValue(for: "netArch").split(separator: ",")
+            return layers.count > 3
+                ? "\(layers.count) layers" : layers.joined(separator: " × ")
         case .replayBuffer:
             return accessor.intValue(for: "bufferSize").formatted()
         }
+    }
+
+    private func learningRateSummary(for config: TrainingConfig) -> String {
+        let accessor = HyperparameterAccessor(config: config)
+        let plain = SettingNumberStyle.plain
+        guard !config.algorithm.isTabular else {
+            return plain.text(accessor.doubleValue(for: "learningRate"))
+        }
+        let number = { (id: String) in Double(decimal: accessor.floatValue(for: id)) }
+        let start = number("learningRate")
+        let end: Double
+        switch accessor.stringValue(for: "learningRateSchedule") {
+        case "linear":
+            end = number("learningRateFinal")
+        case "cosine":
+            end = number("learningRateMinValue")
+        case "exponential":
+            end = start * pow(number("learningRateDecayRate"), 100)
+        case "step":
+            let drops = LearningRateMilestones.parse(
+                accessor.stringValue(for: "learningRateMilestones")
+            ).count
+            end = start * pow(number("learningRateGamma"), Double(drops))
+        default:
+            return plain.text(start)
+        }
+        return "\(plain.text(start)) to \(plain.text(end.rounded(toSignificantDigits: 2)))"
     }
 
     private func explorationSummary(for config: TrainingConfig) -> String {
