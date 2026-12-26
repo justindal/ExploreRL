@@ -18,6 +18,7 @@ nonisolated enum AgentRecord {
         static let summary = "summary"
         static let history = "history"
         static let checkpoint = "checkpoint"
+        static let versions = "versions"
     }
 
     static func recordID(for id: UUID) -> CKRecord.ID {
@@ -66,5 +67,6 @@ nonisolated extension CKRecord {
         encryptedValues[AgentRecord.Field.summary] = package.summary
         self[AgentRecord.Field.history] = package.history.map(CKAsset.init(fileURL:))
         self[AgentRecord.Field.checkpoint] = package.checkpoint.map(CKAsset.init(fileURL:))
+        self[AgentRecord.Field.versions] = package.versions.map(CKAsset.init(fileURL:))
     }
 }

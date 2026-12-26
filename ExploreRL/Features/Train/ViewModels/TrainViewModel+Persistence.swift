@@ -42,7 +42,8 @@ extension TrainViewModel {
         let session = makeSession(for: id, state: state)
         let snapshot = TrainingSnapshot(
             session: session, history: state.history,
-            directory: storage.snapshotDirectory(for: session.id))
+            directory: storage.snapshotDirectory(for: session.id),
+            versions: learningVersions[id])
         do {
             try await checkpointWriter(for: id)?(snapshot.checkpointDirectory)
             try Task.checkCancellation()
@@ -137,6 +138,7 @@ extension TrainViewModel {
         trainingTasks[id] = nil
         parentSessionIDs[id] = nil
         recentRuns[id] = nil
+        learningVersions[id] = nil
         refills[id] = nil
         autoSaveNotices[id] = nil
         tabularAgents[id] = nil

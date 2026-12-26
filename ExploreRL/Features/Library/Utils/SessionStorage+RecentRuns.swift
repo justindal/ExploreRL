@@ -35,7 +35,8 @@ nonisolated extension SessionStorage {
     /// Throws ``RecentRunError/alreadyKept`` and changes nothing when the run is now a saved agent.
     @concurrent
     func saveRun(
-        _ session: SavedSession, history: TrainingHistory, checkpoint: URL, protecting: Set<UUID>
+        _ session: SavedSession, history: TrainingHistory, checkpoint: URL,
+        versions: LearningVersions? = nil, protecting: Set<UUID>
     ) async throws {
         var session = session
         session.origin = .autosaved
@@ -44,6 +45,7 @@ nonisolated extension SessionStorage {
             guard entry.origin == .autosaved else { throw RecentRunError.alreadyKept }
         } prepare: { staged in
             try FileManager.default.moveItem(at: checkpoint, to: staged.checkpoint)
+            add(versions, of: session, to: staged)
             try write(history, to: staged)
             try write(session, to: staged)
         }
@@ -65,13 +67,14 @@ nonisolated extension SessionStorage {
         let folder = folder(for: run.id)
         let updated = try updateAgent(
             agentID, with: librarySession(in: folder), history: history(in: folder),
-            checkpoint: folder.checkpoint)
+            checkpoint: folder.checkpoint, versions: LearningVersions(savedIn: folder))
         try? delete(folder)
         return updated
     }
 
     func updateAgent(
-        _ agentID: UUID, with run: SavedSession, history: TrainingHistory, checkpoint: URL
+        _ agentID: UUID, with run: SavedSession, history: TrainingHistory, checkpoint: URL,
+        versions: LearningVersions? = nil
     ) throws -> SavedSession {
         guard let agent = agent(withID: agentID), agent.origin != .autosaved else {
             throw RecentRunError.agentMissing
@@ -93,6 +96,7 @@ nonisolated extension SessionStorage {
             try checkStart(of: run, from: librarySession(in: current))
         } prepare: { staged in
             try FileManager.default.copyItem(at: checkpoint, to: staged.checkpoint)
+            add(versions, of: updated, to: staged)
             try write(history, to: staged)
             try write(updated, to: staged)
         }

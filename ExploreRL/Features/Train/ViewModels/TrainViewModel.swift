@@ -40,6 +40,7 @@ final class TrainViewModel {
     var parentSessionIDs: [String: UUID] = [:]
     var parentRevisions: [String: String] = [:]
     var recentRuns: [String: RecentRun] = [:]
+    @ObservationIgnored var learningVersions: [String: LearningVersions] = [:]
     var refills: [String: ReplayRefill] = [:]
     var autoSaveNotices: [String: String] = [:]
     var savedRunCount = 0
@@ -214,6 +215,7 @@ final class TrainViewModel {
         if !hasAlgorithm(for: id) {
             parentSessionIDs[id] = nil
             recentRuns[id] = nil
+            learningVersions[id] = nil
             refills[id] = nil
         }
     }
@@ -304,6 +306,7 @@ final class TrainViewModel {
         liveViews.removeAll()
         trainingPhases.removeAll()
         recentRuns.removeAll()
+        learningVersions.removeAll()
         refills.removeAll()
         autoSaveNotices.removeAll()
         tabularAgents.removeAll()

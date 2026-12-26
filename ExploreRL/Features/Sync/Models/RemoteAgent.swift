@@ -26,11 +26,13 @@ nonisolated struct AgentPackage {
     let summary: Data
     let history: URL?
     let checkpoint: URL?
+    let versions: URL?
 
-    init(summary: Data, history: URL?, checkpoint: URL?) {
+    init(summary: Data, history: URL?, checkpoint: URL?, versions: URL?) {
         self.summary = summary
         self.history = history
         self.checkpoint = checkpoint
+        self.versions = versions
     }
 
     /// Fails when the record came without its files.
@@ -39,9 +41,13 @@ nonisolated struct AgentPackage {
         else { return nil }
         let history = record[AgentRecord.Field.history] as? CKAsset
         let checkpoint = record[AgentRecord.Field.checkpoint] as? CKAsset
+        let versions = record[AgentRecord.Field.versions] as? CKAsset
         guard history == nil || history?.fileURL != nil,
-            checkpoint == nil || checkpoint?.fileURL != nil
+            checkpoint == nil || checkpoint?.fileURL != nil,
+            versions == nil || versions?.fileURL != nil
         else { return nil }
-        self.init(summary: summary, history: history?.fileURL, checkpoint: checkpoint?.fileURL)
+        self.init(
+            summary: summary, history: history?.fileURL, checkpoint: checkpoint?.fileURL,
+            versions: versions?.fileURL)
     }
 }

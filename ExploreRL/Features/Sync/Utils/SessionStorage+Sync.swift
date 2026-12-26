@@ -65,7 +65,7 @@ nonisolated extension SessionStorage {
         let fm = FileManager.default
         let copy = SessionFolder(url: directory.appending(path: "agent", directoryHint: .isDirectory))
         try fm.createDirectory(at: copy.checkpoint, withIntermediateDirectories: true)
-        let version = try changes.withLock { _ in
+        let (version, hasVersions) = try changes.withLock { _ in
             let folder = folder(for: id)
             try convertIfNeeded(folder)
             let session = try librarySession(in: folder)
@@ -79,13 +79,18 @@ nonisolated extension SessionStorage {
                 try fm.copyItem(
                     at: file, to: copy.checkpoint.appending(path: file.lastPathComponent))
             }
-            return session.version
+            let hasVersions = try LearningVersions(savedIn: folder).copy(
+                to: copy.versions, before: session.results.currentTimestep)
+            return (session.version, hasVersions)
         }
         let archive = directory.appending(path: "checkpoint.archive")
         try writeArchive(from: copy.checkpoint, to: archive)
+        let versions = directory.appending(path: "versions.archive")
+        if hasVersions { try writeArchive(from: copy.versions, to: versions) }
         let package = AgentPackage(
             summary: try Data(contentsOf: copy.summary),
-            history: copy.history.fileExists ? copy.history : nil, checkpoint: archive)
+            history: copy.history.fileExists ? copy.history : nil, checkpoint: archive,
+            versions: hasVersions ? versions : nil)
         return (version, package)
     }
 
@@ -108,6 +113,11 @@ nonisolated extension SessionStorage {
                 try FileManager.default.createDirectory(
                     at: staged.checkpoint, withIntermediateDirectories: true)
                 try extractArchive(at: checkpoint, to: staged.checkpoint)
+            }
+            if let versions = package.versions {
+                try FileManager.default.createDirectory(
+                    at: staged.versions, withIntermediateDirectories: true)
+                try extractArchive(at: versions, to: staged.versions)
             }
         }
     }

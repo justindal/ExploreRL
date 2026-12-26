@@ -30,6 +30,7 @@ extension TrainViewModel {
             parentSessionIDs[id] = session.id
             parentRevisions[id] = session.trainingRevision
         }
+        restoreLearningVersions(of: session)
         prepareRefill(for: session, hasReplayData: hasReplayData)
     }
 
@@ -37,9 +38,10 @@ extension TrainViewModel {
         if let refill = refills[id], refill.isCollecting, let step = refill.learningResumesAt {
             return [StepLimitCallback(limit: step)]
         }
-        guard let timing = autoSaveTiming, let run = recentRuns[id] else { return [] }
+        let versions = versionCallback(for: id)
+        guard let timing = autoSaveTiming, let run = recentRuns[id] else { return versions }
         let trained = Duration.seconds(activeTrainingElapsed(for: id) - run.previousElapsed)
-        return [
+        return versions + [
             AutoSaveCallback(
                 firstSave: run.savedStep == nil
                     ? max(.zero, timing.firstSave - trained) : timing.interval,
@@ -124,6 +126,7 @@ extension TrainViewModel {
         _ session: SavedSession, history: TrainingHistory, checkpoint: Task<URL, any Error>
     ) {
         let id = session.environmentID
+        let versions = learningVersions[id]
         let previous = runSaves[id]
         let saveID = UUID()
         pendingSaves.insert(saveID)
@@ -133,7 +136,7 @@ extension TrainViewModel {
             do {
                 let directory = try await checkpoint.value
                 defer { try? FileManager.default.removeItem(at: directory) }
-                try await file(session, history: history, from: directory)
+                try await file(session, history: history, versions: versions, from: directory)
                 autoSaveNotices[id] = nil
                 savedRunCount += 1
             } catch {
@@ -144,17 +147,20 @@ extension TrainViewModel {
     }
 
     private func file(
-        _ session: SavedSession, history: TrainingHistory, from directory: URL
+        _ session: SavedSession, history: TrainingHistory, versions: LearningVersions?,
+        from directory: URL
     ) async throws {
         let checkpoint = directory.appending(path: "checkpoint", directoryHint: .isDirectory)
         let activeRuns = Set(recentRuns.values.map(\.id) + openingSessions.values.map(\.id))
         do {
             try await storage.saveRun(
-                session, history: history, checkpoint: checkpoint, protecting: activeRuns)
+                session, history: history, checkpoint: checkpoint, versions: versions,
+                protecting: activeRuns)
         } catch RecentRunError.alreadyKept {
             guard let branch = branchFromKeptRun(session) else { return }
             try await storage.saveRun(
-                branch, history: history, checkpoint: checkpoint, protecting: activeRuns)
+                branch, history: history, checkpoint: checkpoint, versions: versions,
+                protecting: activeRuns)
         }
     }
 
@@ -226,7 +232,7 @@ extension TrainViewModel {
         session.id = run?.id ?? session.id
         let agent = try storage.updateAgent(
             agentID, with: session, history: snapshot.history,
-            checkpoint: snapshot.checkpointDirectory)
+            checkpoint: snapshot.checkpointDirectory, versions: snapshot.versions)
         storage.invalidateExportCache()
         if let run { try? storage.delete(sessionID: run.id) }
         didKeep(agent, for: id)

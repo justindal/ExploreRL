@@ -76,6 +76,8 @@ nonisolated extension SessionStorage {
         if folder.checkpoint.fileExists {
             try FileManager.default.copyItem(at: folder.checkpoint, to: copy.checkpoint)
         }
+        try LearningVersions(savedIn: folder).copy(
+            to: copy.versions, before: document.session.results.currentTimestep)
     }
 
     func invalidateExportCache() {
@@ -125,6 +127,7 @@ nonisolated extension SessionStorage {
             if folder.checkpoint.fileExists {
                 try FileManager.default.moveItem(at: folder.checkpoint, to: staged.checkpoint)
             }
+            add(LearningVersions(savedIn: folder), of: session, to: staged)
             try write(history, to: staged)
             try write(session, to: staged)
         }

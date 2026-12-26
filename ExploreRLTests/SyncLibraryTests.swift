@@ -43,6 +43,21 @@ struct SyncLibraryTests {
         #expect(sent.replayData.fileExists && !received.replayData.fileExists)
     }
 
+    @Test func testLearningVersions_syncWithTheAgent() throws {
+        let session = SessionStorageFixture.session()
+        try phone.fixture.addAgent(session, versions: [0, 600, 1_500])
+        try settle()
+        let sent = phone.storage.folder(for: session.id).versions
+        let received = mac.storage.folder(for: session.id).versions
+        #expect(LearningVersion.list(in: received).map(\.step) == [0, 600, 1_500])
+        #expect(try phone.fixture.contents(of: sent) == mac.fixture.contents(of: received))
+
+        try mac.train(session.id, weights: "better")
+        try settle()
+        #expect(!sent.fileExists)
+        #expect(cloud.record(for: session.id)?[AgentRecord.Field.versions] == nil)
+    }
+
     @Test func testRecentRuns_stayOnTheDevice() async throws {
         let checkpoint = phone.fixture.root.appending(path: "run")
         try phone.fixture.addCheckpoint(to: checkpoint)

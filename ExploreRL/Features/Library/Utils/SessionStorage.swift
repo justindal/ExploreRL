@@ -72,8 +72,16 @@ nonisolated final class SessionStorage: Sendable {
         changeHandler.withLock { $0 }?()
     }
 
+    func makeLearningVersions() -> LearningVersions {
+        LearningVersions(temporaryDirectory: newStagingURL())
+    }
+
+    private func newStagingURL() -> URL {
+        stagingDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+    }
+
     func makeStagingDirectory() throws -> URL {
-        let url = stagingDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let url = newStagingURL()
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
