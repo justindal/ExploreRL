@@ -51,9 +51,10 @@ enum ExploreSection: String, CaseIterable, Identifiable {
             [.qLearning, .sarsa, .policyGradient, .dqn, .ddpg, .ppo, .sac, .td3, .a2c]
         case .environments:
             [
-                .frozenLake, .blackjack, .taxi, .cliffWalking, .cartPole, .mountainCar, .acrobot,
-                .pendulum, .flappyBird, .snake, .brickBreaker, .twentyFortyEight, .minesweeper,
-                .fallingBlocks, .metroRun, .lunarLander, .carRacing,
+                .frozenLake, .blackjack, .taxi, .cliffWalking, .keyDoor, .cartPole, .mountainCar,
+                .acrobot, .pendulum, .drone, .flappyBird, .snake, .brickBreaker,
+                .twentyFortyEight, .minesweeper, .fallingBlocks, .metroRun, .lunarLander,
+                .carRacing,
             ]
         }
     }
@@ -85,10 +86,12 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
     case blackjack
     case taxi
     case cliffWalking
+    case keyDoor
     case cartPole
     case mountainCar
     case acrobot
     case pendulum
+    case drone
     case flappyBird
     case snake
     case brickBreaker
@@ -103,9 +106,9 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
 
     var environmentKind: EnvKind? {
         switch self {
-        case .frozenLake, .blackjack, .taxi, .cliffWalking:
+        case .frozenLake, .blackjack, .taxi, .cliffWalking, .keyDoor:
             .toyText
-        case .cartPole, .mountainCar, .acrobot, .pendulum:
+        case .cartPole, .mountainCar, .acrobot, .pendulum, .drone:
             .classicControl
         case .flappyBird, .snake, .brickBreaker, .twentyFortyEight, .minesweeper, .fallingBlocks,
             .metroRun:
@@ -119,7 +122,7 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
 
     var suggestedAlgorithms: [String] {
         switch self {
-        case .frozenLake, .cliffWalking:
+        case .frozenLake, .cliffWalking, .keyDoor:
             ["Q-Learning", "SARSA"]
         case .blackjack, .taxi:
             ["Q-Learning"]
@@ -128,7 +131,7 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
             ["DQN", "PPO"]
         case .mountainCar, .acrobot:
             ["DQN", "PPO", "SAC"]
-        case .pendulum:
+        case .pendulum, .drone:
             ["PPO", "SAC", "TD3"]
         case .lunarLander:
             ["DQN", "PPO", "SAC", "TD3"]
@@ -164,10 +167,12 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
         case .blackjack: [.qLearning, .monteCarlo]
         case .taxi: [.qLearning, .frozenLake]
         case .cliffWalking: [.sarsa, .qLearning, .frozenLake]
+        case .keyDoor: [.qLearning, .exploration, .taxi]
         case .cartPole: [.dqn, .ppo, .mountainCar]
         case .mountainCar: [.dqn, .sac, .cartPole]
         case .acrobot: [.dqn, .sac, .pendulum]
         case .pendulum: [.sac, .td3, .acrobot]
+        case .drone: [.sac, .td3, .pendulum]
         case .flappyBird: [.dqn, .ppo, .cartPole]
         case .snake: [.dqn, .exploration, .flappyBird]
         case .brickBreaker: [.dqn, .returns, .cartPole]
@@ -205,10 +210,12 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
         case .blackjack: "Blackjack"
         case .taxi: "Taxi"
         case .cliffWalking: "Cliff Walking"
+        case .keyDoor: "Key and Door"
         case .cartPole: "Cart Pole"
         case .mountainCar: "Mountain Car"
         case .acrobot: "Acrobot"
         case .pendulum: "Pendulum"
+        case .drone: "Drone"
         case .flappyBird: "Flappy Bird"
         case .snake: "Snake"
         case .brickBreaker: "Brick Breaker"
@@ -246,10 +253,12 @@ enum ExploreItem: String, CaseIterable, Identifiable, Hashable {
         case .blackjack: "Beat the dealer without going over 21"
         case .taxi: "Pick up and drop off passengers"
         case .cliffWalking: "Find the safe path along a cliff"
+        case .keyDoor: "Fetch a key to unlock the way"
         case .cartPole: "Balance a pole on a moving cart"
         case .mountainCar: "Build momentum to reach the goal"
         case .acrobot: "Swing a double pendulum upward"
         case .pendulum: "Swing up and balance"
+        case .drone: "Fly to a target and hold there"
         case .flappyBird: "Flap through the gaps between pipes"
         case .snake: "Eat, grow and stay out of your own way"
         case .brickBreaker: "Clear a wall with a paddle and a ball"

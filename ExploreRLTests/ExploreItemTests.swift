@@ -13,6 +13,15 @@ struct ExploreItemTests {
     }
 
     @Test
+    func everyEnvironmentHasALearnPage() async {
+        let titles = Set(await Gymnazo.registry().values.map(\.title))
+        let pages = ExploreItem.allCases.filter { $0.environmentKind != nil }.map(\.title)
+        let missing = titles.filter { title in !pages.contains { title.hasPrefix($0) } }
+        #expect(missing.isEmpty)
+        #expect(titles.isSuperset(of: pages))
+    }
+
+    @Test
     func everyTopicIsListedOnce() {
         let listed = ExploreSection.allCases.flatMap(\.items)
         #expect(listed.count == ExploreItem.allCases.count)

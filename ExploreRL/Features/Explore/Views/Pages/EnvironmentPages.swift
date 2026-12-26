@@ -105,6 +105,35 @@ struct CliffWalkingPage: View {
     }
 }
 
+struct KeyDoorPage: View {
+    var body: some View {
+        EnvironmentPage(
+            title: "Key and Door",
+            intro:
+                "A wall with one locked door splits an 8×8 room in two. Fetch the key in the bottom-left corner, then go through the door to the goal in the bottom-right corner. The room is the same every time.",
+            observations: [
+                "Discrete position in the room",
+                "Whether the agent holds the key",
+                "128 states in total",
+            ],
+            actions: [
+                "4 discrete: Up, Right, Down, Left",
+                "Moving into a wall or the locked door leaves the agent in place",
+            ],
+            rewards: [
+                "+1 for reaching the goal",
+                "−0.01 for every other step",
+                "Nothing for picking up the key",
+            ],
+            tips: [
+                "The agent has to learn that a detour pays off later, so a high gamma helps",
+                "The shortest route takes 20 steps, for a best total reward of 0.81",
+                "Tabular methods work well here",
+            ]
+        )
+    }
+}
+
 struct CartPolePage: View {
     var body: some View {
         EnvironmentPage(
@@ -203,6 +232,35 @@ struct PendulumPage: View {
             tips: [
                 "Good starter environment for SAC",
                 "Reward is always negative; closer to 0 is better",
+            ]
+        )
+    }
+}
+
+struct DronePage: View {
+    var body: some View {
+        EnvironmentPage(
+            title: "Drone",
+            intro:
+                "Fly a drone with two rotors, seen from the side, to a target and hold it there. To move sideways it has to tilt, then level out before it overshoots.",
+            observations: [
+                "x and y position",
+                "x and y velocity",
+                "sin and cos of the tilt, and angular velocity",
+                "x and y offset to the target",
+            ],
+            actions: [
+                "2 continuous: left and right rotor in [−1, 1]",
+                "0 on both rotors balances gravity exactly",
+            ],
+            rewards: [
+                "Up to +1 per step at the target, falling to 0 two meters away",
+                "Small costs for tilting and for thrust away from hover",
+                "−10 for a crash: leaving the arena or tilting past 90°",
+            ],
+            tips: [
+                "A good next step after Pendulum, because the two rotors have to work together",
+                "An episode lasts up to 250 steps, so a total reward near 250 is the limit",
             ]
         )
     }
