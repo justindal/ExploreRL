@@ -101,6 +101,7 @@ struct SessionStorageTests {
         var expected = session
         expected.name = "New name"
         expected.modifiedAt = renamed.modifiedAt
+        expected.renamedAt = try #require(renamed.renamedAt)
         #expect(renamed == expected)
         #expect(renamed.modifiedAt > session.modifiedAt)
         let saved = try #require(storage.listSessions().first)
