@@ -4,7 +4,6 @@ import Gymnazo
 @Observable
 final class EvaluateViewModel {
 
-    var sessions: [SavedSession] = []
     var state = EvaluationState()
     var env: (any Env)?
     var renderSnapshot: (any Sendable)?
@@ -21,10 +20,6 @@ final class EvaluateViewModel {
     private var loadRequestID = UUID()
 
     private let storage = SessionStorage.shared
-
-    func loadSessions() {
-        sessions = storage.listSessions()
-    }
 
     @MainActor
     func loadSession(_ session: SavedSession, checkpointDirectory: URL? = nil) async {

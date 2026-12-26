@@ -17,7 +17,6 @@ struct WorkspaceNavigationTests {
         #expect(WorkspaceDestination(tab: .library, environmentID: navigation.selectedEnvironmentID) == .tab(.library))
         #expect(WorkspaceDestination(tab: .train, environmentID: nil) == .tab(.train))
         #expect(AppTab(rawValue: "Train") == .train)
-        #expect(AppTab(rawValue: "Evaluate") == .evaluate)
         #expect(AppTab(rawValue: "Home") == .home)
         #expect(WorkspaceDestination(tab: .home, environmentID: navigation.selectedEnvironmentID) == .tab(.home))
     }
@@ -31,6 +30,13 @@ struct WorkspaceNavigationTests {
             #expect(WorkspaceDestination(storageKey: destination.storageKey) == destination)
         }
         #expect(WorkspaceDestination(storageKey: "unknown") == nil)
+    }
+
+    @Test
+    @MainActor
+    func testStorageKey_whenItNamesTheRemovedEvaluatePage_isIgnored() {
+        #expect(AppTab(rawValue: "Evaluate") == nil)
+        #expect(WorkspaceDestination(storageKey: "evaluate") == nil)
     }
 
     @Test

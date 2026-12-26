@@ -56,7 +56,7 @@ struct WorkspaceSidebar: View {
     }
 
     private var tabs: [AppTab] {
-        [.home, .train, .library, .evaluate, .explore, .settings]
+        [.home, .train, .library, .explore, .settings]
             .filter { showExplore || $0 != .explore }
     }
 

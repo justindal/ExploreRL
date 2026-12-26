@@ -13,12 +13,21 @@ struct LiveRunStage: View {
 
     init?(id: String?, vm: TrainViewModel) {
         guard let id else { return nil }
-        let status = vm.trainingState(for: id).status
-        guard status == .training || status == .paused else { return nil }
+        let state = vm.trainingState(for: id)
+        let isRendering = vm.trainingConfig(for: id).renderDuringTraining
+        switch state.status {
+        case .idle:
+            return nil
+        case .training, .paused:
+            showsEnvironment = isRendering
+        case .completed, .failed:
+            let hasFrame = isRendering && vm.renderSnapshots[id] != nil
+            guard hasFrame || state.rewardHistory.count > 1 else { return nil }
+            showsEnvironment = hasFrame
+        }
         self.id = id
         self.vm = vm
-        isTraining = status == .training
-        showsEnvironment = vm.trainingConfig(for: id).renderDuringTraining
+        isTraining = state.status == .training
     }
 
     var body: some View {
