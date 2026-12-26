@@ -8,7 +8,9 @@ struct StageScrollState: Equatable {
     init() {}
 
     init(offset: Double, headerHeight: Double, titleBottom: Double, pinsHeader: Bool = false) {
-        sheet = headerHeight > 0 ? Self.progress(offset, from: headerHeight - 6, length: 24) : 0
+        let sheetReachesBar = pinsHeader ? headerHeight + 10 : headerHeight - 6
+        let fade = pinsHeader ? 16.0 : 24
+        sheet = headerHeight > 0 ? Self.progress(offset, from: sheetReachesBar, length: fade) : 0
         bar = pinsHeader ? sheet : Self.progress(offset, from: 28, length: 32)
         let titlePasses = pinsHeader ? headerHeight - titleBottom + 34 : titleBottom
         title = titleBottom > 0 ? Self.progress(offset, from: titlePasses - 24, length: 24) : 0

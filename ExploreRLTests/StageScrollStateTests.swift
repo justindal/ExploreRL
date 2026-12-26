@@ -19,8 +19,11 @@ struct StageScrollStateTests {
         #expect(covering.title == 1)
         #expect(covering.bar == 0)
         #expect(covering.sheet == 0)
+        let touching = StageScrollState(
+            offset: 405, headerHeight: 400, titleBottom: 320, pinsHeader: true)
+        #expect(touching.sheet == 0)
         let covered = StageScrollState(
-            offset: 420, headerHeight: 400, titleBottom: 320, pinsHeader: true)
+            offset: 426, headerHeight: 400, titleBottom: 320, pinsHeader: true)
         #expect(covered.bar == 1)
         #expect(covered.sheet == 1)
     }
