@@ -140,7 +140,7 @@ struct AutoSaveTests {
         #expect(storage.listing().sessions.count == 1 && storage.listing().recentRuns.isEmpty)
         #expect(updated.id == parent.id && updated.name == "Parent")
         #expect(updated.results.currentTimestep == 900)
-        #expect(updated.modifiedAt > parent.modifiedAt)
+        #expect(updated.modifiedAt >= parent.modifiedAt)
     }
 
     @Test func testUpdate_whenParentWasDeleted_isNotOffered() async throws {

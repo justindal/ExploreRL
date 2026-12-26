@@ -117,6 +117,38 @@ struct RecentRunStorageTests {
         #expect(storage.agent(withID: agent.id) != nil)
     }
 
+    @Test func testPruning_keepsReplayDataOfTwoNewestAndProtectedRuns() async throws {
+        var agent = SessionStorageFixture.session()
+        agent.modifiedAt = Date(timeIntervalSince1970: 1_000)
+        try fixture.addAgent(agent)
+        var ids: [UUID] = []
+        for index in 0..<5 {
+            var run = run()
+            run.modifiedAt = Date(timeIntervalSince1970: 1_797_000_000 + Double(index) * 60)
+            ids.append(run.id)
+            try await save(run, protecting: [ids[0]])
+        }
+
+        let withReplayData = ids.filter { storage.folder(for: $0).replayData.fileExists }
+        #expect(withReplayData == [ids[0], ids[3], ids[4]])
+        #expect(storage.folder(for: agent.id).replayData.fileExists)
+        #expect(storage.listing().recentRuns.count == 5)
+        for id in ids {
+            #expect(try weights(of: id) == "weights")
+            #expect(
+                try storage.history(in: storage.folder(for: id))
+                    == SessionStorageFixture.state.history)
+        }
+    }
+
+    @Test func testPruning_leavesKeptRunsAlone() async throws {
+        let first = run()
+        try await save(first)
+        _ = try storage.keepRun(first.id, as: "Kept")
+        for _ in 0..<4 { try await save(run()) }
+        #expect(storage.folder(for: first.id).replayData.fileExists)
+    }
+
     @Test func testExportAll_leavesOutRecentRuns() async throws {
         let agent = SessionStorageFixture.session()
         try fixture.addAgent(agent)
