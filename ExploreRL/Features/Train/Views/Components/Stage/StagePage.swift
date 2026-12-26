@@ -69,12 +69,10 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
             StageNavigationBackground(poster: poster, progress: progress, scroll: scroll)
         }
         .toolbar {
-            ToolbarItem(placement: .principal) {
-                if scroll.title > 0 {
-                    title(scroll)
-                } else {
-                    Text(verbatim: "").accessibilityHidden(true)
-                }
+            if #available(iOS 26, macOS 26, *) {
+                titleItem.sharedBackgroundVisibility(.hidden)
+            } else {
+                titleItem
             }
         }
         #if os(iOS)
@@ -86,6 +84,16 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
             }
         #endif
         .background(AppColor.paper)
+    }
+
+    private var titleItem: ToolbarItem<Void, some View> {
+        ToolbarItem(placement: .principal) {
+            if scroll.title > 0 {
+                title(scroll)
+            } else {
+                Text(verbatim: "").accessibilityHidden(true)
+            }
+        }
     }
 
     private var navigationColorScheme: ColorScheme? {
