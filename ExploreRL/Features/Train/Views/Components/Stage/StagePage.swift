@@ -3,6 +3,7 @@ import SwiftUI
 extension EnvironmentValues {
     @Entry var stageTopInset: CGFloat = 0
     @Entry var stageFillsWidth = true
+    @Entry var stageStylesStatusBar = true
 }
 
 struct StagePage<Header: View, Sheet: View, Title: View>: View {
@@ -11,6 +12,8 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
     @ViewBuilder let header: Header
     @ViewBuilder let sheet: Sheet
     @ViewBuilder let title: (StageScrollState) -> Title
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.stageStylesStatusBar) private var stylesStatusBar
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var headerHeight = 0.0
     @State private var titleBottom = 0.0
@@ -78,6 +81,9 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbarColorScheme(navigationColorScheme, for: .navigationBar)
+            .modify(if: stylesStatusBar) {
+                $0.statusBarColorScheme(navigationColorScheme ?? colorScheme)
+            }
         #endif
         .background(AppColor.paper)
     }
