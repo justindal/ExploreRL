@@ -8,7 +8,6 @@ struct IOSRootView: View {
     @Bindable var trainViewModel: TrainViewModel
     let envSpecs: [EnvSpec]
     @Binding var selectedTab: AppTab
-    @Binding var sessionToLoad: SavedSession?
     @Binding var sessionToEvaluate: SavedSession?
     @Binding var pendingImportURLs: [URL]
     let showExploreTab: Bool
@@ -16,16 +15,26 @@ struct IOSRootView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @AppStorage(AppPreferenceKeys.showsTabLabels) private var showsTabLabels = true
     @State private var trainNavigation = TrainNavigation()
-    @State private var homePath = NavigationPath()
+    @State private var homeNavigation = HomeNavigation()
+    @Namespace private var homeRuns
 
     var body: some View {
         layout
             .readsInterfaceStyle()
+            .onChange(of: usesWorkspace) { _, isWorkspace in
+                guard isWorkspace, let run = homeNavigation.run else { return }
+                homeNavigation.closeRun()
+                openRun(run.environmentID)
+            }
+    }
+
+    private var usesWorkspace: Bool {
+        horizontalSizeClass == .regular && verticalSizeClass == .regular
     }
 
     @ViewBuilder
     private var layout: some View {
-        if horizontalSizeClass == .regular && verticalSizeClass == .regular {
+        if usesWorkspace {
             ipadLayout
         } else {
             tabLayout
@@ -73,7 +82,6 @@ struct IOSRootView: View {
         TrainView(
             viewModel: trainViewModel,
             envSpecs: envSpecs,
-            sessionToLoad: $sessionToLoad,
             navigation: $trainNavigation
         )
     }
@@ -86,7 +94,12 @@ struct IOSRootView: View {
         TabView(selection: compactTab) {
             Tab(value: AppTab.home) {
                 compactHome
-                    .currentRunBar(vm: trainViewModel, onOpen: openRun)
+                    .currentRunBar(
+                        vm: trainViewModel,
+                        isEnabled: homeNavigation.run == nil,
+                        onOpen: { homeNavigation.openRun($0, from: .hero) }
+                    )
+                    .environment(\.homeRunNamespace, homeRuns)
             } label: {
                 CompactTabLabel(tab: .home, systemImage: "house", showsTitle: showsTabLabels)
             }
@@ -117,21 +130,32 @@ struct IOSRootView: View {
     }
 
     private var compactHome: some View {
-        NavigationStack(path: $homePath) {
+        NavigationStack(path: $homeNavigation.path) {
             CompactHomeView(
                 envSpecs: envSpecs,
                 showsLearn: showExploreTab,
                 vm: trainViewModel,
-                actions: homeActions
+                actions: compactHomeActions
             )
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
                 case .explore: ExploreView(title: "Learn").runBarInset()
                 case .settings: SettingsView().runBarInset()
+                case .run(let run): homeRunPage(run)
                 }
             }
             .exploreDestinations()
         }
+        .toolbarVisibility(homeNavigation.run == nil ? .visible : .hidden, for: .tabBar)
+    }
+
+    private func homeRunPage(_ run: HomeRun) -> some View {
+        TrainDetailView(id: run.environmentID, vm: trainViewModel) {
+            homeNavigation.openRun($0, from: .hero)
+        }
+        .navigationTransition(
+            .zoom(
+                sourceID: run.returnSource(currentRunID: trainViewModel.currentRunID), in: homeRuns))
     }
 
     private var libraryView: some View {
@@ -151,21 +175,35 @@ struct IOSRootView: View {
 
     private var homeActions: HomeActions {
         HomeActions(
-            openEnvironment: openRun,
+            openEnvironment: { id, _ in openRun(id) },
             openLibrary: { selectedTab = .library },
-            continueTraining: loadSession,
+            continueTraining: { session, _ in loadSession(session) },
+            evaluate: { sessionToEvaluate = $0 }
+        )
+    }
+
+    private var compactHomeActions: HomeActions {
+        HomeActions(
+            openEnvironment: { homeNavigation.openRun($0, from: $1) },
+            openLibrary: { selectedTab = .library },
+            continueTraining: { session, source in
+                trainViewModel.openSession(session)
+                homeNavigation.openRun(session.environmentID, from: source)
+            },
             evaluate: { sessionToEvaluate = $0 }
         )
     }
 
     private func openRun(_ id: String) {
-        trainNavigation.selectedEnvironmentID = id
-        selectedTab = .train
+        withAnimation(.smooth(duration: 0.35)) {
+            trainNavigation.selectedEnvironmentID = id
+            selectedTab = .train
+        }
     }
 
     private func loadSession(_ session: SavedSession) {
-        sessionToLoad = session
-        selectedTab = .train
+        trainViewModel.openSession(session)
+        openRun(session.environmentID)
     }
 }
 #endif

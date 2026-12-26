@@ -34,6 +34,8 @@ final class TrainViewModel {
     var trainingTimings: [String: TrainingTiming] = [:]
     var trainingPhases: [String: TrainingPhase] = [:]
     var snapshottingEnvs: Set<String> = []
+    var openingSessions: [String: SavedSession] = [:]
+    var sessionErrors: [String: String] = [:]
     var tabularAgents: [String: TabularAgent] = [:]
     var dqnAlgorithms: [String: DQN] = [:]
     var ppoAlgorithms: [String: PPO] = [:]

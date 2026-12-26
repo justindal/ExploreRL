@@ -20,9 +20,9 @@ struct WorkspaceHeroBar: View {
         } else if let spec = story.firstSpec {
             HomeHeroBar(
                 title: "Start with \(spec.title)", detail: spec.description ?? "",
-                action: { actions.openEnvironment(spec.id) }
+                action: { actions.openEnvironment(spec.id, .hero) }
             ) {
-                HomeHeroPlayButton(title: "Start") { actions.openEnvironment(spec.id) }
+                HomeHeroPlayButton(title: "Start") { actions.openEnvironment(spec.id, .hero) }
             }
         }
     }

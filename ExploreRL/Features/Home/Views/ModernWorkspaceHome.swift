@@ -15,7 +15,7 @@ struct ModernWorkspaceHome: View {
                 isRendering: story.runID.map {
                     story.vm.trainingConfig(for: $0).renderDuringTraining
                 } ?? true,
-                openRun: story.runID.map { id in { actions.openEnvironment(id) } }
+                openRun: story.runID.map { id in { actions.openEnvironment(id, .hero) } }
             ) {
                 WorkspaceHeroBar(story: story, actions: actions)
                     .frame(maxWidth: 440)

@@ -4,6 +4,8 @@ import SwiftUI
 struct TrainingWorkspaceView<StageMenu: View>: View {
     static var minimumWidth: CGFloat { 780 }
 
+    static func sidePanelWidth(in width: Double) -> Double { min(400, max(320, width * 0.38)) }
+
     let id: String
     let env: any Env
     @Bindable var vm: TrainViewModel
@@ -17,7 +19,7 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
             TrainingWorkspaceStage(id: id, env: env, vm: vm, onOpenRun: onOpenRun) { menu }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             sidePanel
-                .frame(width: min(400, max(320, width * 0.38)))
+                .frame(width: Self.sidePanelWidth(in: width))
                 .frame(maxHeight: .infinity)
                 .background { AppColor.paper.ignoresSafeArea() }
         }

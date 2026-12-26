@@ -14,12 +14,16 @@ private struct CurrentRunBarModifier: ViewModifier {
         content
             .environment(\.runBarHeight, visibleRunID == nil ? 0 : height)
             .overlay(alignment: .bottom) {
-                if let id = visibleRunID {
-                    CurrentRunBar(id: id, vm: vm) { onOpen(id) }
-                        .padding(.horizontal, AppLayout.spacing)
-                        .padding(.vertical, AppLayout.compactSpacing)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+                ZStack {
+                    if let id = visibleRunID {
+                        CurrentRunBar(id: id, vm: vm) { onOpen(id) }
+                            .padding(.horizontal, AppLayout.spacing)
+                            .padding(.vertical, AppLayout.compactSpacing)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+                            .transition(.opacity)
+                    }
                 }
+                .animation(.smooth(duration: 0.25), value: visibleRunID)
             }
     }
 

@@ -15,26 +15,33 @@ struct SimplifiedHomeView: View {
                 if let runID {
                     section("Training now") {
                         HomeRunRow(id: runID, title: title(for: runID), vm: vm) {
-                            actions.openEnvironment(runID)
+                            actions.openEnvironment(runID, .hero)
                         }
+                        .homeRunSource(.hero, cornerRadius: 18)
                     }
                 }
                 if let close = home.closeAgent(besides: runID) {
                     section("Almost there") {
-                        HomeCloseRow(agent: close) { actions.continueTraining(close.session) }
+                        HomeCloseRow(agent: close) {
+                            actions.continueTraining(close.session, .closeAgent)
+                        }
+                        .homeRunSource(.closeAgent, cornerRadius: 15)
                     }
                 }
                 agents
                 if let collection = home.collection {
                     section("Environments", detail: collection.summary) {
-                        HomeCollectionGrid(collection: collection, onOpen: actions.openEnvironment)
+                        HomeCollectionGrid(collection: collection) {
+                            actions.openEnvironment($0, .environment($0))
+                        }
                     }
                 }
                 if let suggestion {
                     section("Try next") {
                         HomeSuggestionRow(spec: suggestion) {
-                            actions.openEnvironment(suggestion.id)
+                            actions.openEnvironment(suggestion.id, .suggestion)
                         }
+                        .homeRunSource(.suggestion, cornerRadius: 15)
                     }
                 }
                 if showsLearn {
@@ -67,6 +74,7 @@ struct SimplifiedHomeView: View {
                     .buttonStyle(.plain)
                     .accessibilityHint("Opens the evaluation for this agent")
                     .homeAgentMenu(session: session, actions: actions)
+                    .homeRunSource(.agent(session.id), cornerRadius: 15)
             }
         }
     }
