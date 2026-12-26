@@ -73,11 +73,13 @@ struct LibraryDetailView: View {
         } else if usesPosters {
             ModernSessionDetail(
                 session: session, state: state, issue: issue,
-                chartsError: viewModel.chartsError, lacksReplayData: viewModel.lacksReplayData)
+                chartsError: viewModel.chartsError, lacksReplayData: viewModel.lacksReplayData,
+                canBeWatched: viewModel.canBeWatched)
         } else {
             SimplifiedSessionDetail(
                 session: session, state: state, issue: issue,
-                chartsError: viewModel.chartsError, lacksReplayData: viewModel.lacksReplayData)
+                chartsError: viewModel.chartsError, lacksReplayData: viewModel.lacksReplayData,
+                canBeWatched: viewModel.canBeWatched)
         }
     }
 
@@ -91,6 +93,7 @@ struct LibraryDetailView: View {
                 } else if viewModel.lacksReplayData {
                     SessionRefillNote()
                 }
+                if viewModel.canBeWatched { WatchAgentRow(session: session) }
                 RaceAgentRow(session: session)
                 metricsSection
                 SessionSettingsPanels(session: session)

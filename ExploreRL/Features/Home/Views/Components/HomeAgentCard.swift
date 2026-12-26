@@ -56,6 +56,7 @@ private struct HomeAgentMenu: ViewModifier {
     let session: SavedSession
     let actions: HomeActions
     @Environment(\.openPlay) private var openPlay
+    @Environment(\.openWatch) private var openWatch
 
     func body(content: Content) -> some View {
         content.contextMenu {
@@ -66,6 +67,7 @@ private struct HomeAgentMenu: ViewModifier {
                 Button("Evaluate", systemImage: "checkmark.circle") { actions.evaluate(session) }
             }
             .disabled(SessionCompatibility.issue(with: session) != nil)
+            WatchAgentMenuButton(session: session, openWatch: openWatch)
             RaceAgentMenuButton(session: session, openPlay: openPlay)
         }
     }

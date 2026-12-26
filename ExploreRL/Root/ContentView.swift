@@ -42,6 +42,7 @@ struct ContentView: View {
             SessionEvaluationSheet(session: session, vm: evaluation)
         }
         .presentsPlay()
+        .presentsWatch()
         .onOpenURL { url in
             guard url.pathExtension.lowercased() == "xrlsession" else { return }
             hasSeenOnboarding = true

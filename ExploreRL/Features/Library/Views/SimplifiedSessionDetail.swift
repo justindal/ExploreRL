@@ -6,6 +6,7 @@ struct SimplifiedSessionDetail: View {
     let issue: SessionCompatibilityIssue?
     let chartsError: String?
     let lacksReplayData: Bool
+    let canBeWatched: Bool
     @Environment(\.environmentGoals) private var environmentGoals
 
     var body: some View {
@@ -28,6 +29,10 @@ struct SimplifiedSessionDetail: View {
                 }
                 if lacksReplayData, issue == nil {
                     SessionRefillNote()
+                        .padding(.horizontal, 20)
+                }
+                if canBeWatched {
+                    WatchAgentRow(session: session)
                         .padding(.horizontal, 20)
                 }
                 if session.playGame != nil {
