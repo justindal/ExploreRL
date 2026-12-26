@@ -6,9 +6,9 @@ struct OnboardingChoicePage: View {
     let result: OnboardingResult
     let onFinish: (OnboardingResult) -> Void
     @Namespace private var cards
+    @Environment(\.onboardingIsWide) private var isWide
 
     private static let navigationBarHeight: CGFloat = 54
-    @Environment(\.onboardingIsWide) private var isWide
 
     var body: some View {
         ZStack(alignment: .top) {

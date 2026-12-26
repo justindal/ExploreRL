@@ -3,6 +3,7 @@ import SwiftUI
 struct FirstEnvironmentCarousel: View {
     @Binding var pick: FirstEnvironment
     let namespace: Namespace.ID
+    @Environment(\.onboardingIsWide) private var isWide
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     var body: some View {
@@ -24,15 +25,29 @@ struct FirstEnvironmentCarousel: View {
                     }
                 }
                 .scrollTargetLayout()
-                .padding(.vertical, 12)
+                .padding(.vertical, isWide ? 36 : 12)
             }
             .contentMargins(.horizontal, (proxy.size.width - width) / 2, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: position, anchor: .center)
             .scrollIndicators(.hidden)
-            .scrollClipDisabled()
+            .scrollClipDisabled(!isWide)
+            .mask { edges }
         }
         .sensoryFeedback(.selection, trigger: pick)
+    }
+
+    @ViewBuilder
+    private var edges: some View {
+        if isWide {
+            HStack(spacing: 0) {
+                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: 48)
+                Color.black
+            }
+        } else {
+            Color.black.padding(-100)
+        }
     }
 
     private var position: Binding<String?> {
@@ -80,6 +95,7 @@ private struct FirstEnvironmentCard: View {
         }
         .foregroundStyle(environment.poster.ink)
         .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
         .padding(20)
     }
 }

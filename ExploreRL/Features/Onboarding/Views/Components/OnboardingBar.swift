@@ -29,6 +29,8 @@ struct OnboardingLinkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.app(.subheadline).weight(.semibold))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 14)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(.rect)

@@ -50,15 +50,15 @@ struct OnboardingView: View {
         switch step {
         case .welcome:
             OnboardingWelcomePage(scene: $scene) { move(to: .learning) }
-                .transition(.opacity)
+                .transition(.onboardingPage)
         case .learning:
             OnboardingLearningPage(practice: $practice) { move(to: .choice) }
-                .transition(.opacity)
+                .transition(.onboardingPage)
         case .choice:
             OnboardingChoicePage(
                 pick: $pick, isLeaving: isLeaving, result: result(pick), onFinish: finish
             )
-            .transition(.opacity)
+            .transition(.onboardingPage)
         }
     }
 
@@ -82,6 +82,14 @@ struct OnboardingView: View {
             if settles { try? await Task.sleep(for: .milliseconds(450)) }
             await onFinish(result)
         }
+    }
+}
+
+extension AnyTransition {
+    fileprivate static var onboardingPage: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.animation(.smooth(duration: 0.3).delay(0.18)),
+            removal: .opacity.animation(.smooth(duration: 0.18)))
     }
 }
 

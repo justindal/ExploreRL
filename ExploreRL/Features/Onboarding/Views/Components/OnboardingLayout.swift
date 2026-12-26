@@ -6,6 +6,7 @@ struct OnboardingLayout<Picture: View, Message: View, Controls: View>: View {
     @ViewBuilder let text: Message
     @ViewBuilder let controls: Controls
     @Environment(\.onboardingIsWide) private var isWide
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         if isWide {
@@ -29,10 +30,13 @@ struct OnboardingLayout<Picture: View, Message: View, Controls: View>: View {
                     VStack(alignment: .leading, spacing: 24) {
                         picture
                             .padding(.horizontal, fillsPictureWidth ? 0 : StageCard.margin)
-                            .frame(maxWidth: .infinity, minHeight: 200, idealHeight: 240, maxHeight: .infinity)
+                            .frame(
+                                maxWidth: .infinity, minHeight: pictureHeight, idealHeight: pictureHeight,
+                                maxHeight: .infinity)
                         text
                             .padding(.horizontal, 24)
-                            .frame(maxWidth: 640, alignment: .leading)
+                            .frame(maxWidth: 560)
+                            .frame(maxWidth: .infinity)
                     }
                 }
                 controls
@@ -43,6 +47,10 @@ struct OnboardingLayout<Picture: View, Message: View, Controls: View>: View {
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    private var pictureHeight: CGFloat {
+        fillsPictureWidth && dynamicTypeSize.isAccessibilitySize ? 460 : 220
     }
 
     private func fitting(@ViewBuilder _ content: () -> some View) -> some View {

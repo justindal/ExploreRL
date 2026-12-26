@@ -5,6 +5,7 @@ struct OnboardingWelcomePage: View {
     let onContinue: () -> Void
     @Environment(\.onboardingIsWide) private var isWide
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let scenes: [EnvironmentPoster] = [
         .cartPole, .lunarLander, .frozenLake, .metroRunner,
@@ -31,7 +32,7 @@ struct OnboardingWelcomePage: View {
         GeometryReader { proxy in
             ZStack {
                 EnvironmentPosterArt(
-                    poster: scene, bottomInset: isWide ? 0 : proxy.size.height * 0.36, fillsSky: true
+                    poster: scene, bottomInset: textHeight(in: proxy.size.height), fillsSky: true
                 )
                 .overlay {
                     if !isWide, scene != .cartPole { textBackground }
@@ -45,11 +46,16 @@ struct OnboardingWelcomePage: View {
         }
     }
 
+    private func textHeight(in height: Double) -> Double {
+        guard !isWide else { return 0 }
+        return height * (dynamicTypeSize.isAccessibilitySize ? 0.6 : 0.36)
+    }
+
     private var textBackground: some View {
         LinearGradient(
             stops: [
-                .init(color: scene.background.opacity(0), location: 0.56),
-                .init(color: scene.background, location: 0.76),
+                .init(color: scene.background.opacity(0), location: dynamicTypeSize.isAccessibilitySize ? 0.3 : 0.56),
+                .init(color: scene.background, location: dynamicTypeSize.isAccessibilitySize ? 0.45 : 0.76),
             ],
             startPoint: .top, endPoint: .bottom)
     }
