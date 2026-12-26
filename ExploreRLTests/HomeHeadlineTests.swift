@@ -34,7 +34,9 @@ struct HomeHeadlineTests {
         let unsolved = HomeHeadline.run(
             named: "CartPole", state: state(.completed, reward: 474), goal: 475)
         #expect(solved.title == "CartPole is solved")
+        #expect(solved.detail == "Finished, 475 average")
         #expect(unsolved.title == "CartPole is finished")
+        #expect(unsolved.detail == "474 average, 312 episodes")
     }
 
     @Test func suggestionSkipsTrainedEnvironmentsAndTheirAliases() async {

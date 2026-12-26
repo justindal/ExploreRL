@@ -16,11 +16,13 @@ struct HomeHeadline: Equatable {
         let episode = state.episodeCount.formatted()
         switch state.status {
         case .completed:
+            let average = state.meanReward.map { "\($0.scoreText) average" }
+            if let average, state.isSolved(goal: goal) {
+                return HomeHeadline(title: "\(name) is solved", detail: "Finished, \(average)")
+            }
             return HomeHeadline(
-                title: state.isSolved(goal: goal)
-                    ? "\(name) is solved" : "\(name) is finished",
-                detail: state.meanReward.map { "\($0.scoreText) average after \(episode) episodes" }
-                    ?? "\(episode) episodes"
+                title: "\(name) is finished",
+                detail: [average, "\(episode) episodes"].compactMap(\.self).joined(separator: ", ")
             )
         case .failed:
             return HomeHeadline(title: "\(name) stopped", detail: "Stopped by an error")
