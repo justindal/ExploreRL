@@ -2,6 +2,7 @@ import SwiftUI
 
 extension EnvironmentValues {
     @Entry var isStagePreview = false
+    @Entry var showsPreviewHUD = true
 }
 
 private struct EnvironmentPreviewClip: ViewModifier {

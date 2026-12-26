@@ -6,6 +6,7 @@ struct CarRacingPreview: View {
     let snapshot: CarRacingSnapshot
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.isStagePreview) private var isStagePreview
+    @Environment(\.showsPreviewHUD) private var showsHUD
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppLayout.compactSpacing) {
@@ -20,7 +21,7 @@ struct CarRacingPreview: View {
                         "Speed \(Int(snapshot.trueSpeed)), \(SteeringReading(angle: snapshot.steeringAngle).accessibilityLabel)")
             }
             .overlay(alignment: isStagePreview ? .bottomLeading : .topLeading) {
-                if !showsHUDAbove {
+                if showsHUD, !showsHUDAbove {
                     CarRacingHUD(snapshot: snapshot)
                         .padding(isStagePreview ? 10 : 0)
                         .dynamicTypeSize(...(isStagePreview ? .xxLarge : .accessibility5))
@@ -29,5 +30,7 @@ struct CarRacingPreview: View {
         }
     }
 
-    private var showsHUDAbove: Bool { dynamicTypeSize.isAccessibilitySize && !isStagePreview }
+    private var showsHUDAbove: Bool {
+        showsHUD && dynamicTypeSize.isAccessibilitySize && !isStagePreview
+    }
 }
