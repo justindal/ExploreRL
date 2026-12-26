@@ -20,6 +20,7 @@ struct ExploreRLApp: App {
         WindowGroup {
             ContentView()
                 .readsAppTheme()
+                .task { await SessionStorage.shared.prepareForLaunch() }
         }
         #if os(macOS)
             .defaultSize(width: 1280, height: 820)

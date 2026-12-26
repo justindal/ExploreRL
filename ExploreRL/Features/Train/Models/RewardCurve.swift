@@ -1,7 +1,7 @@
 import Foundation
 
-struct RewardCurve: Equatable {
-    struct Point: Equatable, Identifiable {
+nonisolated struct RewardCurve: Equatable {
+    struct Point: Equatable, Identifiable, Codable {
         let step: Int
         let value: Double
 

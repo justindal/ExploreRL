@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ModernSessionDetail: View {
     let session: SavedSession
+    let state: TrainingState
+    let chartsError: String?
     @Environment(\.environmentTitles) private var environmentTitles
     @Environment(\.environmentGoals) private var environmentGoals
 
@@ -50,7 +52,11 @@ struct ModernSessionDetail: View {
                     state: state, algorithm: session.algorithmType, goal: goal,
                     caption: session.goalDescription(goal))
             }
-            SessionFacts(session: session, showsLosses: false)
+            if let chartsError {
+                SessionChartsNotice(message: chartsError)
+                    .padding(.horizontal, 24)
+            }
+            SessionFacts(session: session, state: state, showsLosses: false)
                 .padding(.horizontal, 24)
             settings
                 .padding(.horizontal, 24)
@@ -69,7 +75,7 @@ struct ModernSessionDetail: View {
                     .font(.app(.headline))
                     .foregroundStyle(AppColor.ink)
                 Spacer()
-                NavigationLink("See all") { SessionSettingsView(session: session).runBarInset() }
+                NavigationLink("See all") { SessionSettingsView(session: session, state: state).runBarInset() }
                     .font(.app(.subheadline).weight(.semibold))
                     .foregroundStyle(AppColor.brand)
                     .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
@@ -84,8 +90,6 @@ struct ModernSessionDetail: View {
         return session.name.localizedStandardContains(title)
             ? saved.prefix(1).uppercased() + saved.dropFirst() : "\(title), \(saved)"
     }
-
-    private var state: TrainingState { session.trainingState }
 
     private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: session.environmentID) }
 }

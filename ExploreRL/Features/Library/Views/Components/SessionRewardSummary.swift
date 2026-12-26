@@ -2,11 +2,11 @@ import SwiftUI
 
 struct SessionRewardSummary: View {
     let session: SavedSession
+    let state: TrainingState
     let goal: Double?
     @State private var selectedStep: Int?
 
     var body: some View {
-        let state = session.trainingState
         let curve = RewardCurve(steps: state.rewardStepHistory, rewards: state.rewardHistory)
         let selection = selectedStep.flatMap(curve.average(near:))
         VStack(alignment: .leading, spacing: 12) {

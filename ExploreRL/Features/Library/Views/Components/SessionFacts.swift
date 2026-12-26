@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SessionFacts: View {
     let session: SavedSession
+    let state: TrainingState
     var showsLosses = true
 
     var body: some View {
@@ -9,7 +10,7 @@ struct SessionFacts: View {
             FactView("Trained", "\(percentTrained)")
             FactView("Steps", state.currentTimestep.formatted())
             FactView("Episodes", state.episodeCount.formatted())
-            FactView("Best", state.rewardHistory.max(), digits: 1)
+            FactView("Best", session.results.bestReward, digits: 1)
             FactView("Episode length", state.meanEpisodeLength, digits: 0)
             if let rate = state.explorationRate, rate.isFinite {
                 FactView("Exploring", rate.formatted(.percent.precision(.fractionLength(1))))
@@ -35,6 +36,4 @@ struct SessionFacts: View {
         state.progress(totalTimesteps: session.trainingConfig.totalTimesteps)
             .formatted(.percent.precision(.fractionLength(0)))
     }
-
-    private var state: TrainingState { session.trainingState }
 }

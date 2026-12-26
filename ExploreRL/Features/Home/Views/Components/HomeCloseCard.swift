@@ -58,12 +58,12 @@ struct HomeCloseCard: View {
                         .font(.app(.caption).weight(.medium))
                         .foregroundStyle(poster.ink.opacity(0.8))
                 }
-            ForEach(curve.average) { point in
+            ForEach(agent.averages) { point in
                 LineMark(x: .value("Step", point.step), y: .value("Average", point.value))
                     .foregroundStyle(poster.signal)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             }
-            if let last = curve.average.last {
+            if let last = agent.averages.last {
                 PointMark(x: .value("Step", last.step), y: .value("Average", last.value))
                     .foregroundStyle(poster.signal)
                     .symbolSize(90)
@@ -71,7 +71,7 @@ struct HomeCloseCard: View {
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
-        .chartXScale(domain: 0...Double(max(1, curve.average.last?.step ?? 1)) * 1.03)
+        .chartXScale(domain: 0...Double(max(1, agent.averages.last?.step ?? 1)) * 1.03)
         .chartYScale(domain: .automatic(includesZero: false))
         .accessibilityHidden(true)
     }
@@ -79,8 +79,6 @@ struct HomeCloseCard: View {
     private var title: String {
         environmentTitles[agent.session.environmentID] ?? agent.session.environmentID
     }
-
-    private var curve: RewardCurve { agent.curve }
 
     private var poster: EnvironmentPoster {
         EnvironmentPoster(environmentID: agent.session.environmentID)

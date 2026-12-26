@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum SettingValue: Equatable, Codable {
+nonisolated enum SettingValue: Equatable, Codable {
     case bool(Bool)
     case float(Float)
     case string(String)

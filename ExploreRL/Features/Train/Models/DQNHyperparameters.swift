@@ -5,7 +5,7 @@
 
 import Foundation
 
-struct DQNHyperparameters: Equatable, Codable {
+nonisolated struct DQNHyperparameters: Equatable, Codable {
     var learningRate: Float = 1e-4
     var learningRateSchedule: String = "constant"
     var learningRateFinal: Float = 0.0

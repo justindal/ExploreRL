@@ -26,7 +26,7 @@ struct HomeCollection: Equatable {
         for session in sessions {
             guard let spec = specsByID[session.environmentID] else { continue }
             trained.insert(spec.title)
-            if let goal = spec.rewardThreshold, let reward = session.trainingState.meanReward,
+            if let goal = spec.rewardThreshold, let reward = session.results.meanReward,
                 reward >= goal
             {
                 solved.insert(spec.title)

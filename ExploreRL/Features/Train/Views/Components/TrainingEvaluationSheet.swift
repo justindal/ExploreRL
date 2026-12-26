@@ -48,7 +48,7 @@ struct TrainingEvaluationSheet: View {
         @Bindable var evaluation = flow.evaluation
         return Form {
             Section {
-                LabeledContent("Steps Trained", value: snapshot.session.trainingState.currentTimestep.formatted())
+                LabeledContent("Steps Trained", value: snapshot.session.results.currentTimestep.formatted())
                 Stepper("Episodes: \(evaluation.state.totalEpisodes)", value: $evaluation.state.totalEpisodes, in: 1...100)
                 Toggle("Render Evaluation", isOn: $evaluation.state.renderEnabled)
             } footer: {

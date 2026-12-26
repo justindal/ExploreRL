@@ -30,10 +30,10 @@ final class HomeViewModel {
     }
 
     func isBest(_ session: SavedSession) -> Bool {
-        guard let reward = session.trainingState.meanReward else { return false }
+        guard let reward = session.results.meanReward else { return false }
         return sessions.allSatisfy {
             $0.environmentID != session.environmentID
-                || ($0.trainingState.meanReward ?? -.infinity) <= reward
+                || ($0.results.meanReward ?? -.infinity) <= reward
         }
     }
 

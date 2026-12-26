@@ -84,6 +84,6 @@ struct HomeSectionsTests {
         state.rewardStepHistory = [100, 200]
         return SavedSession(
             id: UUID(), name: id, environmentID: id, algorithmType: algorithm,
-            trainingConfig: TrainingConfig(), trainingState: state, envSettings: [:], savedAt: .now)
+            trainingConfig: TrainingConfig(), results: state.results, envSettings: [:], savedAt: .now)
     }
 }

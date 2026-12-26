@@ -41,7 +41,7 @@ struct WorkspaceNavigationTests {
         let session = SavedSession(
             id: UUID(), name: "Unavailable agent", environmentID: "MissingEnvironment",
             algorithmType: .dqn, trainingConfig: TrainingConfig(),
-            trainingState: TrainingState(), envSettings: [:], savedAt: Date()
+            results: TrainingResults(), envSettings: [:], savedAt: Date()
         )
         let task = Task { await vm.loadSession(session) }
         task.cancel()
@@ -57,7 +57,7 @@ struct WorkspaceNavigationTests {
         let session = SavedSession(
             id: UUID(), name: "Unavailable agent", environmentID: "MissingEnvironment",
             algorithmType: .dqn, trainingConfig: TrainingConfig(),
-            trainingState: TrainingState(), envSettings: [:], savedAt: Date()
+            results: TrainingResults(), envSettings: [:], savedAt: Date()
         )
         for _ in 0..<2 {
             await vm.loadSession(session)

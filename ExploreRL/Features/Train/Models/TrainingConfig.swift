@@ -5,7 +5,7 @@
 
 import Foundation
 
-struct TrainingConfig: Equatable, Codable {
+nonisolated struct TrainingConfig: Equatable, Codable {
     var algorithm: AlgorithmType = .qLearning
     var totalTimesteps: Int = 100_000
     var evalFrequency: Int = 5000

@@ -31,7 +31,7 @@ struct TrainingContinuationTests {
         #expect(restored.trainingState(for: "CartPole").currentTimestep == 16)
         try await finish(restored, id: "CartPole")
         #expect(restored.trainingState(for: "CartPole").currentTimestep == 24)
-        #expect(saved.trainingState.currentTimestep == 16)
+        #expect(saved.results.currentTimestep == 16)
         #expect(restored.activeTrainingElapsed(for: "CartPole") >= (saved.activeTrainingSeconds ?? 0))
     }
 

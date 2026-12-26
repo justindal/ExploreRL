@@ -44,7 +44,7 @@ struct HomeHeadline: Equatable {
     static func agent(named name: String, session: SavedSession, goal: Double?, isBest: Bool)
         -> HomeHeadline
     {
-        let state = session.trainingState
+        let state = session.results
         guard let reward = state.meanReward else {
             return HomeHeadline(
                 title: "\(name) is saved", detail: "\(state.currentTimestep.formatted()) steps")

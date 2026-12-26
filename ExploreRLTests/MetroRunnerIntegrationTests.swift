@@ -67,7 +67,7 @@ struct MetroRunnerIntegrationTests {
     @MainActor
     func outdatedMetroAgentsFailBeforeLoadingOrReplacingTraining() async throws {
         let session = SavedSession(id: UUID(), name: "Earlier Metro agent", environmentID: MetroRunnerSettings.id,
-            algorithmType: .ppo, trainingConfig: TrainingConfig(), trainingState: TrainingState(),
+            algorithmType: .ppo, trainingConfig: TrainingConfig(), results: TrainingResults(),
             envSettings: [:], savedAt: Date())
         #expect(throws: SessionCompatibilityError.self) { try SessionCompatibility.validate(session) }
         let train = TrainViewModel()
@@ -123,19 +123,24 @@ struct MetroRunnerIntegrationTests {
 
         let session = SavedSession(id: UUID(), name: "Metro Run integration fixture",
             environmentID: id, algorithmType: .ppo, trainingConfig: vm.trainingConfig(for: id),
-            trainingState: vm.trainingState(for: id), envSettings: vm.settings(for: id), savedAt: Date(),
+            results: vm.trainingState(for: id).results, envSettings: vm.settings(for: id), savedAt: Date(),
             observationVersion: MetroRunnerObservation.version)
         let storage = SessionStorage.shared
-        defer { try? storage.delete(sessionID: session.id) }
-        try storage.save(session: session)
-        try await policy.save(to: storage.checkpointDirectory(for: session.id))
+        let checkpoint = storage.snapshotDirectory(for: session.id)
+        defer {
+            try? storage.delete(sessionID: session.id)
+            try? FileManager.default.removeItem(at: checkpoint)
+        }
+        try await policy.save(to: checkpoint)
+        try storage.save(
+            session, history: vm.trainingState(for: id).history, checkpoint: checkpoint)
         let restored = try #require(storage.listSessions().first { $0.id == session.id })
         #expect(restored.envSettings == session.envSettings)
 
         let loaded = TrainViewModel()
         try await loaded.loadSession(restored)
         #expect(loaded.ppoAlgorithms[id] != nil)
-        #expect(loaded.trainingState(for: id).currentTimestep == session.trainingState.currentTimestep)
+        #expect(loaded.trainingState(for: id).currentTimestep == session.results.currentTimestep)
         await loaded.resetTraining(for: id)
 
         let evaluation = EvaluateViewModel()

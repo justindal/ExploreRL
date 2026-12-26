@@ -56,7 +56,7 @@ struct HomeNavigationTests {
         let session = SavedSession(
             id: UUID(), name: "Unavailable agent", environmentID: "MissingEnvironment",
             algorithmType: .dqn, trainingConfig: TrainingConfig(),
-            trainingState: TrainingState(), envSettings: [:], savedAt: Date()
+            results: TrainingResults(), envSettings: [:], savedAt: Date()
         )
         let task = vm.openSession(session)
         #expect(vm.openingSessions["MissingEnvironment"] != nil)
@@ -73,7 +73,7 @@ struct HomeNavigationTests {
         vm.openingSessions["CartPole"] = SavedSession(
             id: UUID(), name: "Agent", environmentID: "CartPole",
             algorithmType: .dqn, trainingConfig: TrainingConfig(),
-            trainingState: TrainingState(), envSettings: [:], savedAt: Date()
+            results: TrainingResults(), envSettings: [:], savedAt: Date()
         )
         await vm.loadEnv(id: "CartPole")
         #expect(vm.env(for: "CartPole") == nil)
