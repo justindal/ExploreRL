@@ -36,7 +36,7 @@ final class SessionStorageFixture {
             envSettings: ["seed": .string("7"), "gravity": .float(9.8), "size": .int(4)],
             savedAt: Date(timeIntervalSince1970: 1_797_000_000),
             modifiedAt: Date(timeIntervalSince1970: 1_797_000_600),
-            observationVersion: 5, activeTrainingSeconds: 312.5, timingStartTimestep: 100,
+            environmentVersion: 1, observationVersion: 5, activeTrainingSeconds: 312.5, timingStartTimestep: 100,
             appVersion: "4.0", gymnazoVersion: "0.19.0", parentID: UUID(), origin: .downloaded)
     }
 

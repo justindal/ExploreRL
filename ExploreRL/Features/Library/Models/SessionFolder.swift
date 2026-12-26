@@ -7,6 +7,7 @@ nonisolated struct SessionFolder: Hashable, Sendable {
     var history: URL { url.appending(path: "history.bin") }
     var document: URL { url.appending(path: "session.json") }
     var checkpoint: URL { url.appending(path: "checkpoint", directoryHint: .isDirectory) }
+    var optimizerState: URL { checkpoint.appending(path: "optimizer.safetensors") }
     var replayData: URL { checkpoint.appending(path: "replay_buffer", directoryHint: .isDirectory) }
 
     var hasSummary: Bool { summary.fileExists }

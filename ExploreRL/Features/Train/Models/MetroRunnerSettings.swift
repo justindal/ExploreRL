@@ -1,7 +1,7 @@
 import Gymnazo
 
 enum MetroRunnerSettings {
-    static let id = "MetroRunner-v0"
+    nonisolated static let id = "MetroRunner-v0"
 
     static var definitions: [SettingDefinition] {
         [

@@ -24,6 +24,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
     var envSettings: [String: SettingValue]
     var savedAt: Date
     var modifiedAt: Date
+    var environmentVersion: Int?
     var observationVersion: Int?
     var activeTrainingSeconds: TimeInterval?
     var timingStartTimestep: Int?
@@ -42,6 +43,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
         envSettings: [String: SettingValue],
         savedAt: Date,
         modifiedAt: Date? = nil,
+        environmentVersion: Int? = nil,
         observationVersion: Int? = nil,
         activeTrainingSeconds: TimeInterval? = nil,
         timingStartTimestep: Int? = nil,
@@ -60,6 +62,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
         self.envSettings = envSettings
         self.savedAt = savedAt
         self.modifiedAt = modifiedAt ?? savedAt
+        self.environmentVersion = environmentVersion
         self.observationVersion = observationVersion
         self.activeTrainingSeconds = activeTrainingSeconds
         self.timingStartTimestep = timingStartTimestep
@@ -88,6 +91,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
         envSettings = try c.decode([String: SettingValue].self, forKey: .envSettings)
         savedAt = try c.decode(Date.self, forKey: .savedAt)
         modifiedAt = try c.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? savedAt
+        environmentVersion = try c.decodeIfPresent(Int.self, forKey: .environmentVersion)
         observationVersion = try c.decodeIfPresent(Int.self, forKey: .observationVersion)
         activeTrainingSeconds = try c.decodeIfPresent(
             TimeInterval.self, forKey: .activeTrainingSeconds)

@@ -42,7 +42,7 @@ extension TrainViewModel {
         let session = SavedSession(
             id: UUID(), name: "Current run", environmentID: id, algorithmType: config.algorithm,
             trainingConfig: config, results: state.results, envSettings: settings(for: id),
-            savedAt: .now,
+            savedAt: .now, environmentVersion: EnvironmentVersion.current(for: id),
             observationVersion: id == MetroRunnerSettings.id ? MetroRunnerObservation.version : nil,
             activeTrainingSeconds: activeTrainingElapsed(for: id), timingStartTimestep: trainingTimings[id]?.initialTimestep,
             appVersion: AppRelease.version, gymnazoVersion: GymnazoRelease.version,
@@ -114,13 +114,31 @@ extension TrainViewModel {
         envSettings[id] = session.envSettings
         trainingConfigs[id] = session.trainingConfig
 
-        await createEnv(id: id)
-
-        let checkpointDir = SessionStorage.shared.checkpointDirectory(for: session.id)
-
-        guard env(for: id) != nil else {
-            throw TrainError.environmentNotLoaded
+        do {
+            try await restoreAlgorithm(from: session)
+        } catch {
+            throw SessionCompatibility.explain(error, loading: session)
         }
+
+        let history = try? await SessionStorage.shared.loadHistory(for: session.id)
+        var restoredState = TrainingState(
+            results: session.results, history: history ?? TrainingHistory())
+        restoredState.status = restoredState.currentTimestep >= session.trainingConfig.totalTimesteps ? .completed : .paused
+        trainingTimings[id] = TrainingTiming(
+            startedAt: .now,
+            initialTimestep: session.timingStartTimestep ?? restoredState.currentTimestep,
+            previousElapsed: session.activeTrainingSeconds ?? 0
+        )
+        trainingTimings[id]?.pause(at: .now)
+        trainingStates[id] = restoredState
+        parentSessionIDs[id] = session.id
+    }
+
+    private func restoreAlgorithm(from session: SavedSession) async throws {
+        let id = session.environmentID
+        await createEnv(id: id)
+        if case .error(let error) = envStates[id] { throw error }
+        let checkpointDir = SessionStorage.shared.checkpointDirectory(for: session.id)
 
         switch session.algorithmType {
         case .qLearning, .sarsa:
@@ -139,18 +157,5 @@ extension TrainViewModel {
             let algorithmEnv = try await makeAlgorithmEnv(for: id)
             td3Algorithms[id] = try await TD3.load(from: checkpointDir, env: algorithmEnv)
         }
-
-        let history = try? await SessionStorage.shared.loadHistory(for: session.id)
-        var restoredState = TrainingState(
-            results: session.results, history: history ?? TrainingHistory())
-        restoredState.status = restoredState.currentTimestep >= session.trainingConfig.totalTimesteps ? .completed : .paused
-        trainingTimings[id] = TrainingTiming(
-            startedAt: .now,
-            initialTimestep: session.timingStartTimestep ?? restoredState.currentTimestep,
-            previousElapsed: session.activeTrainingSeconds ?? 0
-        )
-        trainingTimings[id]?.pause(at: .now)
-        trainingStates[id] = restoredState
-        parentSessionIDs[id] = session.id
     }
 }

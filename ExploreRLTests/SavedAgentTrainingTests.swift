@@ -16,6 +16,7 @@ struct SavedAgentTrainingTests {
         #expect(first.parentID == nil && first.origin == .saved)
         #expect(first.appVersion == AppRelease.version && first.appVersion != nil)
         #expect(first.gymnazoVersion == GymnazoRelease.version)
+        #expect(first.environmentVersion == EnvironmentVersion.current(for: id))
 
         let continued = TrainViewModel()
         try await continued.loadSession(first)

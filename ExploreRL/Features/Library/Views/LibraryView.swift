@@ -355,22 +355,25 @@ struct LibraryView: View {
 
     @ViewBuilder
     private func sessionActions(_ session: SavedSession) -> some View {
-        Button {
-            onLoad(session)
-        } label: {
-            Label(
-                "Keep Training",
-                systemImage: "play.fill"
-            )
+        Group {
+            Button {
+                onLoad(session)
+            } label: {
+                Label(
+                    "Keep Training",
+                    systemImage: "play.fill"
+                )
+            }
+            Button {
+                onEvaluate(session)
+            } label: {
+                Label(
+                    "Evaluate",
+                    systemImage: "checkmark.circle"
+                )
+            }
         }
-        Button {
-            onEvaluate(session)
-        } label: {
-            Label(
-                "Evaluate",
-                systemImage: "checkmark.circle"
-            )
-        }
+        .disabled(SessionCompatibility.issue(with: session) != nil)
         Button {
             beginRenaming(session)
         } label: {
