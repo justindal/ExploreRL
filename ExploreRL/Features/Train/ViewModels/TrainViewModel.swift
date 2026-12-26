@@ -32,6 +32,7 @@ final class TrainViewModel {
     var flushTasks: [String: Task<Void, Never>] = [:]
     var accumulators: [String: TrainingAccumulator] = [:]
     var trainingTimings: [String: TrainingTiming] = [:]
+    @ObservationIgnored var liveViews: [String: LiveViewState] = [:]
     var trainingPhases: [String: TrainingPhase] = [:]
     var snapshottingEnvs: Set<String> = []
     var openingSessions: [String: SavedSession] = [:]
@@ -161,10 +162,6 @@ final class TrainViewModel {
         }
     }
 
-    func canChangeLiveView(for id: String) -> Bool {
-        trainingTasks[id] == nil && !snapshottingEnvs.contains(id) && !isResetting(id: id)
-    }
-
     func updateTrainingConfig(for id: String, update: (inout TrainingConfig) -> Void) {
         guard trainingTasks[id] == nil, !snapshottingEnvs.contains(id) else { return }
         let oldConfig = trainingConfigs[id] ?? EnvironmentDefaults.config(for: id)
@@ -221,6 +218,9 @@ final class TrainViewModel {
         else { return }
 
         if let phase = pending.phase { trainingPhases[id] = phase }
+        if trainingTimings[id]?.isWaitingForStep == true {
+            trainingTimings[id]?.noteStep(pending.timestep, now: .now)
+        }
 
         updateTrainingState(for: id) { state in
             state.currentTimestep = pending.timestep
@@ -277,6 +277,7 @@ final class TrainViewModel {
         flushTasks.removeAll()
         accumulators.removeAll()
         trainingTimings.removeAll()
+        liveViews.removeAll()
         trainingPhases.removeAll()
         tabularAgents.removeAll()
         dqnAlgorithms.removeAll()

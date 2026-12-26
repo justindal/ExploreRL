@@ -174,7 +174,7 @@ struct TrainingContinuationTests {
         let vm = await fixture(.qLearning)
         try await finish(vm, id: "FrozenLake")
         #expect(vm.renderSnapshots["FrozenLake"] == nil)
-        vm.updateTrainingConfig(for: "FrozenLake") {
+        vm.changeLiveView(for: "FrozenLake") {
             $0.renderDuringTraining = true
             $0.renderFPS = 120
         }
@@ -183,7 +183,64 @@ struct TrainingContinuationTests {
         #expect(vm.renderSnapshots["FrozenLake"] != nil)
     }
 
-    @MainActor private func fixture(_ algorithm: AlgorithmType) async -> TrainViewModel {
+    @Test(arguments: AlgorithmType.allCases) @MainActor
+    func liveViewAndSpeedFollowChangesDuringARun(algorithm: AlgorithmType) async throws {
+        let id = environment(for: algorithm)
+        let vm = await fixture(algorithm) {
+            $0.totalTimesteps = 1_000_000
+            $0.renderDuringTraining = true
+            $0.renderFPS = 10
+        }
+        let task = try #require(vm.trainingTasks[id])
+        try await waitUntil { vm.renderSnapshots[id] != nil }
+
+        vm.changeLiveView(for: id) { $0.renderDuringTraining = false }
+        try await Task.sleep(for: .milliseconds(400))
+        vm.renderSnapshots[id] = nil
+        let start = vm.trainingState(for: id).currentTimestep
+        try await waitUntil { vm.trainingState(for: id).currentTimestep > start + 20 }
+        #expect(vm.renderSnapshots[id] == nil)
+
+        vm.changeLiveView(for: id) {
+            $0.renderDuringTraining = true
+            $0.renderFPS = 0
+            $0.totalTimesteps = 5
+        }
+        try await waitUntil { vm.renderSnapshots[id] != nil }
+        #expect(vm.trainingTasks[id] == task)
+        #expect(vm.trainingState(for: id).status == .training)
+        #expect(vm.trainingConfig(for: id).totalTimesteps == 1_000_000)
+        await vm.pauseTraining(for: id)
+        #expect(vm.trainingState(for: id).status == .paused)
+    }
+
+    @Test
+    func paceAfterASpeedChangeIgnoresEarlierSteps() throws {
+        let start = Date(timeIntervalSinceReferenceDate: 0)
+        var timing = TrainingTiming(startedAt: start)
+        #expect(timing.recentPace(atStep: 600, now: start + 10) == nil)
+        timing.markSpeed(atStep: 600)
+        timing.noteStep(600, now: start + 11)
+        #expect(timing.isWaitingForStep)
+        timing.noteStep(610, now: start + 14)
+        #expect(timing.recentPace(atStep: 900, now: start + 15) == nil)
+        timing.pause(at: start + 16)
+        timing.resume(at: start + 116)
+        let pace = try #require(timing.recentPace(atStep: 5_610, now: start + 120))
+        #expect(pace.steps == 5_000 && pace.elapsed == 6)
+    }
+
+    @MainActor private func waitUntil(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(20)
+        while !condition() {
+            try #require(ContinuousClock.now < deadline)
+            try await Task.sleep(for: .milliseconds(20))
+        }
+    }
+
+    @MainActor private func fixture(
+        _ algorithm: AlgorithmType, adjust: (inout TrainingConfig) -> Void = { _ in }
+    ) async -> TrainViewModel {
         let vm = TrainViewModel()
         let id = environment(for: algorithm)
         vm.updateTrainingConfig(for: id) {
@@ -192,6 +249,7 @@ struct TrainingContinuationTests {
             $0.dqn.bufferSize = 64; $0.dqn.batchSize = 4; $0.dqn.learningStarts = 0; $0.dqn.netArch = [8]
             $0.sac.bufferSize = 64; $0.sac.batchSize = 4; $0.sac.learningStarts = 0; $0.sac.netArch = [8]; $0.sac.criticNetArch = [8]
             $0.td3.bufferSize = 64; $0.td3.batchSize = 4; $0.td3.learningStarts = 0; $0.td3.netArch = [8]
+            adjust(&$0)
         }
         await vm.loadEnv(id: id)
         vm.startTraining(for: id)

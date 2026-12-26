@@ -5,6 +5,7 @@ nonisolated struct ConfiguredEnv: Env {
     var base: any Env
     var resetSeed: UInt64?
     var resetOptions: EnvOptions
+    var liveView: LiveViewState?
 
     var actionSpace: any Space { base.actionSpace }
     var observationSpace: any Space { base.observationSpace }
@@ -53,7 +54,8 @@ nonisolated struct ConfiguredEnv: Env {
     }
 
     func render() throws -> RenderOutput? {
-        try base.render()
+        if let liveView, !liveView.isOn { return nil }
+        return try base.render()
     }
 
     mutating func close() {

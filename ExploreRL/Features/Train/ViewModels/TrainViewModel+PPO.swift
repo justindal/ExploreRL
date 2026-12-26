@@ -6,8 +6,7 @@ extension TrainViewModel {
         id: String,
         config: TrainingConfig,
         totalTimesteps: Int,
-        renderEnabled: Bool,
-        renderFPS: Int,
+        liveView: LiveViewState?,
         isResuming: Bool = false,
         accumulator: TrainingAccumulator
     ) async throws {
@@ -26,8 +25,7 @@ extension TrainViewModel {
         let callbacks = makeCallbacks(
             for: id,
             accumulator: accumulator,
-            renderEnabled: renderEnabled,
-            renderFPS: renderFPS,
+            liveView: liveView,
             trackExplorationRate: false,
             onFlush: { [weak self] in self?.flushAccumulator(for: id) }
         )
