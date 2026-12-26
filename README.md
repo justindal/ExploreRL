@@ -7,6 +7,7 @@ ExploreRL is a SwiftUI app for iOS and macOS that lets you visualize and experim
 - Train RL agents in classic environments on-device
 - Evaluate saved agents without further training
 - Visualize agent behavior, rewards, and learning metrics in real time
+- Watch an agent early, midway and finished, playing side by side, and share it as a video
 - Save/Load trained agents with hyperparameters and weights
 - Import/Export saved agents (share policies / Q-tables)
 - Adjust hyperparameters (learning rate, gamma, epsilon, batch size, etc.)
@@ -57,6 +58,7 @@ Saved sessions include:
 - Algorithm type and training hyperparameters
 - Training state/metrics
 - Algorithm checkpoints (weights plus metadata)
+- Up to four earlier versions of the agent from its training, without optimizer state
 
 Import/export is supported through archive files with `.xrlsession` extension.
 
