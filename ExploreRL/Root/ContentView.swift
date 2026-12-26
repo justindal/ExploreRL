@@ -12,7 +12,7 @@ struct ContentView: View {
     @State private var sessionToEvaluate: SavedSession?
     @State private var evaluation = EvaluateViewModel()
     @State private var pendingImportURLs: [URL] = []
-    @State private var showOnboarding = false
+    @State private var environmentToOpen: String?
 
     #if os(macOS)
         @State private var navigation = TrainNavigation()
@@ -24,25 +24,26 @@ struct ContentView: View {
     @AppStorage(AppPreferenceKeys.hasSeenOnboarding) private var hasSeenOnboarding = false
 
     var body: some View {
-        Group {
-            #if os(macOS)
-                macLayout
-            #else
-                IOSRootView(
-                    trainViewModel: trainViewModel,
-                    envSpecs: envSpecs,
-                    selectedTab: $selectedTab,
-                    sessionToEvaluate: $sessionToEvaluate,
-                    pendingImportURLs: $pendingImportURLs,
-                    showExploreTab: showExploreTab
-                )
-            #endif
+        ZStack {
+            if hasSeenOnboarding {
+                mainContent
+                    .transition(
+                        .asymmetric(
+                            insertion: .identity,
+                            removal: .opacity.animation(.linear(duration: 0.05).delay(0.45))))
+            } else {
+                OnboardingView(result: onboardingResult, onFinish: finishOnboarding)
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
         }
+        .animation(.smooth(duration: 0.45), value: hasSeenOnboarding)
         .sheet(item: $sessionToEvaluate) { session in
             SessionEvaluationSheet(session: session, vm: evaluation)
         }
         .onOpenURL { url in
             guard url.pathExtension.lowercased() == "xrlsession" else { return }
+            hasSeenOnboarding = true
             pendingImportURLs.append(url)
             selectedTab = .library
         }
@@ -58,11 +59,6 @@ struct ContentView: View {
         )
         .task {
             envSpecs = await Gymnazo.registry().values.sorted { $0.id < $1.id }
-        }
-        .onAppear {
-            if !hasSeenOnboarding {
-                showOnboarding = true
-            }
         }
         .onChange(of: showExploreTab) { _, show in
             guard !show else { return }
@@ -82,22 +78,49 @@ struct ContentView: View {
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 trainViewModel.setTrainingActive(true)
             }
-            .fullScreenCover(isPresented: $showOnboarding) {
-                OnboardingView(pages: OnboardingItem.pages) {
-                    hasSeenOnboarding = true
-                    showOnboarding = false
-                }
-                .interactiveDismissDisabled()
-            }
-        #else
-            .sheet(isPresented: $showOnboarding) {
-                OnboardingView(pages: OnboardingItem.pages) {
-                    hasSeenOnboarding = true
-                    showOnboarding = false
-                }
-                .frame(minWidth: 900, minHeight: 700)
-            }
         #endif
+    }
+
+    private var mainContent: some View {
+        Group {
+            #if os(macOS)
+                macLayout
+            #else
+                IOSRootView(
+                    trainViewModel: trainViewModel,
+                    envSpecs: envSpecs,
+                    selectedTab: $selectedTab,
+                    sessionToEvaluate: $sessionToEvaluate,
+                    pendingImportURLs: $pendingImportURLs,
+                    environmentToOpen: $environmentToOpen,
+                    showExploreTab: showExploreTab
+                )
+            #endif
+        }
+    }
+
+    private func onboardingResult(for environment: FirstEnvironment) -> OnboardingResult {
+        .picking(
+            environment.id,
+            status: trainViewModel.trainingState(for: environment.id).status,
+            policy: trainViewModel.trainingPolicy(for: environment.id)
+        )
+    }
+
+    private func finishOnboarding(_ result: OnboardingResult) async {
+        if let id = result.environmentID {
+            await trainViewModel.loadEnv(id: id)
+            if case .train = result, trainViewModel.env(for: id) != nil {
+                trainViewModel.startTraining(for: id)
+            }
+        }
+        #if os(macOS)
+            navigation.selectedEnvironmentID = result.environmentID
+        #else
+            environmentToOpen = result.environmentID
+        #endif
+        selectedTab = result.tab
+        hasSeenOnboarding = true
     }
 
     // MARK: - macOS Layout

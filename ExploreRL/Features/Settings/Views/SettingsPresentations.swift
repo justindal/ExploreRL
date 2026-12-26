@@ -4,8 +4,6 @@ struct SettingsPresentations: ViewModifier {
     @Bindable var viewModel: SettingsViewModel
     @Binding var sheet: SettingsSheet?
     @Binding var showsImporter: Bool
-    @Binding var showsIntroduction: Bool
-    let onIntroductionFinished: () -> Void
     @State private var showExportShare = false
 
     func body(content: Content) -> some View {
@@ -22,13 +20,6 @@ struct SettingsPresentations: ViewModifier {
                 .presentationDragIndicator(.visible)
                 .presentationContentInteraction(.scrolls)
             }
-            #if os(iOS)
-                .fullScreenCover(isPresented: $showsIntroduction) { introduction }
-            #else
-                .sheet(isPresented: $showsIntroduction) {
-                    introduction.frame(minWidth: 900, minHeight: 700)
-                }
-            #endif
             .fileImporter(
                 isPresented: $showsImporter,
                 allowedContentTypes: [SessionStorage.archiveContentType],
@@ -56,13 +47,6 @@ struct SettingsPresentations: ViewModifier {
                 }
             #endif
             .modifier(SettingsAlerts(viewModel: viewModel))
-    }
-
-    private var introduction: some View {
-        OnboardingView(pages: OnboardingItem.pages) {
-            onIntroductionFinished()
-            showsIntroduction = false
-        }
     }
 }
 

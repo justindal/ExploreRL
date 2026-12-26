@@ -10,6 +10,7 @@ struct IOSRootView: View {
     @Binding var selectedTab: AppTab
     @Binding var sessionToEvaluate: SavedSession?
     @Binding var pendingImportURLs: [URL]
+    @Binding var environmentToOpen: String?
     let showExploreTab: Bool
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -22,6 +23,11 @@ struct IOSRootView: View {
         layout
             .readsInterfaceStyle()
             .environment(\.homeRunNamespace, homeRuns)
+            .onChange(of: environmentToOpen, initial: true) { _, id in
+                guard let id else { return }
+                environmentToOpen = nil
+                openRun(id)
+            }
     }
 
     private var usesWorkspace: Bool {
