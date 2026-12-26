@@ -12,6 +12,7 @@ struct DQNPage: View {
             lossSection
             algorithmSection
             explorationSection
+            upgradesSection
             parametersSection
             vsTabularSection
             whenToUseSection
@@ -199,6 +200,27 @@ extension DQNPage {
         }
     }
 
+    private var upgradesSection: some View {
+        ExploreSectionCard(title: "Upgrades") {
+            Text("Four later ideas build on DQN. Turn them on under DQN upgrades in the run settings:")
+                .foregroundStyle(.secondary)
+
+            BulletList(items: [
+                "Double DQN: Q picks the next action and Q⁻ scores it, so lucky guesses are overrated less",
+                "Reward steps: the target adds up several real rewards before it estimates the rest",
+                "Prioritized replay: transitions with large errors are sampled more often",
+                "Dueling network: the value of a state is learned apart from the advantage of each action",
+            ])
+
+            EquationBlock(text: "Double DQN: y = r + γ Q⁻(s′, argmax Q(s′, a′))")
+
+            Text("None of them helps everywhere, so compare runs in the same environment.")
+                .font(.app(.subheadline))
+                .foregroundStyle(.secondary)
+                .padding(.top, 4)
+        }
+    }
+
     private var parametersSection: some View {
         ExploreParametersCard(
             title: "Key Hyperparameters",
@@ -287,7 +309,7 @@ extension DQNPage {
         ExploreSectionCard(title: "Limitations") {
             BulletList(items: [
                 "Discrete actions only: can't handle continuous control",
-                "Overestimation bias: max operator tends to overestimate Q",
+                "Overestimation bias: max operator tends to overestimate Q, which Double DQN reduces",
                 "Hyperparameter sensitive: learning rate, buffer, architecture",
                 "Sample inefficient compared to model-based methods",
                 "For continuous actions, use SAC or DDPG instead",

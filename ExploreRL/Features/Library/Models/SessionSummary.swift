@@ -78,7 +78,10 @@ extension SavedSession {
                 SessionFact("Batch size", values.batchSize.formatted()),
                 SessionFact("Tau", values.tau),
                 SessionFact("Exploration", values.explorationFraction),
-            ]
+                values.upgradeNames.isEmpty
+                    ? nil
+                    : SessionFact("Upgrades", values.upgradeNames.joined(separator: ", ")),
+            ].compactMap(\.self)
         case .ppo:
             let values = config.ppo
             return [

@@ -250,6 +250,30 @@ enum HyperparameterConfig {
             type: .bool(default: true),
             description: "Treat time limits as terminal states"
         ),
+        HyperparameterDefinition(
+            id: "doubleQ",
+            label: "Double DQN",
+            type: .bool(default: false),
+            description: "One network picks the next move and the other scores it, so moves are overrated less"
+        ),
+        HyperparameterDefinition(
+            id: "targetSteps",
+            label: "Reward Steps",
+            type: .int(default: 1, range: 1...10),
+            description: "How many steps of real rewards count before the agent estimates the rest"
+        ),
+        HyperparameterDefinition(
+            id: "prioritizedReplay",
+            label: "Prioritized Replay",
+            type: .bool(default: false),
+            description: "Practice more often on the steps the agent predicted worst"
+        ),
+        HyperparameterDefinition(
+            id: "dueling",
+            label: "Dueling Network",
+            type: .bool(default: false),
+            description: "Judge how good a position is apart from how good each move is"
+        ),
     ]
 
     static let ppo: [HyperparameterDefinition] = [

@@ -148,6 +148,7 @@ struct HyperparameterAccessor {
             case "targetUpdateInterval": return config.dqn.targetUpdateInterval
             case "trainFrequency": return config.dqn.trainFrequency
             case "gradientSteps": return config.dqn.gradientSteps
+            case "targetSteps": return config.dqn.targetSteps
             default: return 0
             }
         case .ppo:
@@ -194,6 +195,9 @@ struct HyperparameterAccessor {
             case "handleTimeoutTermination": return config.dqn.handleTimeoutTermination
             case "normalizeImages": return config.dqn.normalizeImages
             case "warmupEnabled": return config.dqn.warmupEnabled
+            case "doubleQ": return config.dqn.doubleQ
+            case "prioritizedReplay": return config.dqn.prioritizedReplay
+            case "dueling": return config.dqn.dueling
             default: return false
             }
         case .ppo:
@@ -521,6 +525,8 @@ struct HyperparameterAccessor {
                 config.dqn.trainFrequency = max(1, value)
             case "gradientSteps":
                 config.dqn.gradientSteps = max(1, value)
+            case "targetSteps":
+                config.dqn.targetSteps = clamp(value, min: 1, max: 100)
             default: break
             }
         case .ppo:
@@ -594,6 +600,9 @@ struct HyperparameterAccessor {
                 }
             case "normalizeImages": config.dqn.normalizeImages = value
             case "warmupEnabled": config.dqn.warmupEnabled = value
+            case "doubleQ": config.dqn.doubleQ = value
+            case "prioritizedReplay": config.dqn.prioritizedReplay = value
+            case "dueling": config.dqn.dueling = value
             default: break
             }
         case .ppo:

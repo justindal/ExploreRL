@@ -243,6 +243,7 @@ extension EnvironmentDefaults {
         c.dqn.explorationFraction = 0.12
         c.dqn.explorationFinalEps = 0.1
         c.dqn.netArch = [256, 256]
+        c.dqn.targetSteps = 3
         c.ppo.nSteps = 1024
         c.ppo.batchSize = 64
         c.ppo.nEpochs = 4
@@ -286,6 +287,7 @@ extension EnvironmentDefaults {
         c.dqn.explorationFraction = 0.3
         c.dqn.explorationFinalEps = 0.05
         c.dqn.netArch = [128, 128]
+        c.dqn.doubleQ = true
         return c
     }
 
@@ -305,6 +307,7 @@ extension EnvironmentDefaults {
         c.dqn.explorationFraction = 0.4
         c.dqn.explorationFinalEps = 0.05
         c.dqn.netArch = [256, 256]
+        c.dqn.doubleQ = true
         return c
     }
 
@@ -324,6 +327,7 @@ extension EnvironmentDefaults {
         c.dqn.explorationFraction = 0.5
         c.dqn.explorationFinalEps = 0.05
         c.dqn.netArch = [256, 256]
+        c.dqn.targetSteps = 3
         c.ppo.nSteps = 256
         c.ppo.batchSize = 256
         c.ppo.nEpochs = 4

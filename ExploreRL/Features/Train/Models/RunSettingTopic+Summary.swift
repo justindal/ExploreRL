@@ -12,6 +12,13 @@ extension RunSettingTopic {
             return accessor.intValue(for: "batchSize").formatted()
         case .discount:
             return SettingNumberStyle.plain.text(accessor.doubleValue(for: "gamma"))
+        case .upgrades:
+            let names = config.dqn.upgradeNames
+            return switch names.count {
+            case 0: "Off"
+            case 1, 2: names.joined(separator: ", ")
+            default: "\(names.count) on"
+            }
         case .policy:
             return "Clip \(SettingNumberStyle.plain.text(config.ppo.clipRange))"
         case .entropy:

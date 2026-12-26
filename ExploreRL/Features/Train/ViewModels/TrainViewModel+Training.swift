@@ -445,14 +445,18 @@ extension TrainViewModel {
             maxGradNorm: maxGradNorm,
             optimizeMemoryUsage: dqnSettings.optimizeMemoryUsage,
             handleTimeoutTermination: dqnSettings.handleTimeoutTermination,
-            replayFrameStack: replayFrameStackConfig(for: id)
+            replayFrameStack: replayFrameStackConfig(for: id),
+            doubleQ: dqnSettings.doubleQ,
+            nSteps: dqnSettings.targetSteps,
+            prioritizedReplay: dqnSettings.prioritizedReplay ? PrioritizedReplay() : nil
         )
 
         let policyConfig = DQNPolicyConfig(
             netArch: dqnSettings.netArch,
             featuresExtractor: .auto,
             activation: activationConfig(from: dqnSettings.activation),
-            normalizeImages: dqnSettings.normalizeImages
+            normalizeImages: dqnSettings.normalizeImages,
+            dueling: dqnSettings.dueling
         )
 
         let optimizerConfig = DQNOptimizerConfig(
@@ -715,6 +719,7 @@ extension TrainViewModel {
         output.targetUpdateInterval = max(1, output.targetUpdateInterval)
         output.trainFrequency = max(1, output.trainFrequency)
         output.gradientSteps = output.gradientSteps == -1 ? -1 : max(1, output.gradientSteps)
+        output.targetSteps = max(1, output.targetSteps)
         output.maxGradNorm = max(0.0, output.maxGradNorm)
         output.netArch = output.netArch.filter { $0 > 0 }
         if output.netArch.isEmpty {

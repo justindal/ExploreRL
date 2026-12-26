@@ -5,6 +5,7 @@ enum RunSettingTopic: String, CaseIterable, Identifiable {
     case exploration
     case updates
     case discount
+    case upgrades
     case policy
     case entropy
     case network
@@ -25,6 +26,7 @@ enum RunSettingTopic: String, CaseIterable, Identifiable {
         case .exploration: "Exploration"
         case .updates: "Batch size"
         case .discount: "Discount factor"
+        case .upgrades: "DQN upgrades"
         case .policy: "Policy updates"
         case .entropy: "Entropy"
         case .network: "Network"
@@ -47,6 +49,8 @@ enum RunSettingTopic: String, CaseIterable, Identifiable {
             "How much experience goes into each update, and how often updates happen."
         case .discount:
             "How much the agent cares about later rewards. Near 1 it plans far ahead."
+        case .upgrades:
+            "Later improvements to DQN. Which ones help depends on the environment."
         case .policy:
             "How far one round of updates can move the agent from what it did before."
         case .entropy:
@@ -102,6 +106,12 @@ enum RunSettingTopic: String, CaseIterable, Identifiable {
                     "tau", "targetUpdateInterval", "policyDelay", "targetPolicyNoise",
                     "targetNoiseClip",
                 ]),
+            ]
+        case .upgrades:
+            [
+                Section(title: nil, settingIDs: [
+                    "doubleQ", "targetSteps", "prioritizedReplay", "dueling",
+                ])
             ]
         case .policy:
             [
