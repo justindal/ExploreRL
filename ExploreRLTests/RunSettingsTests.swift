@@ -207,3 +207,23 @@ struct RunSettingsViewModelTests {
         model.close()
     }
 }
+
+@MainActor
+struct StageChartsTests {
+    @Test
+    func testShowsChartsOnStage_whenLiveViewIsOff_needsHistory() {
+        let viewModel = TrainViewModel()
+        viewModel.updateTrainingConfig(for: "CartPole") { $0.renderDuringTraining = false }
+        #expect(!viewModel.showsChartsOnStage(for: "CartPole"))
+        viewModel.updateTrainingState(for: "CartPole") { $0.rewardHistory = [1, 2] }
+        #expect(viewModel.showsChartsOnStage(for: "CartPole"))
+    }
+
+    @Test
+    func testShowsChartsOnStage_whenLiveViewIsOn_keepsTheEnvironment() {
+        let viewModel = TrainViewModel()
+        viewModel.updateTrainingConfig(for: "CartPole") { $0.renderDuringTraining = true }
+        viewModel.updateTrainingState(for: "CartPole") { $0.rewardHistory = [1, 2] }
+        #expect(!viewModel.showsChartsOnStage(for: "CartPole"))
+    }
+}

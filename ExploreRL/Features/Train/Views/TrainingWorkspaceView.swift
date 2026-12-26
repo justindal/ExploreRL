@@ -50,8 +50,10 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
             }
         } else {
             ScrollView {
-                TrainingRunDetails(id: id, env: env, vm: vm) { showsSettings = true }
-                    .padding(.vertical, 20)
+                TrainingRunDetails(
+                    id: id, env: env, vm: vm, showsCharts: !vm.showsChartsOnStage(for: id)
+                ) { showsSettings = true }
+                .padding(.vertical, 20)
             }
         }
     }
