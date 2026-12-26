@@ -237,6 +237,46 @@ struct AutoSaveTests {
         #expect(histories[0][.loss] == histories[1][.loss])
     }
 
+    @Test(arguments: [AlgorithmType.dqn, .ppo, .qLearning])
+    func testTraining_keepsVersionsThatLoad(algorithm: AlgorithmType) async throws {
+        let environment = algorithm == .qLearning ? "FrozenLake" : id
+        let vm = viewModel(steps: 1_000, environment: environment, algorithm: algorithm)
+        try await train(vm, environment: environment)
+        let run = try #require(storage.listing().recentRuns.first)
+        let versions = LearningVersion.list(in: storage.folder(for: run.id).versions)
+        #expect(versions.map(\.step) == [0, 100, 250, 500])
+        let contents = try versions.map { try fixture.contents(of: $0.checkpoint) }
+        #expect(Set(contents).count == versions.count)
+        for version in versions {
+            let agent = try await SessionAgent.load(run, from: version.checkpoint)
+            _ = try await agent.evaluate(episodes: 1)
+        }
+    }
+
+    @Test func testKeepAndContinue_addsToTheVersions() async throws {
+        let vm = viewModel(steps: 600)
+        try await train(vm)
+        try await vm.saveSession(for: id, name: "Kept")
+        let kept = try #require(storage.listing().sessions.first)
+        #expect(LearningVersion.list(in: storage.folder(for: kept.id).versions).map(\.step) == [0, 60, 150, 300])
+
+        let later = viewModel(steps: 600)
+        try await later.loadSession(kept)
+        try later.extendTraining(for: id, additionalTimesteps: 600)
+        await finish(later)
+        let run = try #require(storage.listing().recentRuns.first)
+        #expect(LearningVersion.list(in: storage.folder(for: run.id).versions).map(\.step) == [0, 150, 300, 600])
+    }
+
+    @Test func testReset_startsWithNewVersions() async throws {
+        let vm = viewModel(steps: 600)
+        try await train(vm)
+        await vm.resetTraining(for: id)
+        #expect(vm.learningVersions[id] == nil)
+        try await train(vm)
+        #expect(vm.learningVersions[id]?.steps == [0, 60, 150, 300])
+    }
+
     private func viewModel(
         steps: Int, environment: String = "CartPole", algorithm: AlgorithmType = .dqn,
         timing: AutoSaveTiming? = AutoSaveTiming(firstSave: .zero, interval: .milliseconds(50))

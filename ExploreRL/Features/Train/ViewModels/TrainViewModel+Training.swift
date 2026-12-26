@@ -55,6 +55,7 @@ extension TrainViewModel {
         accumulators[id] = accumulator
         startFlushLoop(for: id)
         currentRunID = id
+        beginLearningVersions(for: id)
         beginRecentRun(for: id)
         beginBackgroundTask(for: id)
 
@@ -98,6 +99,7 @@ extension TrainViewModel {
         accumulators[id] = accumulator
         startFlushLoop(for: id)
         currentRunID = id
+        beginLearningVersions(for: id)
         beginRecentRun(for: id)
         beginBackgroundTask(for: id)
 
@@ -143,6 +145,7 @@ extension TrainViewModel {
         trainingPhases[id] = nil
         parentSessionIDs[id] = nil
         recentRuns[id] = nil
+        learningVersions[id] = nil
         refills[id] = nil
         autoSaveNotices[id] = nil
         tabularAgents[id] = nil

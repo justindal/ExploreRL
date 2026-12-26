@@ -45,11 +45,16 @@ final class SimulatedCloud {
             stored.encryptedValues[key] = record.encryptedValues[key]
         }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        for key in [AgentRecord.Field.history, AgentRecord.Field.checkpoint] {
+        for key in [
+            AgentRecord.Field.history, AgentRecord.Field.checkpoint, AgentRecord.Field.versions,
+        ] {
             guard let file = (record[key] as? CKAsset)?.fileURL else { continue }
             let copy = directory.appending(path: UUID().uuidString)
             try FileManager.default.copyItem(at: file, to: copy)
             stored[key] = CKAsset(fileURL: copy)
+        }
+        if record[AgentRecord.Field.checkpoint] != nil, record[AgentRecord.Field.versions] == nil {
+            stored[AgentRecord.Field.versions] = nil
         }
         receivedFields.append(record.allKeys().sorted())
         entries[id] = Entry(record: stored, version: version)

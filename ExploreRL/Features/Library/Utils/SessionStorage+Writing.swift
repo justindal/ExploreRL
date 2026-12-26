@@ -2,9 +2,13 @@ import Foundation
 import Synchronization
 
 nonisolated extension SessionStorage {
-    func save(_ session: SavedSession, history: TrainingHistory, checkpoint: URL) throws {
+    func save(
+        _ session: SavedSession, history: TrainingHistory, checkpoint: URL,
+        versions: LearningVersions? = nil
+    ) throws {
         try replaceFolder(for: session.id) { staged in
             try FileManager.default.copyItem(at: checkpoint, to: staged.checkpoint)
+            add(versions, of: session, to: staged)
             try write(history, to: staged)
             try write(session, to: staged)
         }
@@ -59,6 +63,11 @@ nonisolated extension SessionStorage {
             }
         }
         reportChange()
+    }
+
+    /// Adds the versions from before the agent's own step. The agent is worth saving without them.
+    func add(_ versions: LearningVersions?, of session: SavedSession, to folder: SessionFolder) {
+        _ = try? versions?.copy(to: folder.versions, before: session.results.currentTimestep)
     }
 
     func write(_ session: SavedSession, to folder: SessionFolder) throws {

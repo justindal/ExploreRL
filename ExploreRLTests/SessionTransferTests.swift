@@ -19,6 +19,16 @@ struct SessionTransferTests {
         #expect(try other.isExcludedFromBackup(imported.replayData))
     }
 
+    @Test func testExportAndImport_keepLearningVersions() throws {
+        let session = SessionStorageFixture.session()
+        let folder = try fixture.addAgent(session, versions: [0, 600, 3_000])
+        let archive = try fixture.storage.exportSession(session)
+        #expect(try other.storage.importSessions(from: archive) == 1)
+        let imported = other.storage.folder(for: session.id)
+        #expect(LearningVersion.list(in: imported.versions).map(\.step) == [0, 600, 3_000])
+        #expect(try other.contents(of: imported.versions) == fixture.contents(of: folder.versions))
+    }
+
     @Test func testImport_whenTheAgentIsAlreadySaved_addsACopyWithEveryField() throws {
         let session = SessionStorageFixture.session()
         try fixture.addAgent(session)

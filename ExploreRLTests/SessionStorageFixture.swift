@@ -63,11 +63,15 @@ final class SessionStorageFixture {
     }
 
     @discardableResult
-    func addAgent(_ session: SavedSession = session()) throws -> SessionFolder {
+    func addAgent(
+        _ session: SavedSession = session(), versions steps: [Int] = []
+    ) throws -> SessionFolder {
         let checkpoint = root.appending(path: UUID().uuidString)
         try addCheckpoint(to: checkpoint)
         defer { try? FileManager.default.removeItem(at: checkpoint) }
-        try storage.save(session, history: Self.state.history, checkpoint: checkpoint)
+        try storage.save(
+            session, history: Self.state.history, checkpoint: checkpoint,
+            versions: versions(at: steps))
         return storage.folder(for: session.id)
     }
 
@@ -76,6 +80,18 @@ final class SessionStorageFixture {
         try FileManager.default.createDirectory(at: replay, withIntermediateDirectories: true)
         try Data(weights.utf8).write(to: url.appending(path: "policy.safetensors"))
         try Data("replay".utf8).write(to: replay.appending(path: "rewards.safetensors"))
+    }
+
+    func versions(at steps: [Int], totalTimesteps: Int = 6_000) throws -> LearningVersions {
+        let versions = storage.makeLearningVersions()
+        for step in steps {
+            try versions.capture(at: step, totalTimesteps: totalTimesteps) {
+                try addCheckpoint(to: $0, weights: "step \(step)")
+                try FileManager.default.removeItem(at: $0.appending(path: "replay_buffer"))
+                try Data("optimizer".utf8).write(to: $0.appending(path: "optimizer.safetensors"))
+            }
+        }
+        return versions
     }
 
     func contents(of directory: URL) throws -> [String: Data] {
