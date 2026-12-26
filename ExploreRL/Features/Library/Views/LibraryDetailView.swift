@@ -11,6 +11,7 @@ struct LibraryDetailView: View {
     let onEvaluate: (SavedSession) -> Void
     let onExport: (SavedSession) -> Void
     let onRename: (SavedSession) -> Void
+    let onCompare: (SavedSession) -> Void
     let onDelete: () -> Void
     var recentRunActions: RecentRunActions?
 
@@ -125,6 +126,7 @@ struct LibraryDetailView: View {
 
     private var sessionMenu: some View {
         Menu("More", systemImage: "ellipsis") {
+            CompareButton { onCompare(session) }
             if let recentRunActions {
                 RecentRunSaveButtons(run: session, actions: recentRunActions)
             } else {

@@ -7,6 +7,7 @@ enum AppColor {
     static let ink = Color("Ink")
     static let secondaryInk = Color("SecondaryInk")
     static let brand = Color("Brand")
+    static let secondLine = Color("SecondLine")
     static let runBar = Color("RunBar")
     static let improving = Color("Improving")
     static let declining = Color("Declining")

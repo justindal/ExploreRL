@@ -12,7 +12,7 @@ struct RecentRunList: View {
 
     var body: some View {
         ForEach(showsAll ? runs : Array(runs.prefix(collapsedCount))) { run in
-            NavigationLink(value: run.id) { RecentRunRow(run: run) }
+            NavigationLink(value: LibraryRoute.agent(run.id)) { RecentRunRow(run: run) }
                 .navigationLinkIndicatorVisibility(.hidden)
                 .paperListRow()
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {

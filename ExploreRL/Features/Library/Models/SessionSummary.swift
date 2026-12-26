@@ -14,6 +14,12 @@ struct SessionFact: Identifiable, Equatable {
     init<Value: BinaryFloatingPoint>(_ title: String, _ value: Value) {
         self.init(title, Double(value).formatted(.number.precision(.significantDigits(1...4))))
     }
+
+    static func title(forKey key: String) -> String {
+        key.split(separator: "_")
+            .map { $0.prefix(1).uppercased() + $0.dropFirst() }
+            .joined(separator: " ")
+    }
 }
 
 extension SavedSession {
@@ -126,10 +132,7 @@ extension SavedSession {
             }
             .sorted { $0.key < $1.key }
             .map { key, value in
-                let title = key.split(separator: "_")
-                    .map { $0.prefix(1).uppercased() + $0.dropFirst() }
-                    .joined(separator: " ")
-                return SessionFact(title, value.displayString)
+                SessionFact(SessionFact.title(forKey: key), value.displayString)
             }
     }
 }
