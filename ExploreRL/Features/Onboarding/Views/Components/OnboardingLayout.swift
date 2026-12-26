@@ -12,7 +12,7 @@ struct OnboardingLayout<Picture: View, Message: View, Controls: View>: View {
         if isWide {
             HStack(spacing: 40) {
                 VStack(alignment: .leading, spacing: 28) {
-                    fitting { text }
+                    FittingScrollView { text }
                     controls
                 }
                 .frame(maxWidth: 420)
@@ -26,7 +26,7 @@ struct OnboardingLayout<Picture: View, Message: View, Controls: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             VStack(spacing: 20) {
-                fitting {
+                FittingScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         picture
                             .padding(.horizontal, fillsPictureWidth ? 0 : StageCard.margin)
@@ -51,13 +51,5 @@ struct OnboardingLayout<Picture: View, Message: View, Controls: View>: View {
 
     private var pictureHeight: CGFloat {
         fillsPictureWidth && dynamicTypeSize.isAccessibilitySize ? 500 : 220
-    }
-
-    private func fitting(@ViewBuilder _ content: () -> some View) -> some View {
-        let content = content()
-        return ViewThatFits(in: .vertical) {
-            content
-            ScrollView { content }
-        }
     }
 }

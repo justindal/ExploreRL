@@ -1,5 +1,6 @@
 enum OnboardingStep: Int, CaseIterable {
     case welcome
+    case pitch
     case learning
     case choice
 

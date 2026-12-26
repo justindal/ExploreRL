@@ -10,6 +10,7 @@ struct OnboardingView: View {
     @State private var pick = FirstEnvironment.cartPole
     @State private var isLeaving = false
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
+    @Environment(\.colorScheme) private var systemColorScheme
 
     init(
         step: OnboardingStep = .welcome,
@@ -36,20 +37,22 @@ struct OnboardingView: View {
             )
             .opacity(isLeaving ? 0 : 1)
         }
-        .background { poster.background.ignoresSafeArea() }
-        .foregroundStyle(poster.ink)
-        .environment(\.colorScheme, poster.usesDarkInk ? .light : .dark)
+        .background { (poster?.background ?? AppColor.paper).ignoresSafeArea() }
+        .foregroundStyle(poster?.ink ?? AppColor.ink)
+        .environment(\.colorScheme, colorScheme)
         .disabled(isLeaving)
         #if os(iOS)
-            .statusBarColorScheme(poster.usesDarkInk ? .light : .dark)
+            .statusBarColorScheme(colorScheme)
         #endif
     }
 
     @ViewBuilder
     private var page: some View {
         switch step {
-        case .welcome:
-            OnboardingWelcomePage(scene: $scene) { move(to: .learning) }
+        case .welcome, .pitch:
+            OnboardingWelcomePage(scene: $scene, isOpen: step == .pitch) {
+                move(to: step.next ?? .learning)
+            }
                 .transition(.onboardingPage)
         case .learning:
             OnboardingLearningPage(practice: $practice) { move(to: .choice) }
@@ -62,16 +65,23 @@ struct OnboardingView: View {
         }
     }
 
-    private var poster: EnvironmentPoster {
+    private var colorScheme: ColorScheme {
+        guard let poster else { return systemColorScheme }
+        return poster.usesDarkInk ? .light : .dark
+    }
+
+    private var poster: EnvironmentPoster? {
         switch step {
-        case .welcome: scene
+        case .welcome: nil
+        case .pitch: scene
         case .learning: .cartPole
         case .choice: pick.poster
         }
     }
 
     private func move(to next: OnboardingStep) {
-        withAnimation(.smooth(duration: 0.45)) { step = next }
+        let opensArtwork = step == .welcome || next == .welcome
+        withAnimation(.smooth(duration: opensArtwork ? 0.75 : 0.45)) { step = next }
     }
 
     private func finish(_ result: OnboardingResult) {
@@ -99,6 +109,10 @@ extension EnvironmentValues {
 
 #Preview("Welcome") {
     OnboardingView(result: { .train($0.id) }, onFinish: { _ in })
+}
+
+#Preview("Pitch") {
+    OnboardingView(step: .pitch, result: { .train($0.id) }, onFinish: { _ in })
 }
 
 #Preview("How it learns") {

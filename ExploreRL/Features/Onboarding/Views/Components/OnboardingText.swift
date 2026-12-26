@@ -4,11 +4,12 @@ struct OnboardingText: View {
     let title: String
     let detail: String
     var isLarge = false
+    var alignment = HorizontalAlignment.leading
     @ScaledMetric(relativeTo: .largeTitle) private var wideTitleSize = 46.0
     @Environment(\.onboardingIsWide) private var isWide
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: alignment, spacing: 10) {
             Text(title)
                 .font(titleFont)
                 .contentTransition(.opacity)
@@ -17,10 +18,12 @@ struct OnboardingText: View {
                 .font(.app(.body))
                 .opacity(0.85)
         }
-        .multilineTextAlignment(.leading)
+        .multilineTextAlignment(isCentered ? .center : .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: isCentered ? .center : .leading)
     }
+
+    private var isCentered: Bool { alignment == .center }
 
     private var titleFont: Font {
         guard isLarge else { return .app(.title).bold() }
