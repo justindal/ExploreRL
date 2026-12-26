@@ -11,6 +11,7 @@ struct StageBanner<Content: View>: View {
     var body: some View {
         content
             .environment(\.previewTopBleed, topInset)
+            .environment(\.previewInset, 24)
             .mask { shape.padding(.top, popOut.top) }
             .overlay { edge }
             .background {
