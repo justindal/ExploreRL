@@ -4,11 +4,13 @@ struct HomeHero<Bar: View>: View {
     let headline: HomeHeadline
     let poster: EnvironmentPoster
     var live: LiveRunStage?
+    var isRendering = true
     var openRun: (() -> Void)?
     @ViewBuilder let bar: Bar
+    @AppStorage(AppPreferenceKeys.showsChartWhenFolded) private var showsChartWhenFolded = false
 
     var body: some View {
-        StageHeader(poster: poster) {
+        StageHeader(poster: poster, isFolded: preview.isFolded) {
             RunPicture(live: live, poster: poster, open: openRun)
         } details: {
             VStack(alignment: .leading, spacing: 18) {
@@ -20,6 +22,13 @@ struct HomeHero<Bar: View>: View {
         }
     }
 
+    private var preview: RunPreview {
+        RunPreview(
+            isRendering: isRendering, isActive: live != nil,
+            showsEnvironment: live?.showsEnvironment == true,
+            showsChartWhenFolded: showsChartWhenFolded)
+    }
+
     private var summary: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(headline.title)
@@ -29,7 +38,7 @@ struct HomeHero<Bar: View>: View {
                 .stageTitle()
             RunStatusRow(
                 text: headline.detail, isLive: headline.isLive,
-                showsToggle: live?.showsEnvironment == true, poster: poster)
+                control: preview.control, poster: poster)
         }
     }
 }

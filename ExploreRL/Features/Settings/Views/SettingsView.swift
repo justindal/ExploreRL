@@ -14,6 +14,7 @@ struct SettingsView: View {
     @AppStorage(AppPreferenceKeys.allowMultiEnvTraining) private var trainsSeveral = false
     @AppStorage(AppPreferenceKeys.interfaceStyle) private var interfaceStyle = InterfaceStyle.posters
     @AppStorage(AppPreferenceKeys.liveHeroContent) private var liveHeroContent = LiveHeroContent.environment
+    @AppStorage(AppPreferenceKeys.showsChartWhenFolded) private var showsChartWhenFolded = false
     @AppStorage(AppPreferenceKeys.theme) private var theme = AppTheme.system
     @AppStorage(AppPreferenceKeys.showsTabLabels) private var showsTabLabels = true
     @AppStorage(AppPreferenceKeys.hasSeenOnboarding) private var hasSeenOnboarding = false
@@ -84,6 +85,7 @@ struct SettingsView: View {
         theme = .system
         showsTabLabels = true
         liveHeroContent = .environment
+        showsChartWhenFolded = false
         hasSeenOnboarding = false
     }
 }
