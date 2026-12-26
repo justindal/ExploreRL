@@ -210,11 +210,13 @@ extension TrainViewModel {
         isResuming: Bool,
         on device: TrainingDevice
     ) async throws -> Bool {
+        syncLiveView(for: id)
+        let liveView = device == .gpu ? liveView(for: id) : nil
         let segment = Task {
             try await device.run {
                 try await self.runAlgorithm(
                     for: id, config: config, accumulator: accumulator, isResuming: isResuming,
-                    renderEnabled: config.renderDuringTraining && device == .gpu
+                    liveView: liveView
                 )
             }
         }
@@ -240,10 +242,9 @@ extension TrainViewModel {
         config: TrainingConfig,
         accumulator: TrainingAccumulator,
         isResuming: Bool,
-        renderEnabled: Bool
+        liveView: LiveViewState?
     ) async throws {
         let totalTimesteps = config.totalTimesteps
-        let renderFPS = config.renderFPS
 
         try Task.checkCancellation()
         try await TrainingDevice.prepare {
@@ -255,8 +256,7 @@ extension TrainViewModel {
                 id: id,
                 config: config,
                 totalTimesteps: totalTimesteps,
-                renderEnabled: renderEnabled,
-                renderFPS: renderFPS,
+                liveView: liveView,
                 accumulator: accumulator
             )
         case .dqn:
@@ -264,8 +264,7 @@ extension TrainViewModel {
                 id: id,
                 config: config,
                 totalTimesteps: totalTimesteps,
-                renderEnabled: renderEnabled,
-                renderFPS: renderFPS,
+                liveView: liveView,
                 isResuming: isResuming,
                 accumulator: accumulator
             )
@@ -274,8 +273,7 @@ extension TrainViewModel {
                 id: id,
                 config: config,
                 totalTimesteps: totalTimesteps,
-                renderEnabled: renderEnabled,
-                renderFPS: renderFPS,
+                liveView: liveView,
                 isResuming: isResuming,
                 accumulator: accumulator
             )
@@ -284,8 +282,7 @@ extension TrainViewModel {
                 id: id,
                 config: config,
                 totalTimesteps: totalTimesteps,
-                renderEnabled: renderEnabled,
-                renderFPS: renderFPS,
+                liveView: liveView,
                 isResuming: isResuming,
                 accumulator: accumulator
             )
@@ -294,8 +291,7 @@ extension TrainViewModel {
                 id: id,
                 config: config,
                 totalTimesteps: totalTimesteps,
-                renderEnabled: renderEnabled,
-                renderFPS: renderFPS,
+                liveView: liveView,
                 isResuming: isResuming,
                 accumulator: accumulator
             )
@@ -317,8 +313,7 @@ extension TrainViewModel {
         id: String,
         config: TrainingConfig,
         totalTimesteps: Int,
-        renderEnabled: Bool,
-        renderFPS: Int,
+        liveView: LiveViewState?,
         accumulator: TrainingAccumulator
     ) async throws {
         guard env(for: id) != nil else {
@@ -351,8 +346,7 @@ extension TrainViewModel {
         let callbacks = makeCallbacks(
             for: id,
             accumulator: accumulator,
-            renderEnabled: renderEnabled,
-            renderFPS: renderFPS,
+            liveView: liveView,
             trackExplorationRate: true,
             onFlush: { [weak self] in self?.flushAccumulator(for: id) }
         )
@@ -370,8 +364,7 @@ extension TrainViewModel {
         id: String,
         config: TrainingConfig,
         totalTimesteps: Int,
-        renderEnabled: Bool,
-        renderFPS: Int,
+        liveView: LiveViewState?,
         isResuming: Bool = false,
         accumulator: TrainingAccumulator
     ) async throws {
@@ -393,8 +386,7 @@ extension TrainViewModel {
         let callbacks = makeCallbacks(
             for: id,
             accumulator: accumulator,
-            renderEnabled: renderEnabled,
-            renderFPS: renderFPS,
+            liveView: liveView,
             trackExplorationRate: true,
             onFlush: { [weak self] in self?.flushAccumulator(for: id) },
             onBufferAllocated: { @Sendable @MainActor [weak self] info in
@@ -509,8 +501,7 @@ extension TrainViewModel {
         id: String,
         config: TrainingConfig,
         totalTimesteps: Int,
-        renderEnabled: Bool,
-        renderFPS: Int,
+        liveView: LiveViewState?,
         isResuming: Bool = false,
         accumulator: TrainingAccumulator
     ) async throws {
@@ -529,8 +520,7 @@ extension TrainViewModel {
         let callbacks = makeCallbacks(
             for: id,
             accumulator: accumulator,
-            renderEnabled: renderEnabled,
-            renderFPS: renderFPS,
+            liveView: liveView,
             trackExplorationRate: false,
             onFlush: { [weak self] in self?.flushAccumulator(for: id) },
             onBufferAllocated: { @Sendable @MainActor [weak self] info in
@@ -914,25 +904,24 @@ extension TrainViewModel {
 func makeCallbacks(
     for id: String,
     accumulator: TrainingAccumulator,
-    renderEnabled: Bool,
-    renderFPS: Int,
+    liveView: LiveViewState?,
     trackExplorationRate: Bool = true,
     onFlush: @Sendable @MainActor @escaping () -> Void,
     onBufferAllocated: LearnCallbacks.OnBufferAllocatedCallback? = nil
 ) -> LearnCallbacks {
     let snapshotHandler: LearnCallbacks.OnSnapshotCallback? =
-        renderEnabled
-        ? { @Sendable (snapshot: any Sendable) in
-            accumulator.recordSnapshot(snapshot)
-            if accumulator.shouldDisplaySnapshot(renderFPS: renderFPS) {
-                Task { @MainActor in onFlush() }
+        liveView.map { liveView in
+            { @Sendable (snapshot: any Sendable) in
+                let speed = liveView.speed
+                accumulator.recordSnapshot(snapshot)
+                if accumulator.shouldDisplaySnapshot(renderFPS: speed) {
+                    Task { @MainActor in onFlush() }
+                }
+                if speed > 0 {
+                    try? await Task.sleep(for: .seconds(1.0 / Double(speed)))
+                }
             }
-            if renderFPS > 0 {
-                try? await Task.sleep(
-                    for: .seconds(1.0 / Double(renderFPS))
-                )
-            }
-        } : nil
+        }
 
     return LearnCallbacks(
         onStep: { @Sendable currentStep, _, explorationRate in

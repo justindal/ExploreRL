@@ -57,7 +57,8 @@ extension TrainViewModel {
         return ConfiguredEnv(
             base: env,
             resetSeed: envResetSeed(for: id),
-            resetOptions: envResetOptions(for: id)
+            resetOptions: envResetOptions(for: id),
+            liveView: liveView(for: id)
         )
     }
 

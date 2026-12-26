@@ -53,7 +53,12 @@ extension TrainViewModel {
     }
 
     func trainingSpeed(for id: String) -> Double {
-        stepsPerMin(timesteps: timedTrainingSteps(for: id), elapsed: activeTrainingElapsed(for: id))
+        let step = trainingState(for: id).currentTimestep
+        if let recent = trainingTimings[id]?.recentPace(atStep: step, now: .now) {
+            return stepsPerMin(timesteps: recent.steps, elapsed: recent.elapsed)
+        }
+        return stepsPerMin(
+            timesteps: timedTrainingSteps(for: id), elapsed: activeTrainingElapsed(for: id))
     }
 
     func estimatedTimeLeft(for id: String) -> TimeInterval? {

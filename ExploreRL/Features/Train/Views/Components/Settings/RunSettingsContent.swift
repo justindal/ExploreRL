@@ -8,13 +8,14 @@ struct RunSettingsContent: View {
         VStack(alignment: .leading, spacing: 30) {
             VStack(alignment: .leading, spacing: 14) {
                 TrainingLengthSection(viewModel: viewModel)
+                    .disabled(viewModel.isLocked)
                 LiveViewControls(
                     config: viewModel.config, onChange: viewModel.editLiveView,
                     onAdjusting: { viewModel.isAdjusting = $0 }
                 )
                 .runSettingsCard()
+                .disabled(!viewModel.canChangeLiveView)
             }
-            .disabled(viewModel.isLocked)
             if !viewModel.hasProgress {
                 EnvironmentRows(viewModel: viewModel)
                 AlgorithmPicker(

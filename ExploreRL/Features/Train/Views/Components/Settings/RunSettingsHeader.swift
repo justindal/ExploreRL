@@ -16,7 +16,9 @@ struct RunSettingsHeader: View {
                 .foregroundStyle(AppColor.secondaryInk)
                 .monospacedDigit()
             if viewModel.isTraining {
-                Label("Pause training to change these.", systemImage: "pause.circle")
+                Label(
+                    "Live view and speed can change now. Pause training to change the rest.",
+                    systemImage: "pause.circle")
                     .font(.app(.subheadline).weight(.medium))
                     .foregroundStyle(AppColor.brand)
                     .padding(.top, 6)
