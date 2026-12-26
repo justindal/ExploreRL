@@ -11,13 +11,17 @@ nonisolated extension SessionStorage {
     }
 
     func rename(_ id: UUID, to name: String) throws -> SavedSession {
-        try update(id) { $0.name = name }
+        try update(id) {
+            $0.name = name
+            $0.renamedAt = .now
+        }
     }
 
     func update(
         _ id: UUID, _ change: (inout SavedSession) throws -> Void
     ) throws -> SavedSession {
-        try changes.withLock { _ in
+        defer { reportChange() }
+        return try changes.withLock { _ in
             let folder = folder(for: id)
             try convertIfNeeded(folder)
             var session = try librarySession(in: folder)
@@ -54,6 +58,7 @@ nonisolated extension SessionStorage {
                 }
             }
         }
+        reportChange()
     }
 
     func write(_ session: SavedSession, to folder: SessionFolder) throws {
