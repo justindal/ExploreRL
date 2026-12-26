@@ -16,7 +16,8 @@ struct LibraryView: View {
     @State private var shareURL: URL?
     @State private var deleteRequest: DeleteRequest?
     @State private var recentRunRequest: RecentRunRequest?
-    @State private var path: [UUID] = []
+    @State private var path: [LibraryRoute] = []
+    @State private var agentToCompare: SavedSession?
     @State private var sessionToRename: SavedSession?
     @State private var renameText = ""
     @State private var showFiltersPopover = false
@@ -104,7 +105,12 @@ struct LibraryView: View {
         }
         .onChange(of: savedRunCount) { viewModel.loadSessions() }
         .recentRunPrompts($recentRunRequest, viewModel: viewModel) { agent, run in
-            path = path.map { $0 == run.id ? agent.id : $0 }
+            path = path.map { $0 == .agent(run.id) ? .agent(agent.id) : $0 }
+        }
+        .sheet(item: $agentToCompare) { agent in
+            ComparisonPicker(agent: agent, candidates: viewModel.comparisonCandidates(for: agent)) {
+                path.append(.comparison(agent.id, $0.id))
+            }
         }
         .onChange(of: externalImportURLs) { _, _ in
             consumePendingImports()
@@ -233,7 +239,7 @@ struct LibraryView: View {
                 )
             } else if usesPosters && horizontalSizeClass == .regular {
                 SessionPosterGrid(sessions: groupedSessions.flatMap(\.sessions)) { session in
-                    NavigationLink(value: session.id) {
+                    NavigationLink(value: LibraryRoute.agent(session.id)) {
                         SessionPosterCard(session: session)
                     }
                     .contextMenu { sessionActions(session) }
@@ -244,7 +250,7 @@ struct LibraryView: View {
                 }
             } else if usesPosters {
                 SessionShowcase(sessions: sessions) { session, isFeatured in
-                    NavigationLink(value: session.id) {
+                    NavigationLink(value: LibraryRoute.agent(session.id)) {
                         SessionShowcaseCard(session: session, isFeatured: isFeatured)
                     }
                     .contextMenu { sessionActions(session) }
@@ -323,27 +329,45 @@ struct LibraryView: View {
                 }
             }
         }
-        .navigationDestination(for: UUID.self) { sessionID in
-            if let session = (viewModel.sessions + viewModel.recentRuns).first(where: {
-                $0.id == sessionID
-            }) {
+        .navigationDestination(for: LibraryRoute.self) { destination(for: $0) }
+    }
+
+    @ViewBuilder
+    private func destination(for route: LibraryRoute) -> some View {
+        switch route {
+        case .agent(let id):
+            if let session = viewModel.agent(withID: id) {
                 LibraryDetailView(
                     session: session,
                     onLoad: onLoad,
                     onEvaluate: onEvaluate,
                     onExport: exportAndShare,
                     onRename: beginRenaming,
+                    onCompare: { agentToCompare = $0 },
                     onDelete: { viewModel.delete(session: session) },
                     recentRunActions: session.origin == .autosaved ? recentRunActions : nil
                 )
                 .runBarInset()
             } else {
-                ContentUnavailableView(
-                    "Session Not Found",
-                    systemImage: "exclamationmark.triangle"
-                )
+                sessionNotFound
+            }
+        case .comparison(let first, let second):
+            if let first = viewModel.agent(withID: first),
+                let second = viewModel.agent(withID: second)
+            {
+                AgentComparisonView(AgentPair(first, second))
+                    .runBarInset()
+            } else {
+                sessionNotFound
             }
         }
+    }
+
+    private var sessionNotFound: some View {
+        ContentUnavailableView(
+            "Session Not Found",
+            systemImage: "exclamationmark.triangle"
+        )
     }
 
     private var recentRunActions: RecentRunActions {
@@ -351,7 +375,7 @@ struct LibraryView: View {
             load: onLoad, evaluate: onEvaluate,
             keep: { recentRunRequest = .keep($0) },
             update: { recentRunRequest = .update($1, from: $0) },
-            delete: requestDelete, parent: viewModel.parent)
+            compare: { agentToCompare = $0 }, delete: requestDelete, parent: viewModel.parent)
     }
 
     private var unreadablePanel: some View {
@@ -375,7 +399,7 @@ struct LibraryView: View {
 
     private func sessionRows(_ sessions: [SavedSession]) -> some View {
         ForEach(sessions) { session in
-            NavigationLink(value: session.id) {
+            NavigationLink(value: LibraryRoute.agent(session.id)) {
                 SavedSessionRow(session: session)
             }
             .navigationLinkIndicatorVisibility(.hidden)
@@ -411,6 +435,7 @@ struct LibraryView: View {
         }
         .disabled(SessionCompatibility.issue(with: session) != nil)
         RaceAgentMenuButton(session: session, openPlay: openPlay)
+        CompareButton { agentToCompare = session }
         Button {
             beginRenaming(session)
         } label: {

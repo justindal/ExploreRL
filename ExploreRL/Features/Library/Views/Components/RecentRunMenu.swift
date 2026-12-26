@@ -12,6 +12,7 @@ struct RecentRunMenu: View {
         }
         .disabled(SessionCompatibility.issue(with: run) != nil)
         RaceAgentMenuButton(session: run, openPlay: openPlay)
+        CompareButton { actions.compare(run) }
         Divider()
         RecentRunSaveButtons(run: run, actions: actions)
         Divider()

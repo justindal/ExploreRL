@@ -8,8 +8,12 @@ enum RunSettingTitles {
         case "netArch" where config.algorithm == .sac && config.sac.useSeparateNetworks:
             "Actor layers"
         default:
-            titles[definition.id] ?? definition.label
+            title(for: definition)
         }
+    }
+
+    static func title(for definition: HyperparameterDefinition) -> String {
+        titles[definition.id] ?? definition.label
     }
 
     static func explainsItself(_ id: String) -> Bool {

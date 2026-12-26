@@ -48,6 +48,14 @@ final class LibraryViewModel {
         unreadableSessions = listing.unreadable
     }
 
+    func agent(withID id: UUID) -> SavedSession? {
+        (sessions + recentRuns).first { $0.id == id }
+    }
+
+    func comparisonCandidates(for agent: SavedSession) -> ComparisonCandidates {
+        ComparisonCandidates(for: agent, saved: sessions, recentRuns: recentRuns)
+    }
+
     func importSessions(from urls: [URL]) {
         defer {
             storage.invalidateExportCache()
