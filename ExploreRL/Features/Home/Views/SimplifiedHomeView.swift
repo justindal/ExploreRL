@@ -20,7 +20,12 @@ struct SimplifiedHomeView: View {
                         .homeRunSource(.hero, cornerRadius: 18)
                     }
                 }
-                if let close = home.closeAgent(besides: runID) {
+                if let run = home.unfinishedRun(besides: runID) {
+                    section("Pick up where you left off") {
+                        HomeContinueRow(run: run) { actions.continueTraining(run, .recentRun) }
+                            .homeRunSource(.recentRun, cornerRadius: 15)
+                    }
+                } else if let close = home.closeAgent(besides: runID) {
                     section("Almost there") {
                         HomeCloseRow(agent: close) {
                             actions.continueTraining(close.session, .closeAgent)

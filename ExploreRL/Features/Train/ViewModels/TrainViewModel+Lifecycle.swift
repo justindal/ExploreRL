@@ -12,6 +12,7 @@ extension TrainViewModel {
         } else {
             pauseAllTraining(message: "Paused when the app became inactive. Resume to continue.")
         }
+        if !isActive { requestSaveTime() }
     }
 
     func pauseAllTraining(message: String) {
@@ -103,6 +104,7 @@ extension TrainViewModel {
         switch trainingPhases[id] {
         case .preparing: return "Getting ready"
         case .compiling: return "Compiling the model"
+        case _ where isRefilling(id): return "Refilling its memory"
         default: return "Learning, episode \((state.episodeCount + 1).formatted())"
         }
     }
@@ -117,7 +119,7 @@ extension TrainViewModel {
     }
 
     func refreshSavedBestRewards() {
-        savedBestRewards = SessionStorage.shared.listSessions().reduce(into: [:]) { best, session in
+        savedBestRewards = storage.listSessions().reduce(into: [:]) { best, session in
             guard let reward = session.results.bestReward else { return }
             best[session.environmentID] = max(best[session.environmentID] ?? reward, reward)
         }

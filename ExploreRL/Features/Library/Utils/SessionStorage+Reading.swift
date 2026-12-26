@@ -9,7 +9,12 @@ nonisolated extension SessionStorage {
         var listing = SessionListing()
         for folder in savedFolders() {
             do {
-                listing.sessions.append(try librarySession(in: folder))
+                let session = try librarySession(in: folder)
+                if session.origin == .autosaved {
+                    listing.recentRuns.append(session)
+                } else {
+                    listing.sessions.append(session)
+                }
             } catch {
                 listing.unreadable.append(
                     UnreadableSession(
@@ -18,6 +23,7 @@ nonisolated extension SessionStorage {
             }
         }
         listing.sessions.sort { $0.savedAt > $1.savedAt }
+        listing.recentRuns.sort { $0.modifiedAt > $1.modifiedAt }
         listing.unreadable.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         return listing
     }

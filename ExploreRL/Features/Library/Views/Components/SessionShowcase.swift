@@ -1,14 +1,16 @@
 import SwiftUI
 
-struct SessionShowcase<Card: View, Footer: View>: View {
+struct SessionShowcase<Card: View, Header: View, Footer: View>: View {
     let sessions: [SavedSession]
     @ViewBuilder let card: (_ session: SavedSession, _ isFeatured: Bool) -> Card
+    @ViewBuilder let header: Header
     @ViewBuilder let footer: Footer
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
+                header
                 if let featured = sessions.first {
                     card(featured, true)
                 }

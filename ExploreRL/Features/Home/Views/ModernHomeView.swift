@@ -53,7 +53,12 @@ struct ModernHomeView: View {
 
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 32) {
-            if let close = home.closeAgent(besides: runID ?? home.latestSession?.environmentID) {
+            if let run = home.unfinishedRun(besides: runID) {
+                section("Pick up where you left off") {
+                    HomeContinueCard(run: run) { actions.continueTraining(run, .recentRun) }
+                        .homeRunSource(.recentRun, cornerRadius: 30)
+                }
+            } else if let close = home.closeAgent(besides: runID ?? home.latestSession?.environmentID) {
                 section("Almost there") {
                     HomeCloseCard(agent: close) { actions.continueTraining(close.session, .closeAgent) }
                         .homeRunSource(.closeAgent, cornerRadius: 30)

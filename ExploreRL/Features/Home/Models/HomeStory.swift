@@ -29,6 +29,8 @@ struct HomeStory {
 
     var latest: SavedSession? { home.latestSession }
 
+    var unfinishedRun: SavedSession? { home.unfinishedRun(besides: runID) }
+
     var closeAgent: HomeCloseAgent? {
         home.closeAgent(besides: runID ?? latest?.environmentID)
     }

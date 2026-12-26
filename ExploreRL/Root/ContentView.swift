@@ -6,7 +6,7 @@ import SwiftUI
 #endif
 
 struct ContentView: View {
-    @State private var trainViewModel = TrainViewModel()
+    @State private var trainViewModel = TrainViewModel(autoSaveTiming: .standard)
     @State private var envSpecs: [EnvSpec] = []
     @State private var selectedTab: AppTab = .home
     @State private var sessionToEvaluate: SavedSession?
@@ -69,6 +69,9 @@ struct ContentView: View {
                 if selectedTab == .explore { selectedTab = .train }
             #endif
         }
+        #if os(macOS)
+            .onAppear { QuitDelegate.saveBeforeQuitting(trainViewModel) }
+        #endif
         #if os(iOS)
             .onChange(of: scenePhase, initial: true) { _, phase in
                 trainViewModel.setTrainingActive(phase == .active)
@@ -164,6 +167,7 @@ struct ContentView: View {
             case .library:
                 LibraryView(
                     externalImportURLs: $pendingImportURLs,
+                    savedRunCount: trainViewModel.savedRunCount,
                     onLoad: loadSession,
                     onEvaluate: { sessionToEvaluate = $0 }
                 )

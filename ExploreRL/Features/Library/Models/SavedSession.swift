@@ -28,6 +28,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
     var observationVersion: Int?
     var activeTrainingSeconds: TimeInterval?
     var timingStartTimestep: Int?
+    var learningResumesAt: Int?
     var appVersion: String?
     var gymnazoVersion: String?
     var parentID: UUID?
@@ -47,6 +48,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
         observationVersion: Int? = nil,
         activeTrainingSeconds: TimeInterval? = nil,
         timingStartTimestep: Int? = nil,
+        learningResumesAt: Int? = nil,
         appVersion: String? = nil,
         gymnazoVersion: String? = nil,
         parentID: UUID? = nil,
@@ -66,6 +68,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
         self.observationVersion = observationVersion
         self.activeTrainingSeconds = activeTrainingSeconds
         self.timingStartTimestep = timingStartTimestep
+        self.learningResumesAt = learningResumesAt
         self.appVersion = appVersion
         self.gymnazoVersion = gymnazoVersion
         self.parentID = parentID
@@ -96,6 +99,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
         activeTrainingSeconds = try c.decodeIfPresent(
             TimeInterval.self, forKey: .activeTrainingSeconds)
         timingStartTimestep = try c.decodeIfPresent(Int.self, forKey: .timingStartTimestep)
+        learningResumesAt = try c.decodeIfPresent(Int.self, forKey: .learningResumesAt)
         appVersion = try c.decodeIfPresent(String.self, forKey: .appVersion)
         gymnazoVersion = try c.decodeIfPresent(String.self, forKey: .gymnazoVersion)
         parentID = try c.decodeIfPresent(UUID.self, forKey: .parentID)

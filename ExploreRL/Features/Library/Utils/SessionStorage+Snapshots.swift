@@ -12,12 +12,13 @@ extension SessionStorage {
     }
 
     func saveSnapshot(
-        _ snapshot: TrainingSnapshot, name: String, origin: SessionOrigin = .saved
+        _ snapshot: TrainingSnapshot, name: String, id: UUID = UUID(),
+        origin: SessionOrigin = .saved
     ) throws -> SavedSession {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw TrainError.invalidConfiguration("Enter a session name.") }
         var session = snapshot.session
-        session.id = UUID()
+        session.id = id
         session.name = name
         session.savedAt = .now
         session.modifiedAt = session.savedAt

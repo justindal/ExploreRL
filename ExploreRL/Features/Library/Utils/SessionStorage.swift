@@ -58,9 +58,14 @@ nonisolated final class SessionStorage: Sendable {
         }
     }
 
-    func withStagingDirectory<Result>(_ body: (URL) throws -> Result) throws -> Result {
+    func makeStagingDirectory() throws -> URL {
         let url = stagingDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }
+
+    func withStagingDirectory<Result>(_ body: (URL) throws -> Result) throws -> Result {
+        let url = try makeStagingDirectory()
         defer { try? FileManager.default.removeItem(at: url) }
         return try body(url)
     }

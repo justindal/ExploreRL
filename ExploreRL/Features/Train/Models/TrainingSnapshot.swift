@@ -1,7 +1,7 @@
 import Foundation
 
 struct TrainingSnapshot: Identifiable {
-    let session: SavedSession
+    var session: SavedSession
     let history: TrainingHistory
     let directory: URL
 

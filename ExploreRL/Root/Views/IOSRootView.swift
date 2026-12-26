@@ -170,6 +170,7 @@ struct IOSRootView: View {
     private var libraryView: some View {
         LibraryView(
             externalImportURLs: $pendingImportURLs,
+            savedRunCount: trainViewModel.savedRunCount,
             onLoad: loadSession,
             onEvaluate: { sessionToEvaluate = $0 }
         )

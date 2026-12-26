@@ -37,12 +37,28 @@ final class TrainViewModel {
     var snapshottingEnvs: Set<String> = []
     var openingSessions: [String: SavedSession] = [:]
     var parentSessionIDs: [String: UUID] = [:]
+    var recentRuns: [String: RecentRun] = [:]
+    var refills: [String: ReplayRefill] = [:]
+    var autoSaveNotices: [String: String] = [:]
+    var savedRunCount = 0
+    @ObservationIgnored var checkpointWrites: [String: Task<URL, any Error>] = [:]
+    @ObservationIgnored var pendingSaves: Set<UUID> = []
+    @ObservationIgnored var runSaves: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var backgroundSaveTime: AnyObject?
+    let storage: SessionStorage
+    let autoSaveTiming: AutoSaveTiming?
     var sessionErrors: [String: String] = [:]
     var tabularAgents: [String: TabularAgent] = [:]
     var dqnAlgorithms: [String: DQN] = [:]
     var ppoAlgorithms: [String: PPO] = [:]
     var sacAlgorithms: [String: SAC] = [:]
     var td3Algorithms: [String: TD3] = [:]
+
+    /// Runs are saved automatically only when `autoSaveTiming` is set.
+    init(storage: SessionStorage = .shared, autoSaveTiming: AutoSaveTiming? = nil) {
+        self.storage = storage
+        self.autoSaveTiming = autoSaveTiming
+    }
 
     func state(for id: String) -> EnvLoadState {
         envStates[id] ?? .idle
@@ -193,7 +209,11 @@ final class TrainViewModel {
         } else if config.td3 != oldConfig.td3 {
             td3Algorithms[id] = nil
         }
-        if !hasAlgorithm(for: id) { parentSessionIDs[id] = nil }
+        if !hasAlgorithm(for: id) {
+            parentSessionIDs[id] = nil
+            recentRuns[id] = nil
+            refills[id] = nil
+        }
     }
 
     func trainingState(for id: String) -> TrainingState {
@@ -281,6 +301,9 @@ final class TrainViewModel {
         trainingTimings.removeAll()
         liveViews.removeAll()
         trainingPhases.removeAll()
+        recentRuns.removeAll()
+        refills.removeAll()
+        autoSaveNotices.removeAll()
         tabularAgents.removeAll()
         dqnAlgorithms.removeAll()
         ppoAlgorithms.removeAll()

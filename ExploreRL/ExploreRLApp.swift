@@ -15,6 +15,9 @@ import SwiftUI
 
 @main
 struct ExploreRLApp: App {
+    #if os(macOS)
+        @NSApplicationDelegateAdaptor private var quitDelegate: QuitDelegate
+    #endif
 
     var body: some Scene {
         WindowGroup {

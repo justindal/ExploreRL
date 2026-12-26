@@ -55,7 +55,7 @@ nonisolated extension SessionStorage {
                 let copy = staging.appending(
                     path: folder.url.lastPathComponent, directoryHint: .isDirectory)
                 do {
-                    _ = try librarySession(in: folder)
+                    guard try librarySession(in: folder).origin != .autosaved else { continue }
                 } catch {
                     try fm.copyItem(at: folder.url, to: copy)
                     continue
@@ -117,6 +117,7 @@ nonisolated extension SessionStorage {
         } catch {
             throw SessionReadError(reading: error)
         }
+        if session.origin == .autosaved { session.origin = .saved }
         if self.folder(for: session.id).url.fileExists {
             session.id = UUID()
         }

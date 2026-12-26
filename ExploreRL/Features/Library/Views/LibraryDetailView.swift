@@ -12,6 +12,7 @@ struct LibraryDetailView: View {
     let onExport: (SavedSession) -> Void
     let onRename: (SavedSession) -> Void
     let onDelete: () -> Void
+    var recentRunActions: RecentRunActions?
 
     @Environment(\.dismiss) private var dismiss
     @State private var showDeleteAlert = false
@@ -30,6 +31,11 @@ struct LibraryDetailView: View {
                 .toolbar(isCompact ? .hidden : .automatic, for: .tabBar)
             #endif
             .toolbar {
+                if let recentRunActions {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Keep") { recentRunActions.keep(session) }
+                    }
+                }
                 ToolbarItem(placement: .primaryAction) { sessionMenu }
             }
             .confirmationDialog(
@@ -118,7 +124,11 @@ struct LibraryDetailView: View {
 
     private var sessionMenu: some View {
         Menu("More", systemImage: "ellipsis") {
-            Button("Rename Session", systemImage: "pencil") { onRename(session) }
+            if let recentRunActions {
+                RecentRunSaveButtons(run: session, actions: recentRunActions)
+            } else {
+                Button("Rename Session", systemImage: "pencil") { onRename(session) }
+            }
             Button("Export Session", systemImage: "square.and.arrow.up") { onExport(session) }
             Button("Delete Session", systemImage: "trash", role: .destructive) {
                 showDeleteAlert = true

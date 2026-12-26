@@ -33,7 +33,8 @@ extension TrainViewModel {
         try Task.checkCancellation()
         try await ppo.learn(
             totalTimesteps: totalTimesteps,
-            callbacks: callbacks,
+            callbacks: agentCallbacks(for: id),
+            events: callbacks,
             resetProgress: !isResuming
         )
 
