@@ -5,6 +5,7 @@ struct StageBanner<Content: View>: View {
     var hangsFromCorner = false
     @ViewBuilder let content: Content
     @Environment(\.stageTopInset) private var topInset
+    @Environment(\.stageFold) private var fold
     @State private var frame = CGRect.zero
 
     var body: some View {
@@ -42,22 +43,14 @@ struct StageBanner<Content: View>: View {
 
     private var edge: some View {
         shape
-            .strokeBorder(poster.ink.opacity(0.22), lineWidth: 1.5 / popOut.scale)
-            .mask {
-                LinearGradient(
-                    stops: [
-                        .init(color: .black.opacity(popOut.progress), location: 0.35),
-                        .init(color: .black, location: 0.9),
-                    ],
-                    startPoint: .top, endPoint: .bottom)
-            }
+            .strokeBorder(poster.ink.opacity(0.22 * popOut.progress), lineWidth: 1.5 / popOut.scale)
             .padding(.top, popOut.top)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
 
     private var popOut: StagePopOut {
-        StagePopOut(offset: -frame.minY, size: frame.size, topInset: topInset)
+        StagePopOut(offset: fold > 0 ? 0 : -frame.minY, size: frame.size, topInset: topInset)
     }
 
     private var stretchAnchor: UnitPoint { popOut.scale > 1 ? .bottomTrailing : .bottom }

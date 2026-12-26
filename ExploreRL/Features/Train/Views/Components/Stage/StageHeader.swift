@@ -2,12 +2,14 @@ import SwiftUI
 
 struct StageHeader<Picture: View, Details: View>: View {
     let poster: EnvironmentPoster
+    var isFolded = false
     @ViewBuilder let picture: Picture
     @ViewBuilder let details: Details
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.previewMaximumHeight) private var maximumHeight
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -27,8 +29,10 @@ struct StageHeader<Picture: View, Details: View>: View {
     }
 
     private var stacked: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 0) {
             StageBanner(poster: poster) { picture }
+                .modifier(StageFold(amount: isFolded ? 1 : 0, spacing: 18, foldedSpacing: 12))
+                .animation(foldAnimation, value: isFolded)
             details
                 .padding(.horizontal, 24)
         }
@@ -40,13 +44,18 @@ struct StageHeader<Picture: View, Details: View>: View {
             details
                 .frame(minWidth: 280, maxWidth: 440, alignment: .leading)
                 .padding(.leading, 32)
+                .padding(.top, 12)
                 .padding(.bottom, 10)
             Spacer(minLength: 0)
             StageBanner(poster: poster, hangsFromCorner: true) { picture }
                 .environment(\.stageFillsWidth, false)
                 .environment(\.previewMaximumHeight, min(380, maximumHeight))
+                .modifier(StageFold(amount: isFolded ? 1 : 0))
+                .animation(foldAnimation, value: isFolded)
                 .layoutPriority(1)
         }
         .padding(.bottom, 18)
     }
+
+    private var foldAnimation: Animation? { reducesMotion ? nil : .smooth(duration: 0.4) }
 }

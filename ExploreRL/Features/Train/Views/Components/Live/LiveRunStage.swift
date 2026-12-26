@@ -7,6 +7,7 @@ struct LiveRunStage: View {
     let isTraining: Bool
     let showsEnvironment: Bool
     @AppStorage(AppPreferenceKeys.liveHeroContent) private var preferred = LiveHeroContent.environment
+    @AppStorage(AppPreferenceKeys.showsChartWhenFolded) private var showsChartWhenFolded = false
     @State private var snapshot: (any Sendable)?
     @State private var curve = RewardCurve(steps: [], rewards: [])
     @State private var pictureHeight: CGFloat?
@@ -76,7 +77,9 @@ struct LiveRunStage: View {
         } while isTraining && !Task.isCancelled
     }
 
-    private var content: LiveHeroContent { showsEnvironment ? preferred : .chart }
+    private var content: LiveHeroContent {
+        !showsEnvironment && showsChartWhenFolded ? .chart : preferred
+    }
 
     private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: id) }
 }

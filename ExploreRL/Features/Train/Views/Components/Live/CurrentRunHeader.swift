@@ -5,10 +5,14 @@ struct CurrentRunHeader: View {
     let title: String
     @Bindable var vm: TrainViewModel
     let open: () -> Void
+    @AppStorage(AppPreferenceKeys.showsChartWhenFolded) private var showsChartWhenFolded = false
 
     var body: some View {
         let live = LiveRunStage(id: id, vm: vm)
-        StageHeader(poster: poster) {
+        let preview = RunPreview(
+            isRendering: vm.trainingConfig(for: id).renderDuringTraining, isActive: live != nil,
+            showsChartWhenFolded: showsChartWhenFolded)
+        StageHeader(poster: poster, isFolded: preview.isFolded) {
             RunPicture(live: live, poster: poster, open: open)
         } details: {
             VStack(alignment: .leading, spacing: 8) {
@@ -17,7 +21,7 @@ struct CurrentRunHeader: View {
                     .stageTitle()
                 RunStatusRow(
                     text: vm.runHeadline(for: id), isLive: state.status == .training,
-                    showsToggle: live?.showsEnvironment == true, poster: poster)
+                    control: preview.control, poster: poster)
                 ProgressView(value: min(1, progress))
                     .tint(poster.ink)
                     .padding(.top, 6)

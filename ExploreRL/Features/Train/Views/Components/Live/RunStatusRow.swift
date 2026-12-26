@@ -3,7 +3,7 @@ import SwiftUI
 struct RunStatusRow: View {
     let text: String
     let isLive: Bool
-    let showsToggle: Bool
+    let control: RunPreview.Control?
     let poster: EnvironmentPoster
 
     var body: some View {
@@ -37,6 +37,10 @@ struct RunStatusRow: View {
 
     @ViewBuilder
     private var toggle: some View {
-        if showsToggle { LiveHeroToggle(poster: poster) }
+        switch control {
+        case .contentPicker: LiveHeroToggle(poster: poster)
+        case .chartButton: FoldedChartButton(poster: poster)
+        case nil: EmptyView()
+        }
     }
 }
