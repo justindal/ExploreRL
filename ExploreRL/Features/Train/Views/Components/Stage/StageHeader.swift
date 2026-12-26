@@ -31,6 +31,8 @@ struct StageHeader<Picture: View, Details: View>: View {
     private var stacked: some View {
         VStack(alignment: .leading, spacing: 0) {
             StageBanner(poster: poster) { picture }
+                .padding(.horizontal, StageCard.margin)
+                .padding(.top, StageCard.topGap)
                 .modifier(StageFold(amount: isFolded ? 1 : 0, spacing: 18, foldedSpacing: 12))
                 .animation(foldAnimation, value: isFolded)
             details
@@ -47,7 +49,9 @@ struct StageHeader<Picture: View, Details: View>: View {
                 .padding(.top, 12)
                 .padding(.bottom, 10)
             Spacer(minLength: 0)
-            StageBanner(poster: poster, hangsFromCorner: true) { picture }
+            StageBanner(poster: poster) { picture }
+                .padding(.trailing, 24)
+                .padding(.top, StageCard.topGap)
                 .environment(\.stageFillsWidth, false)
                 .environment(\.previewMaximumHeight, min(380, maximumHeight))
                 .modifier(StageFold(amount: isFolded ? 1 : 0))
