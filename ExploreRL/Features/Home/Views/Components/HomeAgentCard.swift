@@ -25,7 +25,7 @@ struct HomeAgentCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens this agent in Evaluate")
+        .accessibilityHint("Opens the evaluation for this agent")
     }
 
     private var label: some View {

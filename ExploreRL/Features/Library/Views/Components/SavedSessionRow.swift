@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SavedSessionRow: View {
     let session: SavedSession
-    var showsPlayBadge = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.environmentTitles) private var environmentTitles
 
@@ -46,15 +45,6 @@ struct SavedSessionRow: View {
                 }
             }
             .monospacedDigit()
-
-            if showsPlayBadge {
-                Image(systemName: "play.fill")
-                    .font(.app(.subheadline))
-                    .foregroundStyle(AppColor.ink)
-                    .frame(width: 44, height: 44)
-                    .background(AppColor.ink.opacity(0.08), in: .circle)
-                    .accessibilityHidden(true)
-            }
         }
         .padding(.vertical, 6)
         .contentShape(Rectangle())

@@ -46,8 +46,8 @@ struct LibraryDetailView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if isCompact {
                     primaryActions
+                        .environment(\.floatsCapsuleActions, true)
                         .padding(AppLayout.spacing)
-                        .background(AppColor.paper)
                 }
             }
     }

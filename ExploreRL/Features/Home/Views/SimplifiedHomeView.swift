@@ -55,7 +55,7 @@ struct SimplifiedHomeView: View {
             ForEach(home.recentSessions.prefix(3)) { session in
                 Button { actions.evaluate(session) } label: { SavedSessionRow(session: session) }
                     .buttonStyle(.plain)
-                    .accessibilityHint("Opens this agent in Evaluate")
+                    .accessibilityHint("Opens the evaluation for this agent")
                     .homeAgentMenu(session: session, actions: actions)
             }
         }
