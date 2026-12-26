@@ -11,6 +11,7 @@ struct StageBanner<Content: View>: View {
         content
             .environment(\.previewTopBleed, topInset)
             .mask { shape.padding(.top, popOut.top) }
+            .overlay { edge }
             .background {
                 shape
                     .fill(poster.background)
@@ -23,6 +24,22 @@ struct StageBanner<Content: View>: View {
             }
     }
 
+    private var edge: some View {
+        shape
+            .strokeBorder(poster.ink.opacity(0.22), lineWidth: 1.5 / popOut.scale)
+            .mask {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(popOut.progress), location: 0.35),
+                        .init(color: .black, location: 0.9),
+                    ],
+                    startPoint: .top, endPoint: .bottom)
+            }
+            .padding(.top, popOut.top)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
     private var popOut: StagePopOut {
         StagePopOut(offset: -frame.minY, size: frame.size, topInset: topInset)
     }
@@ -30,11 +47,9 @@ struct StageBanner<Content: View>: View {
     private var stretchAnchor: UnitPoint { popOut.scale > 1 ? .bottomTrailing : .bottom }
 
     private var shape: UnevenRoundedRectangle {
-        let trailingRadius =
-            hangsFromCorner ? popOut.bottomRadius * popOut.progress : popOut.bottomRadius
-        return UnevenRoundedRectangle(
+        UnevenRoundedRectangle(
             topLeadingRadius: popOut.topRadius, bottomLeadingRadius: popOut.bottomRadius,
-            bottomTrailingRadius: trailingRadius, topTrailingRadius: popOut.topRadius,
+            bottomTrailingRadius: popOut.bottomRadius, topTrailingRadius: popOut.topRadius,
             style: .continuous)
     }
 }
