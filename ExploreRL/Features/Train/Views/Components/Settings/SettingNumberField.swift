@@ -1,0 +1,57 @@
+import SwiftUI
+
+struct SettingNumberField: View {
+    let title: String
+    let value: Double
+    var style = SettingNumberStyle.plain
+    var alignment = TextAlignment.trailing
+    let onCommit: (Double) -> Void
+    var onEditing: (Bool) -> Void = { _ in }
+    @State private var draft: String?
+    @State private var selection: TextSelection?
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        TextField(title, text: text, selection: $selection)
+            .textFieldStyle(.plain)
+            .labelsHidden()
+            .accessibilityLabel(title)
+            .multilineTextAlignment(alignment)
+            .monospacedDigit()
+            .focused($isFocused)
+            .submitLabel(.done)
+            #if os(iOS)
+                .keyboardType(.numbersAndPunctuation)
+                .textInputAutocapitalization(.never)
+            #endif
+            .autocorrectionDisabled()
+            .onSubmit { isFocused = false }
+            .onChange(of: isFocused) { _, focused in
+                if focused {
+                    let entry = style.entryText(value)
+                    draft = entry
+                    selection = TextSelection(range: entry.startIndex..<entry.endIndex)
+                } else {
+                    commit()
+                }
+                onEditing(focused)
+            }
+            .onChange(of: value) { _, value in
+                if isFocused { draft = style.entryText(value) }
+            }
+            .onDisappear(perform: commit)
+    }
+
+    private var text: Binding<String> {
+        Binding(
+            get: { draft ?? style.text(value) },
+            set: { if isFocused { draft = $0 } })
+    }
+
+    private func commit() {
+        guard let draft else { return }
+        self.draft = nil
+        guard draft != style.entryText(value), let number = style.value(of: draft) else { return }
+        onCommit(number)
+    }
+}

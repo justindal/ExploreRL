@@ -43,9 +43,8 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
                         .contentShape(Rectangle())
                 }
                 .padding(.horizontal, 24)
-                TrainSettingsView(envID: id, vm: vm, showsDismissButton: false)
+                RunSettingsView(environmentID: id, train: vm, isSheet: false)
                     .id(id)
-                    .scrollContentBackground(.hidden)
             }
         } else {
             ScrollView {

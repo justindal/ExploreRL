@@ -19,12 +19,14 @@ struct SettingsRowLabel: View {
     enum Accessory {
         case disclosure
         case external
+        case menu
         case none
     }
 
     let title: String
     var value: String? = nil
     var accessory = Accessory.disclosure
+    var isEmphasized = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -33,12 +35,15 @@ struct SettingsRowLabel: View {
             Spacer(minLength: 8)
             if let value {
                 Text(value)
-                    .foregroundStyle(AppColor.secondaryInk)
+                    .fontWeight(isEmphasized ? .semibold : .regular)
+                    .foregroundStyle(isEmphasized ? AppColor.brand : AppColor.secondaryInk)
                     .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
             }
             switch accessory {
             case .disclosure: icon("chevron.right")
             case .external: icon("arrow.up.right")
+            case .menu: icon("chevron.up.chevron.down")
             case .none: EmptyView()
             }
         }
@@ -59,11 +64,13 @@ struct SettingsRow: View {
     let title: String
     var value: String? = nil
     var accessory = SettingsRowLabel.Accessory.disclosure
+    var isEmphasized = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            SettingsRowLabel(title: title, value: value, accessory: accessory)
+            SettingsRowLabel(
+                title: title, value: value, accessory: accessory, isEmphasized: isEmphasized)
         }
         .buttonStyle(.plain)
         .foregroundStyle(AppColor.ink)

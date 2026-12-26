@@ -127,7 +127,7 @@ struct EnvSettingsConfig {
                 seedSetting,
                 SettingDefinition(
                     id: "size",
-                    label: "Grid Size",
+                    label: "Grid size",
                     defaultValue: .int(defaultSize),
                     description: "Size of the square grid (NxN)",
                     range: 4...12
@@ -141,21 +141,21 @@ struct EnvSettingsConfig {
                 ),
                 SettingDefinition(
                     id: "success_rate",
-                    label: "Success Rate",
+                    label: "Moves as intended",
                     defaultValue: .float(Float(1.0 / 3.0)),
                     description: "Probability of moving in intended direction when slippery",
                     range: 0.33...1.0
                 ),
                 SettingDefinition(
                     id: "hole_probability",
-                    label: "Hole Probability",
+                    label: "Holes",
                     defaultValue: .float(0.2),
                     description: "Probability of a tile being a hole for random maps",
                     range: 0.0...0.5
                 ),
                 SettingDefinition(
                     id: "custom_map",
-                    label: "Custom Map",
+                    label: "Custom map",
                     defaultValue: .string(""),
                     description: "Comma or newline separated rows, e.g. SFFF,FHFH,FFFH,HFFG"
                 ),
@@ -166,13 +166,13 @@ struct EnvSettingsConfig {
                 seedSetting,
                 SettingDefinition(
                     id: "is_rainy",
-                    label: "Rainy Weather",
+                    label: "Rainy weather",
                     defaultValue: .bool(false),
                     description: "Adds stochastic movement"
                 ),
                 SettingDefinition(
                     id: "fickle_passenger",
-                    label: "Fickle Passenger",
+                    label: "Fickle passenger",
                     defaultValue: .bool(false),
                     description: "Passenger may change destination"
                 ),
@@ -194,13 +194,13 @@ struct EnvSettingsConfig {
                 seedSetting,
                 SettingDefinition(
                     id: "natural",
-                    label: "Natural Blackjack Bonus",
+                    label: "Natural blackjack bonus",
                     defaultValue: .bool(false),
                     description: "Natural blackjack pays 1.5x"
                 ),
                 SettingDefinition(
                     id: "sab",
-                    label: "Sutton & Barto Rules",
+                    label: "Sutton & Barto rules",
                     defaultValue: .bool(false),
                     description: "Use Sutton & Barto textbook rules"
                 ),
@@ -225,7 +225,7 @@ struct EnvSettingsConfig {
                 ),
                 SettingDefinition(
                     id: "observes_board",
-                    label: "Observe Every Cell",
+                    label: "Observe every cell",
                     defaultValue: .bool(false),
                     description:
                         "Show the agent the whole board instead of each column's height and holes"
@@ -269,14 +269,14 @@ struct EnvSettingsConfig {
                 ),
                 SettingDefinition(
                     id: "x_init",
-                    label: "X Init Range",
+                    label: "Starting angle",
                     defaultValue: .float(Float.pi),
                     description: "Initial angle range",
                     range: 0.0...(Float.pi * 2.0)
                 ),
                 SettingDefinition(
                     id: "y_init",
-                    label: "Y Init Range",
+                    label: "Starting speed",
                     defaultValue: .float(1.0),
                     description: "Initial angular velocity range",
                     range: 0.0...5.0
@@ -288,7 +288,7 @@ struct EnvSettingsConfig {
                 seedSetting,
                 SettingDefinition(
                     id: "goal_velocity",
-                    label: "Goal Velocity",
+                    label: "Goal velocity",
                     defaultValue: .float(0.0),
                     description: "Minimum velocity at goal",
                     range: 0.0...0.1
@@ -300,21 +300,21 @@ struct EnvSettingsConfig {
                 seedSetting,
                 SettingDefinition(
                     id: "torque_noise_max",
-                    label: "Torque Noise",
+                    label: "Torque noise",
                     defaultValue: .float(0.0),
                     description: "Maximum random torque noise",
                     range: 0.0...1.0
                 ),
                 SettingDefinition(
                     id: "low",
-                    label: "Reset Low",
+                    label: "Lowest start",
                     defaultValue: .float(-0.1),
                     description: "Lower bound for random initial state",
                     range: -1.0...0.0
                 ),
                 SettingDefinition(
                     id: "high",
-                    label: "Reset High",
+                    label: "Highest start",
                     defaultValue: .float(0.1),
                     description: "Upper bound for random initial state",
                     range: 0.0...1.0
@@ -332,18 +332,18 @@ struct EnvSettingsConfig {
                 ),
                 SettingDefinition(
                     id: "enable_wind",
-                    label: "Enable Wind",
+                    label: "Wind",
                     defaultValue: .bool(false)
                 ),
                 SettingDefinition(
                     id: "wind_power",
-                    label: "Wind Power",
+                    label: "Wind power",
                     defaultValue: .float(15.0),
                     range: 0.0...30.0
                 ),
                 SettingDefinition(
                     id: "turbulence_power",
-                    label: "Turbulence Power",
+                    label: "Turbulence",
                     defaultValue: .float(1.5),
                     range: 0.0...5.0
                 ),
@@ -354,72 +354,72 @@ struct EnvSettingsConfig {
                 seedSetting,
                 SettingDefinition(
                     id: "obs_grayscale",
-                    label: "Grayscale Obs",
+                    label: "Grayscale",
                     defaultValue: .bool(true),
                     description: "Convert RGB observations to grayscale"
                 ),
                 SettingDefinition(
                     id: "obs_resize",
-                    label: "Resize Obs",
+                    label: "Resize",
                     defaultValue: .bool(true),
                     description: "Resize image observations before training"
                 ),
                 SettingDefinition(
                     id: "obs_size",
-                    label: "Obs Size",
+                    label: "Image size",
                     defaultValue: .int(84),
                     description: "Target observation size (NxN)",
                     range: 32...96
                 ),
                 SettingDefinition(
                     id: "obs_frame_stack",
-                    label: "Frame Stack",
+                    label: "Stack frames",
                     defaultValue: .bool(true),
                     description: "Stack consecutive observations"
                 ),
                 SettingDefinition(
                     id: "obs_frame_skip",
-                    label: "Frame Skip",
+                    label: "Frame skip",
                     defaultValue: .int(2),
                     description: "Repeat each action for this many frames",
                     range: 1...8
                 ),
                 SettingDefinition(
                     id: "obs_stack_size",
-                    label: "Stack Size",
+                    label: "Frames in a stack",
                     defaultValue: .int(4),
                     description: "Number of observations to stack",
                     range: 1...8
                 ),
                 SettingDefinition(
                     id: "obs_replay_stack_compression",
-                    label: "Replay Stack Compression",
+                    label: "Compress stacks in replay",
                     defaultValue: .bool(true),
                     description: "Store one frame in replay and reconstruct stacks when sampling"
                 ),
                 SettingDefinition(
                     id: "obs_stack_padding",
-                    label: "Stack Padding",
+                    label: "Stack padding",
                     defaultValue: .string("reset"),
                     description: "Padding strategy for initial stacked observations",
                     options: ["reset", "zero"]
                 ),
                 SettingDefinition(
                     id: "lap_complete_percent",
-                    label: "Lap Complete %",
+                    label: "Lap complete",
                     defaultValue: .float(0.95),
                     description: "Percentage of track needed to complete",
                     range: 0.5...1.0
                 ),
                 SettingDefinition(
                     id: "domain_randomize",
-                    label: "Domain Randomization",
+                    label: "Domain randomization",
                     defaultValue: .bool(false),
                     description: "Randomize track colors"
                 ),
                 SettingDefinition(
                     id: "randomize",
-                    label: "Randomize Colors",
+                    label: "Randomize colors",
                     defaultValue: .bool(true),
                     description: "Randomize colors on reset"
                 ),
@@ -429,4 +429,8 @@ struct EnvSettingsConfig {
             return [seedSetting]
         }
     }
+}
+
+extension SettingDefinition {
+    var shapesObservations: Bool { id.hasPrefix("obs_") }
 }

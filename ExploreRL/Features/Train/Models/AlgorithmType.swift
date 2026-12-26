@@ -15,6 +15,17 @@ enum AlgorithmType: String, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
+    var summary: String {
+        switch self {
+        case .qLearning: "Learns from the best next move"
+        case .sarsa: "Learns from the move it really takes"
+        case .dqn: "Learns from a memory of past steps"
+        case .ppo: "Learns from each fresh batch of steps"
+        case .sac: "Rewards itself for trying new moves"
+        case .td3: "Checks itself with a pair of critics"
+        }
+    }
+
     var isTabular: Bool {
         switch self {
         case .qLearning, .sarsa:

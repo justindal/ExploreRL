@@ -1,0 +1,60 @@
+import Foundation
+
+enum SettingNumberStyle: Equatable {
+    case plain
+    case percent
+    case shareOfRun(steps: Int)
+
+    func text(_ value: Double) -> String {
+        switch self {
+        case .plain:
+            if value != 0, abs(value) < 1e-6 { return String(value) }
+            if value == value.rounded() { return value.formatted(.number.precision(.fractionLength(0))) }
+            return value.formatted(.number.precision(.significantDigits(1...6)))
+        case .percent:
+            return value.formatted(.percent.precision(.fractionLength(0...2)))
+        case .shareOfRun(let steps):
+            return "\(Int((value * Double(steps)).rounded()).formatted()) steps"
+        }
+    }
+
+    func entryText(_ value: Double) -> String {
+        let number: Double
+        switch self {
+        case .plain: number = value
+        case .percent: number = value * 100
+        case .shareOfRun(let steps): number = (value * Double(steps)).rounded()
+        }
+        if number != 0, abs(number) < 1e-6 { return String(number) }
+        return number.formatted(
+            .number.grouping(.never).precision(.significantDigits(1...10)))
+    }
+
+    func value(of text: String) -> Double? {
+        var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch self {
+        case .plain:
+            break
+        case .percent:
+            text = text.replacing("%", with: "")
+        case .shareOfRun:
+            text = text.replacing("steps", with: "")
+        }
+        text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let parsed =
+            text.lowercased().contains("e")
+            ? Double(text) : try? Double(text, format: .number, lenient: false)
+        guard let number = parsed, number.isFinite else { return nil }
+        switch self {
+        case .plain: return number
+        case .percent: return number / 100
+        case .shareOfRun(let steps): return steps > 0 ? number / Double(steps) : nil
+        }
+    }
+}
+
+extension Double {
+    init(decimal value: Float) {
+        self = Double(String(value)) ?? Double(value)
+    }
+}

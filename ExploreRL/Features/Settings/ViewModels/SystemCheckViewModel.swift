@@ -32,7 +32,7 @@ final class SystemCheckViewModel {
     var renderingNote: String? {
         guard let speed else { return nil }
         let config = EnvironmentDefaults.config(for: TrainingSpeed.measuredEnvironmentID)
-        return "Cart Pole takes \(speed.durationWithRendering(of: config).roughDuration) or more while Render During Training is on, because it shows \(config.renderFPS) steps a second. Turn it off in training settings to train at full speed."
+        return "Cart Pole takes \(speed.durationWithRendering(of: config).roughDuration) or more while Live view is on, because it shows \(config.renderFPS) steps a second. Turn it off in run settings to train at full speed."
     }
 
     func start() {
