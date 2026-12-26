@@ -32,6 +32,10 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
     var appVersion: String?
     var gymnazoVersion: String?
     var parentID: UUID?
+    var parentRevision: String?
+    var revision: String?
+    var renamedAt: Date?
+    var updatedFromRun: UUID?
     var origin: SessionOrigin
 
     init(
@@ -52,6 +56,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
         appVersion: String? = nil,
         gymnazoVersion: String? = nil,
         parentID: UUID? = nil,
+        parentRevision: String? = nil,
         origin: SessionOrigin = .saved
     ) {
         formatVersion = Self.currentFormatVersion
@@ -72,6 +77,7 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
         self.appVersion = appVersion
         self.gymnazoVersion = gymnazoVersion
         self.parentID = parentID
+        self.parentRevision = parentRevision
         self.origin = origin
     }
 
@@ -103,6 +109,23 @@ nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
         appVersion = try c.decodeIfPresent(String.self, forKey: .appVersion)
         gymnazoVersion = try c.decodeIfPresent(String.self, forKey: .gymnazoVersion)
         parentID = try c.decodeIfPresent(UUID.self, forKey: .parentID)
+        parentRevision = try c.decodeIfPresent(String.self, forKey: .parentRevision)
+        revision = try c.decodeIfPresent(String.self, forKey: .revision)
+        renamedAt = try c.decodeIfPresent(Date.self, forKey: .renamedAt)
+        updatedFromRun = try c.decodeIfPresent(UUID.self, forKey: .updatedFromRun)
         origin = try c.decodeIfPresent(SessionOrigin.self, forKey: .origin) ?? .saved
     }
+}
+
+nonisolated extension SavedSession {
+    /// Identifies what the agent has learned. It changes with new training, not with a new name.
+    ///
+    /// Agents saved before revisions existed get one from their results, so that copies of the same
+    /// file match on every device.
+    var trainingRevision: String {
+        revision
+            ?? "\(results.currentTimestep)-\(results.episodeCount)-\(Int(savedAt.timeIntervalSince1970))"
+    }
+
+    static func newRevision() -> String { UUID().uuidString }
 }

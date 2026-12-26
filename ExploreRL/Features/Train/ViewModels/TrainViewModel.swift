@@ -37,6 +37,7 @@ final class TrainViewModel {
     var snapshottingEnvs: Set<String> = []
     var openingSessions: [String: SavedSession] = [:]
     var parentSessionIDs: [String: UUID] = [:]
+    var parentRevisions: [String: String] = [:]
     var recentRuns: [String: RecentRun] = [:]
     var refills: [String: ReplayRefill] = [:]
     var autoSaveNotices: [String: String] = [:]

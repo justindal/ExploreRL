@@ -13,6 +13,7 @@ nonisolated final class SessionStorage: Sendable {
 
     let root: URL
     let changes = Mutex(())
+    private let changeHandler = Mutex<(@Sendable () -> Void)?>(nil)
     private let launchID = UUID().uuidString
 
     init(root: URL) {
@@ -47,15 +48,28 @@ nonisolated final class SessionStorage: Sendable {
     func delete(_ folder: SessionFolder) throws {
         try changes.withLock { _ in
             guard folder.url.fileExists else { return }
+            try noteDeletion(of: folder)
             try FileManager.default.removeItem(at: folder.url)
         }
+        reportChange()
     }
 
     func deleteAll() throws {
         try changes.withLock { _ in
             guard sessionsDirectory.fileExists else { return }
+            for folder in savedFolders() { try noteDeletion(of: folder) }
             try FileManager.default.removeItem(at: sessionsDirectory)
         }
+        reportChange()
+    }
+
+    /// Calls `handler` after every change to the saved agents, on the thread that made it.
+    func onChange(_ handler: (@Sendable () -> Void)?) {
+        changeHandler.withLock { $0 = handler }
+    }
+
+    func reportChange() {
+        changeHandler.withLock { $0 }?()
     }
 
     func makeStagingDirectory() throws -> URL {

@@ -67,7 +67,8 @@ extension TrainViewModel {
             timingStartTimestep: trainingTimings[id]?.initialTimestep,
             learningResumesAt: learningResumeStep(for: id),
             appVersion: AppRelease.version, gymnazoVersion: GymnazoRelease.version,
-            parentID: parentSessionIDs[id]
+            parentID: parentSessionIDs[id],
+            parentRevision: parentSessionIDs[id] == nil ? nil : parentRevisions[id]
         )
     }
 

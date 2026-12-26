@@ -1,6 +1,6 @@
 import Foundation
 
-enum SessionName {
+nonisolated enum SessionName {
     static func suggested(for title: String, existing: [String]) -> String {
         let taken = Set(existing.map { $0.lowercased() })
         guard taken.contains(title.lowercased()) else { return title }

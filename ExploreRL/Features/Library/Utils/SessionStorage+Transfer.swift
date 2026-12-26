@@ -159,7 +159,7 @@ nonisolated extension SessionStorage {
         }
     }
 
-    private func writeArchive(from source: URL, to destination: URL) throws {
+    func writeArchive(from source: URL, to destination: URL) throws {
 
         guard
             let writeStream = ArchiveByteStream.fileStream(
@@ -196,7 +196,7 @@ nonisolated extension SessionStorage {
         )
     }
 
-    fileprivate func extractArchive(at source: URL, to destination: URL) throws {
+    func extractArchive(at source: URL, to destination: URL) throws {
         guard
             let readStream = ArchiveByteStream.fileStream(
                 path: FilePath(source.path),

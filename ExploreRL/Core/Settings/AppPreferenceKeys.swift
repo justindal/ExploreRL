@@ -10,4 +10,5 @@ enum AppPreferenceKeys {
     static let liveHeroContent = "liveHeroContent"
     static let showsChartWhenFolded = "showsChartWhenFolded"
     static let hasSeenOnboarding = "hasSeenOnboarding"
+    static let syncsLibrary = "syncsLibrary"
 }

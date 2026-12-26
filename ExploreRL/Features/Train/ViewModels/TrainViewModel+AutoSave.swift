@@ -20,6 +20,7 @@ extension TrainViewModel {
         let hasReplayData = storage.folder(for: session.id).replayData.fileExists
         if session.origin == .autosaved {
             parentSessionIDs[id] = session.parentID
+            parentRevisions[id] = session.parentRevision
             if autoSaveTiming != nil {
                 recentRuns[id] = RecentRun(
                     resuming: session,
@@ -27,6 +28,7 @@ extension TrainViewModel {
             }
         } else {
             parentSessionIDs[id] = session.id
+            parentRevisions[id] = session.trainingRevision
         }
         prepareRefill(for: session, hasReplayData: hasReplayData)
     }
@@ -164,6 +166,7 @@ extension TrainViewModel {
         var branch = session
         branch.id = recentRuns[session.environmentID]?.id ?? UUID()
         branch.parentID = kept.id
+        branch.parentRevision = kept.trainingRevision
         return branch
     }
 
@@ -177,6 +180,7 @@ extension TrainViewModel {
 
     private func didKeep(_ agent: SavedSession, for id: String) {
         parentSessionIDs[id] = agent.id
+        parentRevisions[id] = agent.trainingRevision
         recentRuns[id] = nil
         autoSaveNotices[id] = nil
     }
@@ -206,6 +210,7 @@ extension TrainViewModel {
         detachIfKept(id)
         var snapshot = snapshot
         snapshot.session.parentID = parentSessionIDs[id]
+        snapshot.session.parentRevision = parentSessionIDs[id] == nil ? nil : parentRevisions[id]
         let agent = try storage.saveSnapshot(
             snapshot, name: name, id: recentRuns[id]?.id ?? UUID())
         didKeep(agent, for: id)
@@ -217,8 +222,10 @@ extension TrainViewModel {
         defer { storage.discard(snapshot) }
         let run = recentRuns[id]
         await runSaves[id]?.value
+        var session = snapshot.session
+        session.id = run?.id ?? session.id
         let agent = try storage.updateAgent(
-            agentID, with: snapshot.session, history: snapshot.history,
+            agentID, with: session, history: snapshot.history,
             checkpoint: snapshot.checkpointDirectory)
         storage.invalidateExportCache()
         if let run { try? storage.delete(sessionID: run.id) }
