@@ -6,6 +6,7 @@ struct ModernSessionDetail: View {
     let issue: SessionCompatibilityIssue?
     let chartsError: String?
     let lacksReplayData: Bool
+    let canBeWatched: Bool
     @Environment(\.environmentTitles) private var environmentTitles
     @Environment(\.environmentGoals) private var environmentGoals
 
@@ -65,6 +66,10 @@ struct ModernSessionDetail: View {
             if lacksReplayData, issue == nil {
                 SessionRefillNote()
                     .padding(.horizontal, 24)
+            }
+            if canBeWatched {
+                WatchAgentRow(session: session)
+                    .padding(.horizontal, AppLayout.spacing)
             }
             if session.playGame != nil {
                 RaceAgentRow(session: session)

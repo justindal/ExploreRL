@@ -9,6 +9,7 @@ struct LibraryView: View {
     @Environment(\.environmentTitles) private var environmentTitles
     @Environment(\.usesPosters) private var usesPosters
     @Environment(\.openPlay) private var openPlay
+    @Environment(\.openWatch) private var openWatch
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
     @State private var viewModel = LibraryViewModel()
@@ -474,6 +475,7 @@ struct LibraryView: View {
             }
         }
         .disabled(SessionCompatibility.issue(with: session) != nil)
+        WatchAgentMenuButton(session: session, openWatch: openWatch)
         RaceAgentMenuButton(session: session, openPlay: openPlay)
         CompareButton { agentToCompare = session }
         Button {

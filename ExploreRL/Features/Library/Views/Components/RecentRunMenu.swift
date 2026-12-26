@@ -4,6 +4,7 @@ struct RecentRunMenu: View {
     let run: SavedSession
     let actions: RecentRunActions
     let openPlay: OpenPlayAction
+    let openWatch: OpenWatchAction
 
     var body: some View {
         Group {
@@ -11,6 +12,7 @@ struct RecentRunMenu: View {
             Button("Evaluate", systemImage: "checkmark.circle") { actions.evaluate(run) }
         }
         .disabled(SessionCompatibility.issue(with: run) != nil)
+        WatchAgentMenuButton(session: run, openWatch: openWatch)
         RaceAgentMenuButton(session: run, openPlay: openPlay)
         CompareButton { actions.compare(run) }
         Divider()
