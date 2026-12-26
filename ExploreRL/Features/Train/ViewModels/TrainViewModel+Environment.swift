@@ -10,6 +10,7 @@ extension TrainViewModel {
 
     @MainActor
     func loadEnv(id: String) async {
+        guard openingSessions[id] == nil else { return }
         if case .loaded = envStates[id] {
             return
         }

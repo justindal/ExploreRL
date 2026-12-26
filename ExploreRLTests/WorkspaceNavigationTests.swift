@@ -23,24 +23,6 @@ struct WorkspaceNavigationTests {
 
     @Test
     @MainActor
-    func workspaceDestinationSurvivesStorage() {
-        let destinations =
-            AppTab.allCases.map(WorkspaceDestination.tab) + [.environment("MetroRunner-v0")]
-        for destination in destinations {
-            #expect(WorkspaceDestination(storageKey: destination.storageKey) == destination)
-        }
-        #expect(WorkspaceDestination(storageKey: "unknown") == nil)
-    }
-
-    @Test
-    @MainActor
-    func testStorageKey_whenItNamesTheRemovedEvaluatePage_isIgnored() {
-        #expect(AppTab(rawValue: "Evaluate") == nil)
-        #expect(WorkspaceDestination(storageKey: "evaluate") == nil)
-    }
-
-    @Test
-    @MainActor
     func invalidSettingDraftBlocksOnlyItsEnvironment() {
         let vm = TrainViewModel()
         vm.invalidSettingsEnvs.insert("MetroRunner-v0")

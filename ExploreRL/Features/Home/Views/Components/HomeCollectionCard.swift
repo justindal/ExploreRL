@@ -40,6 +40,7 @@ struct HomeCollectionGrid: View {
             ForEach(collection.entries) { entry in
                 Button { onOpen(entry.id) } label: { HomeCollectionTile(entry: entry) }
                     .buttonStyle(.plain)
+                    .homeRunSource(.environment(entry.id), cornerRadius: 13)
                     .help(entry.title)
             }
         }

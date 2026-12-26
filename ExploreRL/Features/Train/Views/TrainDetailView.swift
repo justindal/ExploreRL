@@ -15,7 +15,8 @@ struct TrainDetailView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     var body: some View {
-        mainContent
+        ZStack { mainContent }
+            .animation(.smooth(duration: 0.3), value: isReady)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(AppColor.paper)
             .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
@@ -51,18 +52,18 @@ struct TrainDetailView: View {
             .alert(
                 "Error",
                 isPresented: .init(
-                    get: { persistenceError != nil },
-                    set: { if !$0 { persistenceError = nil } }
+                    get: { errorMessage != nil },
+                    set: { if !$0 { clearError() } }
                 )
             ) {
-                Button("OK") { persistenceError = nil }
+                Button("OK", action: clearError)
             } message: {
-                Text(persistenceError ?? "")
+                Text(errorMessage ?? "")
             }
             .resetTrainingAlert(isPresented: $showResetAlert, id: id, vm: vm)
             .task(id: id) { await vm.loadEnv(id: id) }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !usesSidePanel, vm.env(for: id) != nil {
+                if !usesSidePanel, isReady {
                     TrainingDetailBar(id: id, vm: vm, onOpenRun: onOpenRun)
                     .padding(.horizontal, AppLayout.spacing)
                     .padding(.vertical, AppLayout.compactSpacing)
@@ -72,9 +73,11 @@ struct TrainDetailView: View {
 
     @ViewBuilder
     private var mainContent: some View {
-        switch vm.envStates[id] ?? .idle {
+        switch loadState {
         case .idle, .loading:
-            ProgressView("Loading \(id)...")
+            TrainingStagePlaceholder(id: id, vm: vm, isWide: usesSidePanel)
+                .transition(.asymmetric(insertion: .opacity, removal: .heldUntilCovered))
+                .zIndex(-1)
         case .loaded(let env) where usesSidePanel:
             TrainingWorkspaceView(id: id, env: env, vm: vm, showsSettings: $showsSettings, onOpenRun: onOpenRun) { menu }
         case .loaded(let env):
@@ -91,6 +94,14 @@ struct TrainDetailView: View {
                 .buttonStyle(.bordered)
             }
         }
+    }
+
+    private var loadState: EnvLoadState {
+        vm.openingSessions[id] == nil ? vm.state(for: id) : .loading
+    }
+
+    private var isReady: Bool {
+        vm.openingSessions[id] == nil && vm.env(for: id) != nil
     }
 
     private var menu: some View {
@@ -137,6 +148,13 @@ struct TrainDetailView: View {
             }
             isLoadingSession = false
         }
+    }
+
+    private var errorMessage: String? { persistenceError ?? vm.sessionErrors[id] }
+
+    private func clearError() {
+        persistenceError = nil
+        vm.sessionErrors[id] = nil
     }
 
     private var settingsSheet: Binding<Bool> {

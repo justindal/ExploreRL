@@ -12,6 +12,7 @@ struct HomeHero<Bar: View>: View {
     var body: some View {
         StageHeader(poster: poster, isFolded: preview.isFolded) {
             RunPicture(live: live, poster: poster, open: openRun)
+                .homeRunSource(.hero, cornerRadius: StageCard.cornerRadius)
         } details: {
             VStack(alignment: .leading, spacing: 18) {
                 summary

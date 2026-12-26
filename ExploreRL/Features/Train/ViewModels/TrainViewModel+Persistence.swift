@@ -63,6 +63,24 @@ extension TrainViewModel {
     }
 
     @MainActor
+    @discardableResult
+    func openSession(_ session: SavedSession) -> Task<Void, Never>? {
+        let id = session.environmentID
+        guard openingSessions[id] == nil else { return nil }
+        openingSessions[id] = session
+        sessionErrors[id] = nil
+        return Task {
+            do {
+                try await loadSession(session)
+            } catch {
+                sessionErrors[id] = error.localizedDescription
+            }
+            openingSessions[id] = nil
+            await loadEnv(id: id)
+        }
+    }
+
+    @MainActor
     func loadSession(_ session: SavedSession) async throws {
         try SessionCompatibility.validate(session)
         let id = session.environmentID

@@ -8,7 +8,6 @@ struct IOSRootView: View {
     @Bindable var trainViewModel: TrainViewModel
     let envSpecs: [EnvSpec]
     @Binding var selectedTab: AppTab
-    @Binding var sessionToLoad: SavedSession?
     @Binding var sessionToEvaluate: SavedSession?
     @Binding var pendingImportURLs: [URL]
     @Binding var environmentToOpen: String?
@@ -17,11 +16,13 @@ struct IOSRootView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @AppStorage(AppPreferenceKeys.showsTabLabels) private var showsTabLabels = true
     @State private var trainNavigation = TrainNavigation()
-    @State private var homePath = NavigationPath()
+    @State private var homeNavigation = HomeNavigation()
+    @Namespace private var homeRuns
 
     var body: some View {
         layout
             .readsInterfaceStyle()
+            .environment(\.homeRunNamespace, homeRuns)
             .onChange(of: environmentToOpen, initial: true) { _, id in
                 guard let id else { return }
                 environmentToOpen = nil
@@ -29,9 +30,13 @@ struct IOSRootView: View {
             }
     }
 
+    private var usesWorkspace: Bool {
+        horizontalSizeClass == .regular && verticalSizeClass == .regular
+    }
+
     @ViewBuilder
     private var layout: some View {
-        if horizontalSizeClass == .regular && verticalSizeClass == .regular {
+        if usesWorkspace {
             ipadLayout
         } else {
             tabLayout
@@ -44,13 +49,14 @@ struct IOSRootView: View {
             selectedTab: $selectedTab,
             navigation: $trainNavigation,
             envSpecs: envSpecs,
-            showExplore: showExploreTab
+            showExplore: showExploreTab,
+            homeNavigation: $homeNavigation
         ) {
             ipadDetail
                 .currentRunBar(
                     vm: trainViewModel,
                     isEnabled: showsRunBar,
-                    onOpen: openRun
+                    onOpen: { selectedTab == .home ? openHomeRun($0, from: .hero) : openRun($0) }
                 )
         }
     }
@@ -79,20 +85,27 @@ struct IOSRootView: View {
         TrainView(
             viewModel: trainViewModel,
             envSpecs: envSpecs,
-            sessionToLoad: $sessionToLoad,
             navigation: $trainNavigation
         )
     }
 
     private var showsRunBar: Bool {
-        selectedTab != .train || trainNavigation.selectedEnvironmentID == nil
+        switch selectedTab {
+        case .home: homeNavigation.run == nil
+        case .train: trainNavigation.selectedEnvironmentID == nil
+        case .library, .explore, .settings: true
+        }
     }
 
     private var tabLayout: some View {
         TabView(selection: compactTab) {
             Tab(value: AppTab.home) {
                 compactHome
-                    .currentRunBar(vm: trainViewModel, onOpen: openRun)
+                    .currentRunBar(
+                        vm: trainViewModel,
+                        isEnabled: homeNavigation.run == nil,
+                        onOpen: { openHomeRun($0, from: .hero) }
+                    )
             } label: {
                 CompactTabLabel(tab: .home, systemImage: "house", showsTitle: showsTabLabels)
             }
@@ -123,21 +136,35 @@ struct IOSRootView: View {
     }
 
     private var compactHome: some View {
-        NavigationStack(path: $homePath) {
+        NavigationStack(path: $homeNavigation.path) {
             CompactHomeView(
                 envSpecs: envSpecs,
                 showsLearn: showExploreTab,
                 vm: trainViewModel,
                 actions: homeActions
             )
-            .navigationDestination(for: HomeRoute.self) { route in
-                switch route {
-                case .explore: ExploreView(title: "Learn").runBarInset()
-                case .settings: SettingsView().runBarInset()
-                }
-            }
+            .navigationDestination(for: HomeRoute.self, destination: homePage)
             .exploreDestinations()
         }
+        .toolbarVisibility(homeNavigation.run == nil ? .visible : .hidden, for: .tabBar)
+    }
+
+    @ViewBuilder
+    private func homePage(_ route: HomeRoute) -> some View {
+        switch route {
+        case .explore: ExploreView(title: "Learn").runBarInset()
+        case .settings: SettingsView().runBarInset()
+        case .run(let run): homeRunPage(run)
+        }
+    }
+
+    private func homeRunPage(_ run: HomeRun) -> some View {
+        TrainDetailView(id: run.environmentID, vm: trainViewModel) {
+            openHomeRun($0, from: .hero)
+        }
+        .navigationTransition(
+            .zoom(
+                sourceID: run.returnSource(currentRunID: trainViewModel.currentRunID), in: homeRuns))
     }
 
     private var libraryView: some View {
@@ -149,19 +176,29 @@ struct IOSRootView: View {
     }
 
     private var homeView: some View {
-        WorkspaceHomeView(
-            envSpecs: envSpecs, showsLearn: showExploreTab, vm: trainViewModel,
-            actions: homeActions, openExplore: { selectedTab = .explore }
-        )
+        NavigationStack(path: $homeNavigation.path) {
+            WorkspaceHomeView(
+                envSpecs: envSpecs, showsLearn: showExploreTab, vm: trainViewModel,
+                actions: homeActions, openExplore: { selectedTab = .explore }
+            )
+            .navigationDestination(for: HomeRoute.self, destination: homePage)
+        }
     }
 
     private var homeActions: HomeActions {
         HomeActions(
-            openEnvironment: openRun,
+            openEnvironment: { openHomeRun($0, from: $1) },
             openLibrary: { selectedTab = .library },
-            continueTraining: loadSession,
+            continueTraining: { session, source in
+                trainViewModel.openSession(session)
+                openHomeRun(session.environmentID, from: source)
+            },
             evaluate: { sessionToEvaluate = $0 }
         )
+    }
+
+    private func openHomeRun(_ id: String, from source: HomeRun.Source) {
+        homeNavigation.openRun(id, from: source)
     }
 
     private func openRun(_ id: String) {
@@ -170,8 +207,8 @@ struct IOSRootView: View {
     }
 
     private func loadSession(_ session: SavedSession) {
-        sessionToLoad = session
-        selectedTab = .train
+        trainViewModel.openSession(session)
+        openRun(session.environmentID)
     }
 }
 #endif

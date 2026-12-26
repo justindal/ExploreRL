@@ -17,13 +17,17 @@ struct SimplifiedWorkspaceHome: View {
                     if let runID = story.runID {
                         section("Training now") {
                             HomeRunRow(id: runID, title: story.title(for: runID), vm: story.vm) {
-                                actions.openEnvironment(runID)
+                                actions.openEnvironment(runID, .hero)
                             }
+                            .homeRunSource(.hero, cornerRadius: 18)
                         }
                     }
                     if let close = story.home.closeAgent(besides: story.runID) {
                         section("Almost there") {
-                            HomeCloseRow(agent: close) { actions.continueTraining(close.session) }
+                            HomeCloseRow(agent: close) {
+                                actions.continueTraining(close.session, .closeAgent)
+                            }
+                            .homeRunSource(.closeAgent, cornerRadius: 15)
                         }
                     }
                     agents
@@ -31,15 +35,17 @@ struct SimplifiedWorkspaceHome: View {
                 VStack(alignment: .leading, spacing: 32) {
                     if let collection = story.home.collection {
                         section("Environments", detail: collection.summary) {
-                            HomeCollectionGrid(
-                                collection: collection, onOpen: actions.openEnvironment)
+                            HomeCollectionGrid(collection: collection) {
+                                actions.openEnvironment($0, .environment($0))
+                            }
                         }
                     }
                     if let suggestion = story.suggestion {
                         section("Try next") {
                             HomeSuggestionRow(spec: suggestion) {
-                                actions.openEnvironment(suggestion.id)
+                                actions.openEnvironment(suggestion.id, .suggestion)
                             }
+                            .homeRunSource(.suggestion, cornerRadius: 15)
                         }
                     }
                     if showsLearn { lessons }
@@ -73,6 +79,7 @@ struct SimplifiedWorkspaceHome: View {
                     .buttonStyle(.plain)
                     .accessibilityHint("Opens the evaluation for this agent")
                     .homeAgentMenu(session: session, actions: actions)
+                    .homeRunSource(.agent(session.id), cornerRadius: 15)
             }
         }
     }
