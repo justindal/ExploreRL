@@ -15,6 +15,7 @@ nonisolated enum RecentRunError: LocalizedError {
 
 nonisolated extension SessionStorage {
     static let recentRunLimit = 10
+    static let replayDataLimit = 2
 
     func agent(withID id: UUID) -> SavedSession? {
         try? librarySession(in: folder(for: id))
@@ -81,14 +82,33 @@ nonisolated extension SessionStorage {
         return updated
     }
 
+    /// Removes the oldest runs, and the replay data of all but the newest ones.
+    ///
+    /// Protected runs lose nothing.
     func pruneRecentRuns(protecting: Set<UUID>) {
-        for run in listing().recentRuns.dropFirst(Self.recentRunLimit)
+        let runs = listing().recentRuns
+        for run in runs.dropFirst(Self.recentRunLimit) where !protecting.contains(run.id) {
+            changeRecentRun(run.id) { try? FileManager.default.removeItem(at: $0.url) }
+        }
+        for run in runs.prefix(Self.recentRunLimit).dropFirst(Self.replayDataLimit)
         where !protecting.contains(run.id) {
-            changes.withLock { _ in
-                let folder = folder(for: run.id)
-                guard (try? librarySession(in: folder))?.origin == .autosaved else { return }
-                try? FileManager.default.removeItem(at: folder.url)
-            }
+            changeRecentRun(run.id, removeReplayData)
+        }
+    }
+
+    private func changeRecentRun(_ id: UUID, _ change: (SessionFolder) -> Void) {
+        changes.withLock { _ in
+            let folder = folder(for: id)
+            guard (try? librarySession(in: folder))?.origin == .autosaved else { return }
+            change(folder)
+        }
+    }
+
+    private func removeReplayData(from folder: SessionFolder) {
+        guard folder.replayData.fileExists else { return }
+        try? withStagingDirectory { staged in
+            try FileManager.default.moveItem(
+                at: folder.replayData, to: staged.appending(path: "replay_buffer"))
         }
     }
 }
