@@ -50,7 +50,7 @@ struct SessionSummaryTests {
         state.meanReward = reward
         return SavedSession(
             id: UUID(), name: "Agent", environmentID: "LunarLander", algorithmType: algorithm,
-            trainingConfig: TrainingConfig(), trainingState: state, envSettings: settings,
+            trainingConfig: TrainingConfig(), results: state.results, envSettings: settings,
             savedAt: savedAt)
     }
 }

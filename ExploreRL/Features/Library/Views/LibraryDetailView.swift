@@ -15,6 +15,7 @@ struct LibraryDetailView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var showDeleteAlert = false
+    @State private var viewModel = SessionDetailViewModel()
     @Environment(\.usesPosters) private var usesPosters
     #if os(iOS)
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -22,6 +23,7 @@ struct LibraryDetailView: View {
 
     var body: some View {
         content
+            .onChange(of: session, initial: true) { viewModel.load(session) }
             .navigationTitle(session.name)
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
@@ -57,9 +59,11 @@ struct LibraryDetailView: View {
         if !isCompact {
             wideContent
         } else if usesPosters {
-            ModernSessionDetail(session: session)
+            ModernSessionDetail(
+                session: session, state: state, chartsError: viewModel.chartsError)
         } else {
-            SimplifiedSessionDetail(session: session)
+            SimplifiedSessionDetail(
+                session: session, state: state, chartsError: viewModel.chartsError)
         }
     }
 
@@ -82,6 +86,10 @@ struct LibraryDetailView: View {
                 ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
             #endif
         }
+    }
+
+    private var state: TrainingState {
+        TrainingState(results: session.results, history: viewModel.history)
     }
 
     private var primaryActions: some View {
@@ -112,14 +120,18 @@ struct LibraryDetailView: View {
 
     @ViewBuilder
     private var metricsSection: some View {
-        let state = session.trainingState
+        let state = state
         if state.hasHistory {
             TrainingRewardPanel(state: state, algorithm: session.algorithmType, goal: nil)
                 .padding(.vertical, 20)
                 .surfacePanel(padding: 0)
         }
 
-        SessionFacts(session: session)
+        if let error = viewModel.chartsError {
+            SessionChartsNotice(message: error)
+        }
+
+        SessionFacts(session: session, state: state)
             .surfacePanel()
 
         if state.hasHistory {

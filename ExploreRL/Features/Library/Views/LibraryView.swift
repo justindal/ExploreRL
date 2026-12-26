@@ -27,6 +27,13 @@ struct LibraryView: View {
         viewModel.sortedAndFilteredSessions(matching: searchText)
     }
 
+    private var unreadableSessions: [UnreadableSession] {
+        let isNarrowed =
+            !viewModel.algorithmFilters.isEmpty
+            || !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return isNarrowed ? [] : viewModel.unreadableSessions
+    }
+
     private var noResultsDescription: String {
         let hasSearch = !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasFilters = !viewModel.algorithmFilters.isEmpty
@@ -196,7 +203,7 @@ struct LibraryView: View {
     @ViewBuilder
     private var sidebarContent: some View {
         Group {
-            if viewModel.sessions.isEmpty {
+            if viewModel.sessions.isEmpty && viewModel.unreadableSessions.isEmpty {
                 ContentUnavailableView(
                     "No Saved Sessions",
                     systemImage: "tray",
@@ -204,7 +211,7 @@ struct LibraryView: View {
                         "Train an agent and save your progress to see it here."
                     )
                 )
-            } else if groupedSessions.isEmpty {
+            } else if groupedSessions.isEmpty && unreadableSessions.isEmpty {
                 ContentUnavailableView(
                     "No Results",
                     systemImage: "magnifyingglass",
@@ -216,6 +223,8 @@ struct LibraryView: View {
                         SessionPosterCard(session: session)
                     }
                     .contextMenu { sessionActions(session) }
+                } footer: {
+                    unreadablePanel
                 }
             } else if usesPosters {
                 SessionShowcase(sessions: sessions) { session, isFeatured in
@@ -223,6 +232,8 @@ struct LibraryView: View {
                         SessionShowcaseCard(session: session, isFeatured: isFeatured)
                     }
                     .contextMenu { sessionActions(session) }
+                } footer: {
+                    unreadablePanel
                 }
                 .refreshable { viewModel.loadSessions() }
             } else {
@@ -235,6 +246,9 @@ struct LibraryView: View {
                                 sessionRows(group.sessions)
                             }
                         }
+                    }
+                    if !unreadableSessions.isEmpty {
+                        Section("Can't be opened") { unreadableRows }
                     }
                 }
                 .listStyle(libraryListStyle)
@@ -301,6 +315,25 @@ struct LibraryView: View {
                     systemImage: "exclamationmark.triangle"
                 )
             }
+        }
+    }
+
+    private var unreadablePanel: some View {
+        UnreadableSessionPanel(
+            sessions: unreadableSessions,
+            onShare: exportAndShare,
+            onDelete: { deleteRequest = .unreadable($0) })
+    }
+
+    private var unreadableRows: some View {
+        ForEach(unreadableSessions) { session in
+            UnreadableSessionRow(
+                session: session,
+                onShare: { exportAndShare(session) },
+                onDelete: { deleteRequest = .unreadable(session) }
+            )
+            .padding(.vertical, 6)
+            .paperListRow()
         }
     }
 
@@ -371,8 +404,16 @@ struct LibraryView: View {
     }
 
     private func exportAndShare(_ session: SavedSession) {
+        share { try viewModel.exportSession(session) }
+    }
+
+    private func exportAndShare(_ session: UnreadableSession) {
+        share { try viewModel.exportSession(session) }
+    }
+
+    private func share(_ export: () throws -> URL) {
         do {
-            let exportURL = try viewModel.exportSession(session)
+            let exportURL = try export()
             #if os(macOS)
                 SessionSharePresenter.present(url: exportURL)
             #else
@@ -393,15 +434,15 @@ struct LibraryView: View {
     }
 
     private func requestDelete(_ session: SavedSession) {
-        deleteRequest = DeleteRequest(id: session.id, name: session.name)
+        deleteRequest = .saved(session)
     }
 
     private func confirmDelete(_ request: DeleteRequest) {
         deleteRequest = nil
-        guard let session = viewModel.sessions.first(where: { $0.id == request.id }) else {
-            return
+        switch request {
+        case .saved(let session): viewModel.delete(session: session)
+        case .unreadable(let session): viewModel.delete(session)
         }
-        viewModel.delete(session: session)
     }
 
     private func commitRename() {
@@ -419,7 +460,14 @@ struct LibraryView: View {
     }
 }
 
-private struct DeleteRequest: Identifiable {
-    let id: UUID
-    let name: String
+private enum DeleteRequest {
+    case saved(SavedSession)
+    case unreadable(UnreadableSession)
+
+    var name: String {
+        switch self {
+        case .saved(let session): session.name
+        case .unreadable(let session): session.name
+        }
+    }
 }

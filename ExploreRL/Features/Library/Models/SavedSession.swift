@@ -5,16 +5,96 @@
 
 import Foundation
 
-struct SavedSession: Identifiable, Equatable, Codable {
-    let id: UUID
-    let name: String
-    let environmentID: String
-    let algorithmType: AlgorithmType
-    let trainingConfig: TrainingConfig
-    let trainingState: TrainingState
-    let envSettings: [String: SettingValue]
-    let savedAt: Date
-    var observationVersion: Int? = nil
-    var activeTrainingSeconds: TimeInterval? = nil
-    var timingStartTimestep: Int? = nil
+nonisolated enum SessionOrigin: String, Codable, Sendable {
+    case saved
+    case autosaved
+    case downloaded
+}
+
+nonisolated struct SavedSession: Identifiable, Equatable, Codable, Sendable {
+    static let currentFormatVersion = 1
+
+    let formatVersion: Int
+    var id: UUID
+    var name: String
+    var environmentID: String
+    var algorithmType: AlgorithmType
+    var trainingConfig: TrainingConfig
+    var results: TrainingResults
+    var envSettings: [String: SettingValue]
+    var savedAt: Date
+    var modifiedAt: Date
+    var observationVersion: Int?
+    var activeTrainingSeconds: TimeInterval?
+    var timingStartTimestep: Int?
+    var appVersion: String?
+    var gymnazoVersion: String?
+    var parentID: UUID?
+    var origin: SessionOrigin
+
+    init(
+        id: UUID,
+        name: String,
+        environmentID: String,
+        algorithmType: AlgorithmType,
+        trainingConfig: TrainingConfig,
+        results: TrainingResults,
+        envSettings: [String: SettingValue],
+        savedAt: Date,
+        modifiedAt: Date? = nil,
+        observationVersion: Int? = nil,
+        activeTrainingSeconds: TimeInterval? = nil,
+        timingStartTimestep: Int? = nil,
+        appVersion: String? = nil,
+        gymnazoVersion: String? = nil,
+        parentID: UUID? = nil,
+        origin: SessionOrigin = .saved
+    ) {
+        formatVersion = Self.currentFormatVersion
+        self.id = id
+        self.name = name
+        self.environmentID = environmentID
+        self.algorithmType = algorithmType
+        self.trainingConfig = trainingConfig
+        self.results = results
+        self.envSettings = envSettings
+        self.savedAt = savedAt
+        self.modifiedAt = modifiedAt ?? savedAt
+        self.observationVersion = observationVersion
+        self.activeTrainingSeconds = activeTrainingSeconds
+        self.timingStartTimestep = timingStartTimestep
+        self.appVersion = appVersion
+        self.gymnazoVersion = gymnazoVersion
+        self.parentID = parentID
+        self.origin = origin
+    }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(from: decoder, results: c.decode(TrainingResults.self, forKey: .results))
+    }
+
+    init(from decoder: any Decoder, results: @autoclosure () throws -> TrainingResults) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let savedFormat = try c.decodeIfPresent(Int.self, forKey: .formatVersion) ?? 0
+        guard savedFormat <= Self.currentFormatVersion else { throw SessionReadError.newerVersion }
+        formatVersion = Self.currentFormatVersion
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        environmentID = try c.decode(String.self, forKey: .environmentID)
+        algorithmType = try c.decode(AlgorithmType.self, forKey: .algorithmType)
+        trainingConfig = try c.decode(TrainingConfig.self, forKey: .trainingConfig)
+        self.results = try results()
+        envSettings = try c.decode([String: SettingValue].self, forKey: .envSettings)
+        savedAt = try c.decode(Date.self, forKey: .savedAt)
+        modifiedAt = try c.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? savedAt
+        observationVersion = try c.decodeIfPresent(Int.self, forKey: .observationVersion)
+        activeTrainingSeconds = try c.decodeIfPresent(
+            TimeInterval.self, forKey: .activeTrainingSeconds)
+        timingStartTimestep = try c.decodeIfPresent(Int.self, forKey: .timingStartTimestep)
+        appVersion = try c.decodeIfPresent(String.self, forKey: .appVersion)
+        gymnazoVersion = try c.decodeIfPresent(String.self, forKey: .gymnazoVersion)
+        parentID = try c.decodeIfPresent(UUID.self, forKey: .parentID)
+        origin = try c.decodeIfPresent(SessionOrigin.self, forKey: .origin) ?? .saved
+    }
 }

@@ -4,85 +4,72 @@
 //
 
 import Foundation
+import Synchronization
 
-final class SessionStorage: Sendable {
+nonisolated final class SessionStorage: Sendable {
 
-    static let shared = SessionStorage()
+    static let shared = SessionStorage(
+        root: .documentsDirectory.appending(path: "ExploreRL", directoryHint: .isDirectory))
 
-    nonisolated var sessionsDirectory: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("ExploreRL", isDirectory: true)
-            .appendingPathComponent("Sessions", isDirectory: true)
+    let root: URL
+    let changes = Mutex(())
+    private let launchID = UUID().uuidString
+
+    init(root: URL) {
+        self.root = root
     }
 
-    nonisolated func sessionDirectory(for id: UUID) -> URL {
-        sessionsDirectory.appendingPathComponent(id.uuidString, isDirectory: true)
+    var sessionsDirectory: URL {
+        root.appending(path: "Sessions", directoryHint: .isDirectory)
     }
 
-    nonisolated func checkpointDirectory(for id: UUID) -> URL {
-        sessionDirectory(for: id).appendingPathComponent("checkpoint", isDirectory: true)
+    private var allStagingDirectory: URL {
+        root.appending(path: ".Staging", directoryHint: .isDirectory)
     }
 
-    func listSessions() -> [SavedSession] {
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: sessionsDirectory.path) else { return [] }
-        guard
-            let contents = try? fm.contentsOfDirectory(
-                at: sessionsDirectory,
-                includingPropertiesForKeys: [.contentModificationDateKey]
-            )
-        else { return [] }
-
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-
-        return contents.compactMap { dir in
-            let sessionFile = dir.appendingPathComponent("session.json")
-            guard let data = try? Data(contentsOf: sessionFile) else { return nil }
-            return try? decoder.decode(SavedSession.self, from: data)
-        }
-        .sorted { $0.savedAt > $1.savedAt }
+    private var stagingDirectory: URL {
+        allStagingDirectory.appending(path: launchID, directoryHint: .isDirectory)
     }
 
-    func save(session: SavedSession) throws {
-        let dir = sessionDirectory(for: session.id)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
-        let data = try encoder.encode(session)
-        try data.write(to: dir.appendingPathComponent("session.json"))
+    func folder(for id: UUID) -> SessionFolder {
+        SessionFolder(
+            url: sessionsDirectory.appending(path: id.uuidString, directoryHint: .isDirectory))
+    }
+
+    func checkpointDirectory(for id: UUID) -> URL {
+        folder(for: id).checkpoint
     }
 
     func delete(sessionID: UUID) throws {
-        let dir = sessionDirectory(for: sessionID)
-        if FileManager.default.fileExists(atPath: dir.path) {
-            try FileManager.default.removeItem(at: dir)
+        try delete(folder(for: sessionID))
+    }
+
+    func delete(_ folder: SessionFolder) throws {
+        try changes.withLock { _ in
+            guard folder.url.fileExists else { return }
+            try FileManager.default.removeItem(at: folder.url)
         }
     }
 
     func deleteAll() throws {
-        let dir = sessionsDirectory
-        if FileManager.default.fileExists(atPath: dir.path) {
-            try FileManager.default.removeItem(at: dir)
+        try changes.withLock { _ in
+            guard sessionsDirectory.fileExists else { return }
+            try FileManager.default.removeItem(at: sessionsDirectory)
         }
     }
 
-    func sessionSize(for id: UUID) -> Int64 {
-        let dir = sessionDirectory(for: id)
-        guard
-            let enumerator = FileManager.default.enumerator(
-                at: dir,
-                includingPropertiesForKeys: [.fileSizeKey]
-            )
-        else { return 0 }
+    func withStagingDirectory<Result>(_ body: (URL) throws -> Result) throws -> Result {
+        let url = stagingDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: url) }
+        return try body(url)
+    }
 
-        var total: Int64 = 0
-        for case let url as URL in enumerator {
-            if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize {
-                total += Int64(size)
-            }
+    func removeLeftoverStaging() {
+        let fm = FileManager.default
+        let leftovers = (try? fm.contentsOfDirectory(atPath: allStagingDirectory.path)) ?? []
+        for name in leftovers where name != launchID {
+            try? fm.removeItem(at: allStagingDirectory.appending(path: name))
         }
-        return total
     }
 }

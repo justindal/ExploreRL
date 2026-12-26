@@ -138,7 +138,7 @@ struct EvaluateDetailView: View {
     private var summary: some View {
         if vm.state.status == .completed || !vm.state.episodeRewards.isEmpty {
             EvaluationSummaryCard(
-                state: vm.state, trainingReward: session.trainingState.meanReward)
+                state: vm.state, trainingReward: session.results.meanReward)
         }
     }
 

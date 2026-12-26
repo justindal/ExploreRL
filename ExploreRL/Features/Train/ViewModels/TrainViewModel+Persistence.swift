@@ -38,14 +38,19 @@ extension TrainViewModel {
         defer { snapshottingEnvs.remove(id) }
         flushAccumulator(for: id)
         let config = trainingConfig(for: id)
+        let state = trainingState(for: id)
         let session = SavedSession(
             id: UUID(), name: "Current run", environmentID: id, algorithmType: config.algorithm,
-            trainingConfig: config, trainingState: trainingState(for: id), envSettings: settings(for: id),
+            trainingConfig: config, results: state.results, envSettings: settings(for: id),
             savedAt: .now,
             observationVersion: id == MetroRunnerSettings.id ? MetroRunnerObservation.version : nil,
-            activeTrainingSeconds: activeTrainingElapsed(for: id), timingStartTimestep: trainingTimings[id]?.initialTimestep
+            activeTrainingSeconds: activeTrainingElapsed(for: id), timingStartTimestep: trainingTimings[id]?.initialTimestep,
+            appVersion: AppRelease.version, gymnazoVersion: GymnazoRelease.version,
+            parentID: parentSessionIDs[id]
         )
-        let snapshot = TrainingSnapshot(session: session, directory: SessionStorage.shared.snapshotDirectory(for: session.id))
+        let snapshot = TrainingSnapshot(
+            session: session, history: state.history,
+            directory: SessionStorage.shared.snapshotDirectory(for: session.id))
         do {
             switch config.algorithm {
             case .qLearning, .sarsa: try await tabularAgents[id]?.save(to: snapshot.checkpointDirectory)
@@ -98,6 +103,7 @@ extension TrainViewModel {
         trainingTimings[id] = nil
         trainingPhases[id] = nil
         trainingTasks[id] = nil
+        parentSessionIDs[id] = nil
         tabularAgents[id] = nil
         dqnAlgorithms[id] = nil
         ppoAlgorithms[id] = nil
@@ -134,7 +140,9 @@ extension TrainViewModel {
             td3Algorithms[id] = try await TD3.load(from: checkpointDir, env: algorithmEnv)
         }
 
-        var restoredState = session.trainingState
+        let history = try? await SessionStorage.shared.loadHistory(for: session.id)
+        var restoredState = TrainingState(
+            results: session.results, history: history ?? TrainingHistory())
         restoredState.status = restoredState.currentTimestep >= session.trainingConfig.totalTimesteps ? .completed : .paused
         trainingTimings[id] = TrainingTiming(
             startedAt: .now,
@@ -143,5 +151,6 @@ extension TrainViewModel {
         )
         trainingTimings[id]?.pause(at: .now)
         trainingStates[id] = restoredState
+        parentSessionIDs[id] = session.id
     }
 }

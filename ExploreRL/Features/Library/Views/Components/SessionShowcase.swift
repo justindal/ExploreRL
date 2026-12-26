@@ -1,8 +1,9 @@
 import SwiftUI
 
-struct SessionShowcase<Card: View>: View {
+struct SessionShowcase<Card: View, Footer: View>: View {
     let sessions: [SavedSession]
     @ViewBuilder let card: (_ session: SavedSession, _ isFeatured: Bool) -> Card
+    @ViewBuilder let footer: Footer
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -14,6 +15,7 @@ struct SessionShowcase<Card: View>: View {
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(sessions.dropFirst()) { card($0, false) }
                 }
+                footer
             }
             .buttonStyle(.plain)
             .padding(.horizontal, AppLayout.spacing)

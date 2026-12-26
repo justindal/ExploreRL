@@ -14,7 +14,7 @@ struct SessionShowcaseCard: View {
     }
 
     private var detail: String {
-        session.trainingState.meanReward.map { "\($0.rewardText) average" }
+        session.results.meanReward.map { "\($0.rewardText) average" }
             ?? session.algorithmType.rawValue
     }
 }

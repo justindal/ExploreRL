@@ -5,7 +5,7 @@
 
 import Foundation
 
-struct SACHyperparameters: Equatable, Codable {
+nonisolated struct SACHyperparameters: Equatable, Codable {
     var learningRate: Float = 3e-4
     var learningRateSchedule: String = "constant"
     var learningRateFinal: Float = 0.0

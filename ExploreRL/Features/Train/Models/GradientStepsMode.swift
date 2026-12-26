@@ -1,6 +1,6 @@
 import Foundation
 
-enum GradientStepsMode: String, CaseIterable, Codable {
+nonisolated enum GradientStepsMode: String, CaseIterable, Codable {
     case fixed
     case asCollectedSteps
 

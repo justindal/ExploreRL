@@ -24,6 +24,7 @@ enum AlgorithmFilter: String, CaseIterable, Identifiable {
 final class LibraryViewModel {
 
     var sessions: [SavedSession] = []
+    private(set) var unreadableSessions: [UnreadableSession] = []
     var deleteError: String?
     var renameError: String?
     var transferError: String?
@@ -32,13 +33,23 @@ final class LibraryViewModel {
     var sortOrder: SortOrder = .dateDesc
     var algorithmFilters: Set<AlgorithmFilter> = []
 
-    private let storage = SessionStorage.shared
+    private let storage: SessionStorage
+
+    init(storage: SessionStorage = .shared) {
+        self.storage = storage
+    }
 
     func loadSessions() {
-        sessions = storage.listSessions()
+        let listing = storage.listing()
+        sessions = listing.sessions
+        unreadableSessions = listing.unreadable
     }
 
     func importSessions(from urls: [URL]) {
+        defer {
+            storage.invalidateExportCache()
+            loadSessions()
+        }
         do {
             var imported = 0
             for url in urls {
@@ -46,10 +57,8 @@ final class LibraryViewModel {
                 defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
                 imported += try storage.importSessions(from: url)
             }
-            storage.invalidateExportCache()
             transferError = nil
             lastImportedCount = imported
-            loadSessions()
         } catch {
             lastImportedCount = nil
             transferError = error.localizedDescription
@@ -61,6 +70,16 @@ final class LibraryViewModel {
             try storage.delete(sessionID: session.id)
             storage.invalidateExportCache()
             sessions.removeAll { $0.id == session.id }
+        } catch {
+            deleteError = error.localizedDescription
+        }
+    }
+
+    func delete(_ session: UnreadableSession) {
+        do {
+            try storage.delete(session.folder)
+            storage.invalidateExportCache()
+            unreadableSessions.removeAll { $0.id == session.id }
         } catch {
             deleteError = error.localizedDescription
         }
@@ -103,22 +122,8 @@ final class LibraryViewModel {
             return
         }
 
-        let session = sessions[index]
-        let updated = SavedSession(
-            id: session.id,
-            name: trimmed,
-            environmentID: session.environmentID,
-            algorithmType: session.algorithmType,
-            trainingConfig: session.trainingConfig,
-            trainingState: session.trainingState,
-            envSettings: session.envSettings,
-            savedAt: session.savedAt,
-            observationVersion: session.observationVersion,
-            activeTrainingSeconds: session.activeTrainingSeconds, timingStartTimestep: session.timingStartTimestep
-        )
-
         do {
-            try storage.save(session: updated)
+            let updated = try storage.rename(sessionID, to: trimmed)
             storage.invalidateExportCache()
             sessions[index] = updated
             renameError = nil
@@ -129,6 +134,10 @@ final class LibraryViewModel {
 
     func exportSession(_ session: SavedSession) throws -> URL {
         try storage.exportSession(session)
+    }
+
+    func exportSession(_ session: UnreadableSession) throws -> URL {
+        try storage.exportUnreadable(session)
     }
 
     private func filter(_ list: [SavedSession], matching query: String) -> [SavedSession] {
@@ -157,8 +166,8 @@ final class LibraryViewModel {
             return list.sorted { $0.savedAt < $1.savedAt }
         case .rewardDesc:
             return list.sorted {
-                ($0.trainingState.meanReward ?? -.infinity)
-                    > ($1.trainingState.meanReward ?? -.infinity)
+                ($0.results.meanReward ?? -.infinity)
+                    > ($1.results.meanReward ?? -.infinity)
             }
         case .nameAsc:
             return list.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }

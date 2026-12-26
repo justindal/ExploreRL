@@ -36,6 +36,7 @@ final class TrainViewModel {
     var trainingPhases: [String: TrainingPhase] = [:]
     var snapshottingEnvs: Set<String> = []
     var openingSessions: [String: SavedSession] = [:]
+    var parentSessionIDs: [String: UUID] = [:]
     var sessionErrors: [String: String] = [:]
     var tabularAgents: [String: TabularAgent] = [:]
     var dqnAlgorithms: [String: DQN] = [:]
@@ -192,6 +193,7 @@ final class TrainViewModel {
         } else if config.td3 != oldConfig.td3 {
             td3Algorithms[id] = nil
         }
+        if !hasAlgorithm(for: id) { parentSessionIDs[id] = nil }
     }
 
     func trainingState(for id: String) -> TrainingState {

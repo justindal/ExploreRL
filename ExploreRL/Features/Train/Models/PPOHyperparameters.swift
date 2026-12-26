@@ -1,6 +1,6 @@
 import Foundation
 
-struct PPOHyperparameters: Equatable, Codable {
+nonisolated struct PPOHyperparameters: Equatable, Codable {
     var learningRate: Float = 3e-4
     var learningRateSchedule: String = "constant"
     var learningRateFinal: Float = 0.0

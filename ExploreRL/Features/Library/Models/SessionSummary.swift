@@ -25,15 +25,15 @@ extension SavedSession {
     }
 
     func goalDescription(_ goal: Double?) -> String? {
-        guard let goal, let reward = trainingState.meanReward else { return nil }
+        guard let goal, let reward = results.meanReward else { return nil }
         let remaining = goal - reward
         return remaining > 0 ? "\(remaining.rewardText) points to solved" : "Solved"
     }
 
     var progressFacts: [SessionFact] {
-        let state = trainingState
+        let state = results
         var facts = [
-            SessionFact("Best reward", state.rewardHistory.max()?.rewardText ?? "—"),
+            SessionFact("Best reward", state.bestReward?.rewardText ?? "—"),
             SessionFact(
                 "Trained",
                 "\(state.currentTimestep.formatted()) of \(trainingConfig.totalTimesteps.formatted()) steps"),

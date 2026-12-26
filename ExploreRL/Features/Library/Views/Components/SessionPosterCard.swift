@@ -29,7 +29,7 @@ struct SessionPosterCard: View {
                     .opacity(0.85)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let reward = session.trainingState.meanReward {
+            if let reward = session.results.meanReward {
                 VStack(alignment: .trailing, spacing: 3) {
                     Text(reward.rewardText)
                         .font(.app(.title3).bold())
@@ -46,7 +46,7 @@ struct SessionPosterCard: View {
     }
 
     private var detail: String {
-        let steps = "\(session.trainingState.currentTimestep.formatted()) steps"
+        let steps = "\(session.results.currentTimestep.formatted()) steps"
         let title = environmentTitles[session.environmentID] ?? session.environmentID
         let parts = [session.algorithmType.rawValue, steps]
         return (session.name.localizedStandardContains(title) ? parts : [title] + parts)

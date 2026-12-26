@@ -139,6 +139,7 @@ extension TrainViewModel {
         accumulators[id] = nil
         trainingTimings[id] = nil
         trainingPhases[id] = nil
+        parentSessionIDs[id] = nil
         tabularAgents[id] = nil
         dqnAlgorithms[id] = nil
         ppoAlgorithms[id] = nil

@@ -21,7 +21,7 @@ final class TrainingEvaluationViewModel {
                 return
             }
             snapshot = prepared
-            name = "\(id) - \(prepared.session.trainingState.currentTimestep.formatted()) steps"
+            name = "\(id) - \(prepared.session.results.currentTimestep.formatted()) steps"
         } catch is CancellationError {
         } catch {
             errorMessage = error.localizedDescription

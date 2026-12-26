@@ -118,7 +118,7 @@ extension TrainViewModel {
 
     func refreshSavedBestRewards() {
         savedBestRewards = SessionStorage.shared.listSessions().reduce(into: [:]) { best, session in
-            guard let reward = session.trainingState.rewardHistory.max() else { return }
+            guard let reward = session.results.bestReward else { return }
             best[session.environmentID] = max(best[session.environmentID] ?? reward, reward)
         }
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-struct TD3Hyperparameters: Equatable, Codable {
+nonisolated struct TD3Hyperparameters: Equatable, Codable {
     var learningRate: Float = 1e-3
     var learningRateSchedule: String = "constant"
     var learningRateFinal: Float = 0.0
