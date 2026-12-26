@@ -37,21 +37,17 @@ struct ModernWorkspaceHome: View {
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 32) {
             if !story.home.sessions.isEmpty { agents }
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 320), spacing: 24, alignment: .top)],
-                alignment: .leading, spacing: 32
-            ) {
-                if let suggestion = story.suggestion {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HomeSectionHeader(title: "Try next")
-                        HomeSuggestionCard(spec: suggestion) {
-                            actions.openEnvironment(suggestion.id)
-                        }
+            HomeHighlights(story: story, actions: actions)
+                .padding(.horizontal, 24)
+            if showsLearn {
+                VStack(alignment: .leading, spacing: 14) {
+                    HomeSectionHeader(title: "Learn") {
+                        Button("See all", action: openExplore)
                     }
+                    .padding(.horizontal, 24)
+                    HomeLessonRail(lessons: story.home.lessons, margin: 24)
                 }
-                if showsLearn { lessons }
             }
-            .padding(.horizontal, 24)
         }
     }
 
@@ -71,22 +67,6 @@ struct ModernWorkspaceHome: View {
             }
             .contentMargins(.horizontal, 24, for: .scrollContent)
             .scrollIndicators(.hidden)
-        }
-    }
-
-    private var lessons: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HomeSectionHeader(title: "Learn") {
-                Button("See all", action: openExplore)
-            }
-            NavigationLink(value: ExploreItem.rlLoop) { HomeLearnCard(item: .rlLoop) }
-                .buttonStyle(.plain)
-            NavigationLink(value: ExploreItem.returns) {
-                HomeLearnRow(item: .returns)
-                    .padding(.horizontal, 18)
-                    .background(AppColor.surface, in: .rect(cornerRadius: 26, style: .continuous))
-            }
-            .buttonStyle(.plain)
         }
     }
 }

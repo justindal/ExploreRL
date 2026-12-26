@@ -5,34 +5,43 @@ struct HomeCloseAgent: Identifiable, Equatable {
     let goal: Double
     let remaining: Double
     let fraction: Double
+    let curve: RewardCurve
 
     var id: UUID { session.id }
 
+    var remainingText: String {
+        let points = remaining.scoreText
+        return "\(points) \(points == "1" ? "point" : "points") to solved"
+    }
+
+    var percentText: String {
+        min(fraction, 0.99).formatted(.percent.precision(.fractionLength(0)))
+    }
+
     init?(session: SavedSession, goal: Double?) {
-        guard let goal, let reward = session.trainingState.meanReward, reward < goal else {
-            return nil
-        }
+        let state = session.trainingState
+        guard let goal, let reward = state.meanReward, reward < goal else { return nil }
         let curve = RewardCurve(
-            steps: session.trainingState.rewardStepHistory,
-            rewards: session.trainingState.rewardHistory)
-        guard let start = curve.average.map(\.value).min(), start < goal else { return nil }
+            steps: state.rewardStepHistory, rewards: state.rewardHistory, maximumPoints: 60)
+        guard curve.average.count > 1, let start = curve.average.map(\.value).min(), start < goal
+        else { return nil }
         self.session = session
         self.goal = goal
+        self.curve = curve
         remaining = goal - reward
         fraction = max(0, (reward - start) / (goal - start))
     }
 
-    static func closest(in sessions: [SavedSession], goal: (String) -> Double?) -> HomeCloseAgent? {
-        Dictionary(grouping: sessions, by: \.environmentID).values
-            .compactMap { group -> HomeCloseAgent? in
-                guard let best = group.max(by: { $0.reward < $1.reward }) else { return nil }
-                return HomeCloseAgent(session: best, goal: goal(best.environmentID))
+    static func ranked(_ sessions: [SavedSession], goals: [String: Double]) -> [HomeCloseAgent] {
+        Dictionary(grouping: sessions, by: \.environmentID)
+            .compactMap { id, saved -> HomeCloseAgent? in
+                let best = saved.max {
+                    ($0.trainingState.meanReward ?? -.infinity)
+                        < ($1.trainingState.meanReward ?? -.infinity)
+                }
+                return best.flatMap { HomeCloseAgent(session: $0, goal: goals[id]) }
             }
             .filter { $0.fraction >= 0.5 }
-            .max { $0.fraction < $1.fraction }
+            .sorted { ($0.fraction, $0.session.savedAt) > ($1.fraction, $1.session.savedAt) }
     }
-}
-
-extension SavedSession {
-    fileprivate var reward: Double { trainingState.meanReward ?? -.infinity }
 }

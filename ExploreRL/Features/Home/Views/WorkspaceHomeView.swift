@@ -27,7 +27,8 @@ struct WorkspaceHomeView: View {
             .runBarInset()
             .exploreDestinations()
         }
-        .onAppear { home.loadSessions() }
+        .onAppear { home.loadSessions(specs: envSpecs) }
+        .onChange(of: envSpecs.map(\.id)) { home.loadSessions(specs: envSpecs) }
     }
 
     private var story: HomeStory {

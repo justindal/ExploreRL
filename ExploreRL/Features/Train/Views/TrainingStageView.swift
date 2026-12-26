@@ -10,7 +10,8 @@ struct TrainingStageView: View {
     var body: some View {
         StagePage(
             poster: poster,
-            progress: state.progress(totalTimesteps: vm.trainingConfig(for: id).totalTimesteps)
+            progress: state.progress(totalTimesteps: vm.trainingConfig(for: id).totalTimesteps),
+            pinsHeader: true
         ) {
             TrainingStageHeader(id: id, env: env, vm: vm)
         } sheet: {

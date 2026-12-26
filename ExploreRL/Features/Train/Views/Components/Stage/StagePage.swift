@@ -3,7 +3,6 @@ import SwiftUI
 extension EnvironmentValues {
     @Entry var stageFillsWidth = true
     @Entry var stageStylesStatusBar = true
-    @Entry var stageHeaderIsPinned = false
 }
 
 struct StagePage<Header: View, Sheet: View, Title: View>: View {
@@ -28,7 +27,6 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
                 header
                     .environment(\.previewMaximumHeight, maximumPictureHeight)
                     .environment(\.previewMaximumScale, 3)
-                    .environment(\.stageHeaderIsPinned, pinsHeader)
                     .coordinateSpace(.stageHeader)
                     .onGeometryChange(for: Double.self) { $0.size.height } action: {
                         headerHeight = $0

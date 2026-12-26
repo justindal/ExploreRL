@@ -19,7 +19,17 @@ struct SimplifiedHomeView: View {
                         }
                     }
                 }
+                if let close = home.closeAgent(besides: runID) {
+                    section("Almost there") {
+                        HomeCloseRow(agent: close) { actions.continueTraining(close.session) }
+                    }
+                }
                 agents
+                if let collection = home.collection {
+                    section("Environments", detail: collection.summary) {
+                        HomeCollectionGrid(collection: collection, onOpen: actions.openEnvironment)
+                    }
+                }
                 if let suggestion {
                     section("Try next") {
                         HomeSuggestionRow(spec: suggestion) {
@@ -66,17 +76,17 @@ struct SimplifiedHomeView: View {
             HomeSectionHeader(title: "Learn") {
                 NavigationLink("See all", value: HomeRoute.explore)
             }
-            ForEach([ExploreItem.rlLoop, .returns]) { item in
-                NavigationLink(value: item) { HomeLearnRow(item: item) }
-                    .buttonStyle(.plain)
-                if item == .rlLoop { Divider() }
-            }
+            HomeLearnList(lessons: Array(home.lessons.prefix(3)))
         }
     }
 
-    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    private func section(
+        _ title: String, detail: String = "", @ViewBuilder content: () -> some View
+    ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HomeSectionHeader(title: title)
+            HomeSectionHeader(title: title) {
+                Text(detail).foregroundStyle(AppColor.secondaryInk)
+            }
             content()
         }
     }

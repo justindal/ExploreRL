@@ -1,9 +1,5 @@
 import SwiftUI
 
-extension EnvironmentValues {
-    @Entry var stageFold = 0.0
-}
-
 struct StageFold: ViewModifier, Animatable {
     var amount: Double
     var spacing: CGFloat = 0
@@ -18,7 +14,6 @@ struct StageFold: ViewModifier, Animatable {
         StageFoldLayout(amount: amount, spacing: spacing, foldedSpacing: foldedSpacing) {
             if amount < 1 {
                 content
-                    .environment(\.stageFold, amount)
                     .opacity(1 - amount)
                     .transition(.identity)
             }

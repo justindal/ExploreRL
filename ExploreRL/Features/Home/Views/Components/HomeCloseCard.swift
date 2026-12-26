@@ -3,8 +3,8 @@ import SwiftUI
 
 struct HomeCloseCard: View {
     let agent: HomeCloseAgent
-    let title: String
     let onTrain: () -> Void
+    @Environment(\.environmentTitles) private var environmentTitles
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -19,16 +19,18 @@ struct HomeCloseCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.app(.headline))
-                    Text("\(remainingText) to solved")
+                    Text(agent.remainingText)
                         .font(.app(.subheadline))
                         .opacity(0.8)
                         .monospacedDigit()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text(agent.fraction, format: .percent.precision(.fractionLength(0)))
+                Text(agent.percentText)
                     .font(.app(.title2).bold())
                     .monospacedDigit()
+                    .accessibilityLabel("\(agent.percentText) of the way")
             }
+            .accessibilityElement(children: .combine)
             chart
                 .frame(height: 96)
             Button(action: onTrain) {
@@ -74,18 +76,56 @@ struct HomeCloseCard: View {
         .accessibilityHidden(true)
     }
 
-    private var remainingText: String {
-        let text = agent.remaining.scoreText
-        return "\(text) \(text == "1" ? "point" : "points")"
+    private var title: String {
+        environmentTitles[agent.session.environmentID] ?? agent.session.environmentID
     }
 
-    private var curve: RewardCurve {
-        RewardCurve(
-            steps: agent.session.trainingState.rewardStepHistory,
-            rewards: agent.session.trainingState.rewardHistory, maximumPoints: 60)
-    }
+    private var curve: RewardCurve { agent.curve }
 
     private var poster: EnvironmentPoster {
         EnvironmentPoster(environmentID: agent.session.environmentID)
+    }
+}
+
+struct HomeCloseRow: View {
+    let agent: HomeCloseAgent
+    let onTrain: () -> Void
+    @Environment(\.environmentTitles) private var environmentTitles
+
+    var body: some View {
+        HStack(spacing: 14) {
+            EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: agent.session.environmentID))
+                .frame(width: 60, height: 60)
+                .clipShape(.rect(cornerRadius: 15, style: .continuous))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.app(.headline))
+                    .foregroundStyle(AppColor.ink)
+                Text(agent.remainingText)
+                    .font(.app(.subheadline))
+                    .foregroundStyle(AppColor.secondaryInk)
+                    .monospacedDigit()
+                ProgressView(value: min(1, agent.fraction))
+                    .tint(AppColor.brand)
+                    .accessibilityLabel("Progress to solved")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: onTrain) {
+                Text("Train")
+                    .font(.app(.subheadline).weight(.semibold))
+                    .foregroundStyle(AppColor.paper)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 9)
+                    .background(AppColor.brand, in: .capsule)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Keep training \(title)")
+        }
+    }
+
+    private var title: String {
+        environmentTitles[agent.session.environmentID] ?? agent.session.environmentID
     }
 }

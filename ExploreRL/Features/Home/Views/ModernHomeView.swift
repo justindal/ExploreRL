@@ -53,25 +53,18 @@ struct ModernHomeView: View {
 
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 32) {
-            if let close {
+            if let close = home.closeAgent(besides: runID ?? home.sessions.first?.environmentID) {
                 section("Almost there") {
-                    HomeCloseCard(agent: close, title: title(for: close.session.environmentID)) {
-                        actions.continueTraining(close.session)
-                    }
+                    HomeCloseCard(agent: close) { actions.continueTraining(close.session) }
                 }
             }
             if !home.sessions.isEmpty {
                 agents
             }
-            if !home.sessions.isEmpty {
+            if let collection = home.collection {
                 section("Environments") {
-                    HomeCollectionCard(
-                        collection: HomeCollection(specs: envSpecs, sessions: home.sessions),
-                        onOpen: actions.openEnvironment)
+                    HomeCollectionCard(collection: collection, onOpen: actions.openEnvironment)
                 }
-            }
-            if let week = home.week {
-                section("This week") { HomeWeekCard(week: week) }
             }
             if let suggestion {
                 section("Try next") {
@@ -79,7 +72,13 @@ struct ModernHomeView: View {
                 }
             }
             if showsLearn {
-                lessons
+                VStack(alignment: .leading, spacing: 14) {
+                    HomeSectionHeader(title: "Learn") {
+                        NavigationLink("See all", value: HomeRoute.explore)
+                    }
+                    .padding(.horizontal, AppLayout.spacing)
+                    HomeLessonRail(lessons: home.lessons, margin: AppLayout.spacing)
+                }
             }
         }
     }
@@ -91,40 +90,6 @@ struct ModernHomeView: View {
         }
         .padding(.horizontal, AppLayout.spacing)
     }
-
-    private var lessons: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HomeSectionHeader(title: "Learn") {
-                NavigationLink("See all", value: HomeRoute.explore)
-            }
-            .padding(.horizontal, AppLayout.spacing)
-            ScrollView(.horizontal) {
-                HStack(spacing: 12) {
-                    ForEach(
-                        Array(HomeLesson.picks(for: home.sessions, title: title(for:)).enumerated()),
-                        id: \.element.id
-                    ) { index, lesson in
-                        NavigationLink(value: lesson.item) {
-                            HomeLessonCard(lesson: lesson, index: index)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-            }
-            .contentMargins(.horizontal, AppLayout.spacing, for: .scrollContent)
-            .scrollIndicators(.hidden)
-        }
-    }
-
-    private var close: HomeCloseAgent? {
-        HomeCloseAgent.closest(in: home.sessions.filter { $0.id != heroSession?.id }) {
-            spec(for: $0)?.rewardThreshold
-        }
-    }
-
-    private var heroSession: SavedSession? { runID == nil ? home.sessions.first : nil }
-
-    private func title(for id: String) -> String { spec(for: id)?.title ?? id }
 
     private var agents: some View {
         VStack(alignment: .leading, spacing: 14) {

@@ -4,14 +4,15 @@ struct HomeLesson: Identifiable, Equatable {
 
     var id: String { item.id }
 
-    static func picks(for sessions: [SavedSession], title: (String) -> String) -> [HomeLesson] {
+    static func picks(for latest: SavedSession?, titles: [String: String]) -> [HomeLesson] {
         var lessons: [HomeLesson] = []
-        if let latest = sessions.first {
-            let item = latest.algorithmType.lesson
-            lessons.append(
-                HomeLesson(item: item, reason: "It trained your \(title(latest.environmentID)) agent"))
-            if let related = item.relatedItems.first(where: { $0.environmentKind == nil && $0 != item }) {
-                lessons.append(HomeLesson(item: related, reason: "Good to read after \(item.title)"))
+        if let latest {
+            let algorithm = latest.algorithmType.lesson
+            let title = titles[latest.environmentID] ?? latest.environmentID
+            lessons.append(HomeLesson(item: algorithm, reason: "It trained your \(title) agent"))
+            if let related = algorithm.relatedItems.first(where: { $0.environmentKind == nil }) {
+                lessons.append(
+                    HomeLesson(item: related, reason: "Good to read after \(algorithm.title)"))
             }
         }
         for item in [ExploreItem.rlLoop, .returns, .exploration]

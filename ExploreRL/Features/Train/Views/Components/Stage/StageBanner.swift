@@ -3,26 +3,16 @@ import SwiftUI
 struct StageBanner<Content: View>: View {
     let poster: EnvironmentPoster
     @ViewBuilder let content: Content
-    @Environment(\.stageFold) private var fold
-    @Environment(\.stageHeaderIsPinned) private var isPinned
-    @State private var frame = CGRect.zero
 
     var body: some View {
         content
             .environment(\.isStagePreview, true)
-            .mask { card }
+            .mask { shape }
             .overlay { edge }
             .background {
                 shadow
-                card.foregroundStyle(poster.background)
+                shape.foregroundStyle(poster.background)
             }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .scrollView(axis: .vertical)) } action: {
-                frame = $0
-            }
-    }
-
-    private var card: some View {
-        shape.padding(.top, hiddenTop)
     }
 
     private var shadow: some View {
@@ -37,20 +27,14 @@ struct StageBanner<Content: View>: View {
                 }
                 .padding([.horizontal, .bottom], -44)
             }
-            .padding(.top, hiddenTop)
             .accessibilityHidden(true)
     }
 
     private var edge: some View {
         shape
             .strokeBorder(poster.ink.opacity(0.22), lineWidth: 1.5)
-            .padding(.top, hiddenTop)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-    }
-
-    private var hiddenTop: CGFloat {
-        fold > 0 || isPinned ? 0 : StageCard.hiddenTop(minY: frame.minY, height: frame.height)
     }
 
     private var shape: RoundedRectangle {
