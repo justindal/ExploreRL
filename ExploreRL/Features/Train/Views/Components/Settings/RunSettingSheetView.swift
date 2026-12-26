@@ -36,6 +36,7 @@ struct RunSettingSheetView: View {
             .padding(.horizontal, AppLayout.spacing)
             .padding(.top, 28)
             .padding(.bottom, AppLayout.spacing)
+            .frame(minWidth: 0, maxWidth: .infinity)
             .onGeometryChange(for: Double.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)

@@ -169,6 +169,20 @@ struct TrainingContinuationTests {
         #expect(vm.deviceInfo.mlxPeakBytes ?? 0 >= vm.deviceInfo.mlxActiveBytes ?? 0)
     }
 
+    @Test @MainActor
+    func liveViewTurnedOnAfterAPauseShowsFrames() async throws {
+        let vm = await fixture(.qLearning)
+        try await finish(vm, id: "FrozenLake")
+        #expect(vm.renderSnapshots["FrozenLake"] == nil)
+        vm.updateTrainingConfig(for: "FrozenLake") {
+            $0.renderDuringTraining = true
+            $0.renderFPS = 120
+        }
+        try vm.extendTraining(for: "FrozenLake", additionalTimesteps: 8)
+        try await finish(vm, id: "FrozenLake")
+        #expect(vm.renderSnapshots["FrozenLake"] != nil)
+    }
+
     @MainActor private func fixture(_ algorithm: AlgorithmType) async -> TrainViewModel {
         let vm = TrainViewModel()
         let id = environment(for: algorithm)

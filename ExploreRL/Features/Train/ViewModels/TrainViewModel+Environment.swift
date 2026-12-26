@@ -32,8 +32,7 @@ extension TrainViewModel {
             let maxSteps = frozenLakeMaxSteps(for: id)
             var env = try await Gymnazo.make(id, maxEpisodeSteps: maxSteps, options: options)
             env = try wrappedEnv(env, id: id)
-            let shouldRender = trainingConfig(for: id).renderDuringTraining
-            env.renderMode = shouldRender ? .human : nil
+            env.renderMode = .human
             let resetOptions = envResetOptions(for: id)
             let resetSeed = envResetSeed(for: id)
             let resetPayload = resetOptions.isEmpty ? nil : resetOptions
@@ -54,7 +53,7 @@ extension TrainViewModel {
         var env = try await Gymnazo.make(id, maxEpisodeSteps: maxSteps, options: options)
         try Task.checkCancellation()
         env = try wrappedEnv(env, id: id)
-        env.renderMode = trainingConfig(for: id).renderDuringTraining ? .human : nil
+        env.renderMode = .human
         return ConfiguredEnv(
             base: env,
             resetSeed: envResetSeed(for: id),

@@ -159,6 +159,10 @@ final class TrainViewModel {
         }
     }
 
+    func canChangeLiveView(for id: String) -> Bool {
+        trainingTasks[id] == nil && !snapshottingEnvs.contains(id) && !isResetting(id: id)
+    }
+
     func updateTrainingConfig(for id: String, update: (inout TrainingConfig) -> Void) {
         guard trainingTasks[id] == nil, !snapshottingEnvs.contains(id) else { return }
         let oldConfig = trainingConfigs[id] ?? EnvironmentDefaults.config(for: id)

@@ -81,6 +81,13 @@ final class RunSettingsViewModel {
         applyIfPossible()
     }
 
+    func editLiveView(_ change: (inout TrainingConfig) -> Void) {
+        guard !isLocked else { return }
+        change(&config)
+        change(&appliedConfig)
+        train.updateTrainingConfig(for: environmentID, update: change)
+    }
+
     func editSettings(_ change: (inout [String: SettingValue]) -> Void) {
         guard !isLocked, !hasProgress else { return }
         var next = settings
@@ -394,8 +401,6 @@ extension RunSettingsViewModel {
         guard hasProgress, config != appliedConfig else { return 0 }
         let general = [
             config.totalTimesteps != appliedConfig.totalTimesteps,
-            config.renderDuringTraining != appliedConfig.renderDuringTraining,
-            config.renderFPS != appliedConfig.renderFPS,
         ].count { $0 }
         let fields = HyperparameterConfig.definitions(for: config.algorithm)
             .count { isChanged(.hyperparameter($0.id)) }
