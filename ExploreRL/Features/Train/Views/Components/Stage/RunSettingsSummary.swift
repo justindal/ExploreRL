@@ -37,18 +37,16 @@ struct RunSettingsSummary: View {
     }
 
     private var rows: [(title: String, value: String)] {
-        let learningRate: Double
-        let batchSize: Int?
-        switch config.algorithm {
-        case .qLearning, .sarsa: (learningRate, batchSize) = (config.tabular.learningRate, nil)
-        case .dqn: (learningRate, batchSize) = (Double(config.dqn.learningRate), config.dqn.batchSize)
-        case .ppo: (learningRate, batchSize) = (Double(config.ppo.learningRate), config.ppo.batchSize)
-        case .sac: (learningRate, batchSize) = (Double(config.sac.learningRate), config.sac.batchSize)
-        case .td3: (learningRate, batchSize) = (Double(config.td3.learningRate), config.td3.batchSize)
+        let batchSize: Int? = switch config.algorithm {
+        case .qLearning, .sarsa: nil
+        case .dqn: config.dqn.batchSize
+        case .ppo: config.ppo.batchSize
+        case .sac: config.sac.batchSize
+        case .td3: config.td3.batchSize
         }
         var rows = [
             ("Training steps", config.totalTimesteps.formatted()),
-            ("Learning rate", learningRate.formatted(.number.precision(.significantDigits(1...2)))),
+            ("Learning rate", RunSettingTopic.learningRate.summary(for: config)),
         ]
         if let batchSize { rows.append(("Batch size", batchSize.formatted())) }
         rows.append(("Live view", config.renderDuringTraining ? "On" : "Off"))

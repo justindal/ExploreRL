@@ -18,6 +18,15 @@ enum SettingNumberStyle: Equatable {
         }
     }
 
+    private static func number(in text: String) -> Double? {
+        let decimal = Locale.current.decimalSeparator ?? "."
+        let grouping = Locale.current.groupingSeparator ?? ","
+        let digits = text.trimmingPrefix("-")
+            .replacing(grouping, with: "").replacing(decimal, with: "", maxReplacements: 1)
+        guard !digits.isEmpty, digits.allSatisfy(\.isWholeNumber) else { return Double(text) }
+        return try? Double(text, format: .number, lenient: false)
+    }
+
     func entryText(_ value: Double) -> String {
         let number: Double
         switch self {
@@ -41,10 +50,7 @@ enum SettingNumberStyle: Equatable {
             text = text.replacing("steps", with: "")
         }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let parsed =
-            text.lowercased().contains("e")
-            ? Double(text) : try? Double(text, format: .number, lenient: false)
-        guard let number = parsed, number.isFinite else { return nil }
+        guard let number = Self.number(in: text), number.isFinite else { return nil }
         switch self {
         case .plain: return number
         case .percent: return number / 100

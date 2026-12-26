@@ -20,7 +20,8 @@ struct SettingControlRow: View {
         case .number(let format):
             SettingNumberRow(
                 title: control.title, detail: detail, format: format,
-                value: viewModel.number(for: field), isChanged: viewModel.isChanged(field)
+                value: viewModel.number(for: field), isChanged: viewModel.isChanged(field),
+                warning: viewModel.warning(for: field)
             ) { viewModel.setNumber($0, for: field) }
         case .toggle:
             SettingFlagRow(
