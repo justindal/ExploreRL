@@ -4,11 +4,14 @@ import Synchronization
 nonisolated enum RecentRunError: LocalizedError {
     case alreadyKept
     case agentMissing
+    case agentChanged
 
     var errorDescription: String? {
         switch self {
         case .alreadyKept: "This run is already a saved agent."
         case .agentMissing: "The saved agent no longer exists. Keep this run as a new one instead."
+        case .agentChanged:
+            "The saved agent has new training from another device. Keep this run as a new agent instead."
         }
     }
 }
@@ -52,6 +55,8 @@ nonisolated extension SessionStorage {
             $0.name = name
             $0.origin = .saved
             $0.savedAt = .now
+            $0.renamedAt = $0.savedAt
+            $0.revision = SavedSession.newRevision()
         }
     }
 
@@ -71,6 +76,7 @@ nonisolated extension SessionStorage {
         guard let agent = agent(withID: agentID), agent.origin != .autosaved else {
             throw RecentRunError.agentMissing
         }
+        try checkStart(of: run, from: agent)
         var updated = run
         updated.id = agentID
         updated.name = agent.name
@@ -78,14 +84,27 @@ nonisolated extension SessionStorage {
         updated.modifiedAt = .now
         updated.parentID = agent.parentID
         updated.origin = agent.origin
+        updated.parentRevision = agent.parentRevision
+        updated.renamedAt = agent.renamedAt
+        updated.revision = SavedSession.newRevision()
+        updated.updatedFromRun = run.id
         try replaceFolder(for: agentID) { current in
             guard current.url.fileExists else { throw RecentRunError.agentMissing }
+            try checkStart(of: run, from: librarySession(in: current))
         } prepare: { staged in
             try FileManager.default.copyItem(at: checkpoint, to: staged.checkpoint)
             try write(history, to: staged)
             try write(updated, to: staged)
         }
         return updated
+    }
+
+    /// Makes sure that updating `agent` doesn't replace training that `run` never had.
+    private func checkStart(of run: SavedSession, from agent: SavedSession) throws {
+        guard run.parentID == agent.id, let start = run.parentRevision else { return }
+        guard start == agent.trainingRevision || agent.updatedFromRun == run.id else {
+            throw RecentRunError.agentChanged
+        }
     }
 
     /// Removes the oldest runs, and the replay data of all but the newest ones.

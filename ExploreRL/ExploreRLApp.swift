@@ -19,11 +19,17 @@ struct ExploreRLApp: App {
         @NSApplicationDelegateAdaptor private var quitDelegate: QuitDelegate
     #endif
 
+    @State private var librarySync = LibrarySyncViewModel()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .readsAppTheme()
-                .task { await SessionStorage.shared.prepareForLaunch() }
+                .environment(librarySync)
+                .task {
+                    await SessionStorage.shared.prepareForLaunch()
+                    librarySync.start()
+                }
         }
         #if os(macOS)
             .defaultSize(width: 1280, height: 820)
