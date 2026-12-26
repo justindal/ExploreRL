@@ -97,7 +97,8 @@ final class EvaluateViewModel {
         } catch {
             guard loadRequestID == requestID else { return }
             env = nil
-            state.status = .failed(error.localizedDescription)
+            state.status = .failed(
+                SessionCompatibility.explain(error, loading: session).localizedDescription)
         }
     }
 

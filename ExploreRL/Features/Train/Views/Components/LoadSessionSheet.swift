@@ -31,13 +31,20 @@ struct LoadSessionSheet: View {
                 } else {
                     List {
                         ForEach(filteredSessions) { session in
+                            let issue = SessionCompatibility.issue(with: session)
                             Button {
                                 onLoad(session)
                                 dismiss()
                             } label: {
-                                SavedSessionRow(session: session)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    SavedSessionRow(session: session)
+                                    if let issue {
+                                        SessionNotice(message: issue.message)
+                                    }
+                                }
                             }
                             .tint(.primary)
+                            .disabled(issue != nil)
                             #if os(macOS)
                                 .listRowSeparator(.hidden)
                             #endif

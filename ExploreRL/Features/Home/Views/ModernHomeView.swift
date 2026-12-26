@@ -32,7 +32,7 @@ struct ModernHomeView: View {
     private var heroBar: some View {
         if runID != nil {
             EmptyView()
-        } else if let session = home.sessions.first {
+        } else if let session = home.latestSession {
             HomeHeroBar(
                 title: "Watch it play",
                 detail: "Trained \(session.savedAt.formatted(.relative(presentation: .named))) with \(session.algorithmType.rawValue)",
@@ -53,7 +53,7 @@ struct ModernHomeView: View {
 
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 32) {
-            if let close = home.closeAgent(besides: runID ?? home.sessions.first?.environmentID) {
+            if let close = home.closeAgent(besides: runID ?? home.latestSession?.environmentID) {
                 section("Almost there") {
                     HomeCloseCard(agent: close) { actions.continueTraining(close.session, .closeAgent) }
                         .homeRunSource(.closeAgent, cornerRadius: 30)
@@ -123,7 +123,7 @@ struct ModernHomeView: View {
                 named: spec(for: runID)?.title ?? vm.runName(for: runID),
                 state: vm.trainingState(for: runID),
                 goal: spec(for: runID)?.rewardThreshold, isCompiling: vm.isCompiling(runID))
-        } else if let session = home.sessions.first {
+        } else if let session = home.latestSession {
             .agent(
                 named: spec(for: session.environmentID)?.title ?? session.environmentID,
                 session: session,
@@ -136,7 +136,7 @@ struct ModernHomeView: View {
 
     private var poster: EnvironmentPoster {
         EnvironmentPoster(
-            environmentID: runID ?? home.sessions.first?.environmentID ?? "CartPole")
+            environmentID: runID ?? home.latestSession?.environmentID ?? "CartPole")
     }
 
     private var firstSpec: EnvSpec? {

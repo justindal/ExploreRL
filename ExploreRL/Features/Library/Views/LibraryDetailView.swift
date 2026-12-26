@@ -60,10 +60,12 @@ struct LibraryDetailView: View {
             wideContent
         } else if usesPosters {
             ModernSessionDetail(
-                session: session, state: state, chartsError: viewModel.chartsError)
+                session: session, state: state, issue: issue,
+                chartsError: viewModel.chartsError)
         } else {
             SimplifiedSessionDetail(
-                session: session, state: state, chartsError: viewModel.chartsError)
+                session: session, state: state, issue: issue,
+                chartsError: viewModel.chartsError)
         }
     }
 
@@ -72,6 +74,9 @@ struct LibraryDetailView: View {
             VStack(alignment: .leading, spacing: 20) {
                 SessionHero(session: session)
                 primaryActions
+                if let issue {
+                    SessionNotice(message: issue.message)
+                }
                 metricsSection
                 SessionSettingsPanels(session: session)
             }
@@ -92,11 +97,14 @@ struct LibraryDetailView: View {
         TrainingState(results: session.results, history: viewModel.history)
     }
 
+    private var issue: SessionCompatibilityIssue? { SessionCompatibility.issue(with: session) }
+
     private var primaryActions: some View {
         SessionPrimaryActions(
             onLoad: { onLoad(session) },
             onEvaluate: { onEvaluate(session) }
         )
+        .disabled(issue != nil)
     }
 
     private var isCompact: Bool {
@@ -128,7 +136,7 @@ struct LibraryDetailView: View {
         }
 
         if let error = viewModel.chartsError {
-            SessionChartsNotice(message: error)
+            SessionNotice(message: error)
         }
 
         SessionFacts(session: session, state: state)

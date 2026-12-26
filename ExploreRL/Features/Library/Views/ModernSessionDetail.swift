@@ -3,6 +3,7 @@ import SwiftUI
 struct ModernSessionDetail: View {
     let session: SavedSession
     let state: TrainingState
+    let issue: SessionCompatibilityIssue?
     let chartsError: String?
     @Environment(\.environmentTitles) private var environmentTitles
     @Environment(\.environmentGoals) private var environmentGoals
@@ -46,6 +47,10 @@ struct ModernSessionDetail: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 28) {
+            if let issue {
+                SessionNotice(message: issue.message)
+                    .padding(.horizontal, 24)
+            }
             if state.hasHistory {
                 let goal = environmentGoals[session.environmentID]
                 TrainingRewardPanel(
@@ -53,7 +58,7 @@ struct ModernSessionDetail: View {
                     caption: session.goalDescription(goal))
             }
             if let chartsError {
-                SessionChartsNotice(message: chartsError)
+                SessionNotice(message: chartsError)
                     .padding(.horizontal, 24)
             }
             SessionFacts(session: session, state: state, showsLosses: false)
