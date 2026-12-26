@@ -61,6 +61,10 @@ struct ModernSessionDetail: View {
                 SessionNotice(message: chartsError)
                     .padding(.horizontal, 24)
             }
+            if session.playGame != nil {
+                RaceAgentRow(session: session)
+                    .padding(.horizontal, AppLayout.spacing)
+            }
             SessionFacts(session: session, state: state, showsLosses: false)
                 .padding(.horizontal, 24)
             settings

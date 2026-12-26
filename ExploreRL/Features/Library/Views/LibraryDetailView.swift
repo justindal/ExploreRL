@@ -77,6 +77,7 @@ struct LibraryDetailView: View {
                 if let issue {
                     SessionNotice(message: issue.message)
                 }
+                RaceAgentRow(session: session)
                 metricsSection
                 SessionSettingsPanels(session: session)
             }

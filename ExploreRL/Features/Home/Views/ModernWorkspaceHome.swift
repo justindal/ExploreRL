@@ -37,6 +37,7 @@ struct ModernWorkspaceHome: View {
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 32) {
             if !story.home.sessions.isEmpty { agents }
+            HomePlaySection(play: story.home.play, margin: 24)
             HomeHighlights(story: story, actions: actions)
                 .padding(.horizontal, 24)
             if showsLearn {

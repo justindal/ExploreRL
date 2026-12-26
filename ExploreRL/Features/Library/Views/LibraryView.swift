@@ -7,6 +7,7 @@ struct LibraryView: View {
 
     @Environment(\.environmentTitles) private var environmentTitles
     @Environment(\.usesPosters) private var usesPosters
+    @Environment(\.openPlay) private var openPlay
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var viewModel = LibraryViewModel()
     @State private var showImportPicker = false
@@ -374,6 +375,7 @@ struct LibraryView: View {
             }
         }
         .disabled(SessionCompatibility.issue(with: session) != nil)
+        RaceAgentMenuButton(session: session, openPlay: openPlay)
         Button {
             beginRenaming(session)
         } label: {

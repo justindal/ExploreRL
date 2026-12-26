@@ -25,6 +25,10 @@ struct SimplifiedSessionDetail: View {
                     SessionNotice(message: chartsError)
                         .padding(.horizontal, 20)
                 }
+                if session.playGame != nil {
+                    RaceAgentRow(session: session)
+                        .padding(.horizontal, 20)
+                }
                 VStack(spacing: 0) {
                     SessionFactList(facts: session.progressFacts + session.keySettings)
                     Divider()

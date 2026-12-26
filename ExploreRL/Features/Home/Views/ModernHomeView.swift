@@ -62,6 +62,7 @@ struct ModernHomeView: View {
             if !home.sessions.isEmpty {
                 agents
             }
+            HomePlaySection(play: home.play)
             if let collection = home.collection {
                 section("Environments") {
                     HomeCollectionCard(collection: collection) {

@@ -31,6 +31,7 @@ struct SimplifiedWorkspaceHome: View {
                         }
                     }
                     agents
+                    HomePlaySection(play: story.home.play, margin: 0)
                 }
                 VStack(alignment: .leading, spacing: 32) {
                     if let collection = story.home.collection {

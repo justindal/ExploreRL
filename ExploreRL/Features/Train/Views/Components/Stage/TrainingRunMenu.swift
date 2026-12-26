@@ -28,6 +28,7 @@ private struct TrainingRunMenuContent: View, Equatable {
     let onChangeLiveView: ((inout TrainingConfig) -> Void) -> Void
     let onEditSettings: () -> Void
     let onReset: () -> Void
+    @Environment(\.openPlay) private var openPlay
 
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.id == rhs.id && lhs.availability == rhs.availability
@@ -38,6 +39,9 @@ private struct TrainingRunMenuContent: View, Equatable {
         Menu("More", systemImage: "ellipsis") {
             Button("Settings", systemImage: "slider.horizontal.3", action: onEditSettings)
             Button("Environment Info", systemImage: "info.circle") { presentation = .info }
+            if let game = PlayGame(environmentID: id) {
+                Button("Play It Yourself", systemImage: "gamecontroller") { openPlay(game) }
+            }
             Section {
                 Toggle("Live View", systemImage: "eye", isOn: liveView)
                 if showsLiveView {

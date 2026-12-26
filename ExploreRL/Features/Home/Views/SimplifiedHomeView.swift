@@ -29,6 +29,7 @@ struct SimplifiedHomeView: View {
                     }
                 }
                 agents
+                HomePlaySection(play: home.play, margin: 0)
                 if let collection = home.collection {
                     section("Environments", detail: collection.summary) {
                         HomeCollectionGrid(collection: collection) {
