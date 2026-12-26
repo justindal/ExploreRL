@@ -46,6 +46,10 @@ final class RunSettingsViewModel {
             || isApplying || (hasProgress && train.isResetting(id: environmentID))
     }
 
+    var canChangeLiveView: Bool {
+        !isApplying && train.canChangeLiveView(for: environmentID)
+    }
+
     var isTraining: Bool { train.trainingTasks[environmentID] != nil }
 
     var environmentTitle: String {
@@ -82,10 +86,10 @@ final class RunSettingsViewModel {
     }
 
     func editLiveView(_ change: (inout TrainingConfig) -> Void) {
-        guard !isLocked else { return }
+        guard canChangeLiveView else { return }
         change(&config)
         change(&appliedConfig)
-        train.updateTrainingConfig(for: environmentID, update: change)
+        train.changeLiveView(for: environmentID, change)
     }
 
     func editSettings(_ change: (inout [String: SettingValue]) -> Void) {
