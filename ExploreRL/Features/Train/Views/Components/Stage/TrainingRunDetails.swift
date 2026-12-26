@@ -5,13 +5,16 @@ struct TrainingRunDetails: View {
     let id: String
     let env: any Env
     @Bindable var vm: TrainViewModel
+    var showsCharts = true
     let onEditSettings: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
             if state.hasHistory {
-                TrainingRewardPanel(
-                    state: state, algorithm: config.algorithm, goal: env.spec?.rewardThreshold)
+                if showsCharts {
+                    TrainingRewardPanel(
+                        state: state, algorithm: config.algorithm, goal: env.spec?.rewardThreshold)
+                }
                 TrainingFactsView(id: id, vm: vm)
                     .padding(.horizontal, 24)
             } else {
@@ -24,7 +27,7 @@ struct TrainingRunDetails: View {
             }
             RunSettingsSummary(config: config, onEdit: onEditSettings)
                 .padding(.horizontal, 24)
-            if state.hasHistory {
+            if showsCharts, state.hasHistory {
                 TrainingChartsSection(state: state)
                     .padding(.horizontal, 24)
             }
