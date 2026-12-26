@@ -8,44 +8,47 @@ struct LiveRewardChart: View {
 
     var body: some View {
         let goal = goal.flatMap { curve.isWithinReach($0) ? $0 : nil }
-        let range = averageRange(including: goal)
+        let steps = horizontalRange
+        let values = averageRange(including: goal)
         VStack(alignment: .leading, spacing: 8) {
-            Chart {
-                ForEach(curve.average) { point in
-                    AreaMark(
-                        x: .value("Step", point.step),
-                        yStart: .value("Floor", range.lowerBound),
-                        yEnd: .value("Average", point.value)
-                    )
-                    .foregroundStyle(
-                        .linearGradient(
-                            colors: [poster.ink.opacity(0.22), poster.ink.opacity(0)],
-                            startPoint: .top, endPoint: .bottom)
-                    )
-                    .accessibilityHidden(true)
+            AnimatedChartScale(x: steps, y: values, containing: curve.average, goal: goal) { x, y in
+                Chart {
+                    ForEach(curve.average) { point in
+                        AreaMark(
+                            x: .value("Step", point.step),
+                            yStart: .value("Floor", y.lowerBound),
+                            yEnd: .value("Average", point.value)
+                        )
+                        .foregroundStyle(
+                            .linearGradient(
+                                colors: [poster.ink.opacity(0.22), poster.ink.opacity(0)],
+                                startPoint: .top, endPoint: .bottom)
+                        )
+                        .accessibilityHidden(true)
 
-                    LineMark(x: .value("Step", point.step), y: .value("Average", point.value))
-                        .foregroundStyle(poster.ink)
-                        .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                        LineMark(x: .value("Step", point.step), y: .value("Average", point.value))
+                            .foregroundStyle(poster.ink)
+                            .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    }
+                    if let goal {
+                        RuleMark(y: .value("Goal", goal))
+                            .foregroundStyle(poster.ink.opacity(0.5))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 5]))
+                    }
+                    if let last = curve.average.last {
+                        PointMark(x: .value("Step", last.step), y: .value("Average", last.value))
+                            .symbolSize(110)
+                            .foregroundStyle(poster.signal)
+                    }
                 }
-                if let goal {
-                    RuleMark(y: .value("Goal", goal))
-                        .foregroundStyle(poster.ink.opacity(0.5))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 5]))
-                }
-                if let last = curve.average.last {
-                    PointMark(x: .value("Step", last.step), y: .value("Average", last.value))
-                        .symbolSize(110)
-                        .foregroundStyle(poster.signal)
-                }
+                .chartXAxis(.hidden)
+                .chartYAxis(.hidden)
+                .chartLegend(.hidden)
+                .chartXScale(domain: x)
+                .chartYScale(domain: y)
             }
-            .chartXAxis(.hidden)
-            .chartYAxis(.hidden)
-            .chartLegend(.hidden)
-            .chartXScale(domain: horizontalRange)
-            .chartYScale(domain: range)
-            .animation(.smooth, value: range)
-            .animation(.smooth, value: horizontalRange)
+            .animation(.smooth, value: values)
+            .animation(.smooth, value: steps)
             Text("Average over the last 100 episodes")
                 .font(.app(.caption).weight(.medium))
                 .foregroundStyle(poster.ink.opacity(0.8))

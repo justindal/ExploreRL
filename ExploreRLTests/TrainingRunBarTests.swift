@@ -49,6 +49,12 @@ struct TrainingRunBarTests {
         #expect(ChartScale.growingSteps(from: 0, to: 1_150).contains(1_150))
     }
 
+    @Test func movingScaleAlwaysContainsTheLatestPoint() {
+        #expect(ChartScale.range(from: 0, to: 100, containing: [20, 80]) == 0...100)
+        #expect(ChartScale.range(from: 0, to: 100, containing: [-10, 250]) == -10...250)
+        #expect(ChartScale.range(from: 0, to: 100, containing: []) == 0...100)
+    }
+
     @Test func singleEpisodeSitsInTheMiddleOfTheChart() {
         #expect(ChartScale.growingSteps(from: 500, to: 500) == 499...501)
     }
