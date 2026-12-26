@@ -11,7 +11,7 @@ struct TrainingStageView: View {
         StagePage(
             poster: poster,
             progress: state.progress(totalTimesteps: vm.trainingConfig(for: id).totalTimesteps),
-            pinsHeader: true
+            pinsHeader: true, fillsBackground: false
         ) {
             TrainingStageHeader(id: id, env: env, vm: vm)
         } sheet: {

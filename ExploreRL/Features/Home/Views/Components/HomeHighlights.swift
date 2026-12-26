@@ -37,7 +37,8 @@ struct HomeHighlights: View {
     private var close: some View {
         if let agent = story.closeAgent {
             section("Almost there") {
-                HomeCloseCard(agent: agent) { actions.continueTraining(agent.session) }
+                HomeCloseCard(agent: agent) { actions.continueTraining(agent.session, .closeAgent) }
+                    .homeRunSource(.closeAgent, cornerRadius: 30)
             }
         }
     }
@@ -46,7 +47,9 @@ struct HomeHighlights: View {
     private var environments: some View {
         if let collection = story.home.collection {
             section("Environments") {
-                HomeCollectionCard(collection: collection, onOpen: actions.openEnvironment)
+                HomeCollectionCard(collection: collection) {
+                    actions.openEnvironment($0, .environment($0))
+                }
             }
         }
     }
@@ -55,7 +58,8 @@ struct HomeHighlights: View {
     private var suggestion: some View {
         if let spec = story.suggestion {
             section("Try next") {
-                HomeSuggestionCard(spec: spec) { actions.openEnvironment(spec.id) }
+                HomeSuggestionCard(spec: spec) { actions.openEnvironment(spec.id, .suggestion) }
+                    .homeRunSource(.suggestion, cornerRadius: 30)
             }
         }
     }

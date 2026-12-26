@@ -15,7 +15,7 @@ struct ModernWorkspaceHome: View {
                 isRendering: story.runID.map {
                     story.vm.trainingConfig(for: $0).renderDuringTraining
                 } ?? true,
-                openRun: story.runID.map { id in { actions.openEnvironment(id) } }
+                openRun: story.runID.map { id in { actions.openEnvironment(id, .hero) } }
             ) {
                 WorkspaceHeroBar(story: story, actions: actions)
                     .frame(maxWidth: 440)
@@ -62,6 +62,7 @@ struct ModernWorkspaceHome: View {
                     ForEach(story.home.recentSessions) { session in
                         HomeAgentCard(session: session) { actions.evaluate(session) }
                             .homeAgentMenu(session: session, actions: actions)
+                            .homeRunSource(.agent(session.id), cornerRadius: 26)
                     }
                 }
             }

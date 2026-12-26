@@ -9,6 +9,7 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
     let poster: EnvironmentPoster
     var progress = 0.0
     var pinsHeader = false
+    var fillsBackground = true
     @ViewBuilder let header: Header
     @ViewBuilder let sheet: Sheet
     @ViewBuilder let title: (StageScrollState) -> Title
@@ -88,7 +89,7 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
                 $0.statusBarColorScheme(navigationColorScheme ?? colorScheme)
             }
         #endif
-        .background(AppColor.paper)
+        .background(fillsBackground ? AppColor.paper : .clear)
     }
 
     private var titleItem: ToolbarItem<Void, some View> {

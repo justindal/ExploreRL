@@ -55,7 +55,9 @@ struct HomeAgentCard: View {
 extension View {
     func homeAgentMenu(session: SavedSession, actions: HomeActions) -> some View {
         contextMenu {
-            Button("Keep Training", systemImage: "play.fill") { actions.continueTraining(session) }
+            Button("Keep Training", systemImage: "play.fill") {
+                actions.continueTraining(session, .agent(session.id))
+            }
             Button("Evaluate", systemImage: "checkmark.circle") { actions.evaluate(session) }
         }
     }

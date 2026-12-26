@@ -14,7 +14,7 @@ struct ModernHomeView: View {
             HomeHero(
                 headline: headline, poster: poster, live: LiveRunStage(id: runID, vm: vm),
                 isRendering: runID.map { vm.trainingConfig(for: $0).renderDuringTraining } ?? true,
-                openRun: runID.map { id in { actions.openEnvironment(id) } }
+                openRun: runID.map { id in { actions.openEnvironment(id, .hero) } }
             ) { heroBar }
         } sheet: {
             sheet
@@ -44,9 +44,9 @@ struct ModernHomeView: View {
             HomeHeroBar(
                 title: "Start with \(spec.title)",
                 detail: spec.description ?? "",
-                action: { actions.openEnvironment(spec.id) }
+                action: { actions.openEnvironment(spec.id, .hero) }
             ) {
-                HomeHeroPlayButton(title: "Start") { actions.openEnvironment(spec.id) }
+                HomeHeroPlayButton(title: "Start") { actions.openEnvironment(spec.id, .hero) }
             }
         }
     }
@@ -55,7 +55,8 @@ struct ModernHomeView: View {
         VStack(alignment: .leading, spacing: 32) {
             if let close = home.closeAgent(besides: runID ?? home.sessions.first?.environmentID) {
                 section("Almost there") {
-                    HomeCloseCard(agent: close) { actions.continueTraining(close.session) }
+                    HomeCloseCard(agent: close) { actions.continueTraining(close.session, .closeAgent) }
+                        .homeRunSource(.closeAgent, cornerRadius: 30)
                 }
             }
             if !home.sessions.isEmpty {
@@ -63,12 +64,17 @@ struct ModernHomeView: View {
             }
             if let collection = home.collection {
                 section("Environments") {
-                    HomeCollectionCard(collection: collection, onOpen: actions.openEnvironment)
+                    HomeCollectionCard(collection: collection) {
+                        actions.openEnvironment($0, .environment($0))
+                    }
                 }
             }
             if let suggestion {
                 section("Try next") {
-                    HomeSuggestionCard(spec: suggestion) { actions.openEnvironment(suggestion.id) }
+                    HomeSuggestionCard(spec: suggestion) {
+                        actions.openEnvironment(suggestion.id, .suggestion)
+                    }
+                    .homeRunSource(.suggestion, cornerRadius: 30)
                 }
             }
             if showsLearn {
@@ -102,6 +108,7 @@ struct ModernHomeView: View {
                     ForEach(home.recentSessions) { session in
                         HomeAgentCard(session: session) { actions.evaluate(session) }
                             .homeAgentMenu(session: session, actions: actions)
+                            .homeRunSource(.agent(session.id), cornerRadius: 26)
                     }
                 }
             }

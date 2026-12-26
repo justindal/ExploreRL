@@ -8,24 +8,16 @@ import SwiftUI
 struct ContentView: View {
     @State private var trainViewModel = TrainViewModel()
     @State private var envSpecs: [EnvSpec] = []
-    @State private var sessionToLoad: SavedSession?
+    @State private var selectedTab: AppTab = .home
     @State private var sessionToEvaluate: SavedSession?
     @State private var evaluation = EvaluateViewModel()
     @State private var pendingImportURLs: [URL] = []
     @State private var showOnboarding = false
 
     #if os(macOS)
-        @State private var selectedTab: AppTab = .home
         @State private var navigation = TrainNavigation()
-        @SceneStorage("sidebarDestination") private var storedDestination = "home"
     #else
         @Environment(\.scenePhase) private var scenePhase
-        @SceneStorage("selectedTab") private var selectedTab: AppTab = .home
-        @State private var selectedIPadTab: AppTab = .home
-
-        private var mobileTab: Binding<AppTab> {
-            UIDevice.current.userInterfaceIdiom == .pad ? $selectedIPadTab : $selectedTab
-        }
     #endif
 
     @AppStorage(AppPreferenceKeys.showExploreTab) private var showExploreTab = true
@@ -39,8 +31,7 @@ struct ContentView: View {
                 IOSRootView(
                     trainViewModel: trainViewModel,
                     envSpecs: envSpecs,
-                    selectedTab: mobileTab,
-                    sessionToLoad: $sessionToLoad,
+                    selectedTab: $selectedTab,
                     sessionToEvaluate: $sessionToEvaluate,
                     pendingImportURLs: $pendingImportURLs,
                     showExploreTab: showExploreTab
@@ -53,11 +44,7 @@ struct ContentView: View {
         .onOpenURL { url in
             guard url.pathExtension.lowercased() == "xrlsession" else { return }
             pendingImportURLs.append(url)
-            #if os(macOS)
-                selectedTab = .library
-            #else
-                mobileTab.wrappedValue = .library
-            #endif
+            selectedTab = .library
         }
         .environment(
             \.environmentTitles,
@@ -73,9 +60,6 @@ struct ContentView: View {
             envSpecs = await Gymnazo.registry().values.sorted { $0.id < $1.id }
         }
         .onAppear {
-            #if os(macOS)
-                restoreDestination()
-            #endif
             if !hasSeenOnboarding {
                 showOnboarding = true
             }
@@ -85,9 +69,7 @@ struct ContentView: View {
             #if os(macOS)
                 if selectedTab == .explore { selectedTab = .home }
             #else
-                if mobileTab.wrappedValue == .explore {
-                    mobileTab.wrappedValue = .train
-                }
+                if selectedTab == .explore { selectedTab = .train }
             #endif
         }
         #if os(iOS)
@@ -137,23 +119,24 @@ struct ContentView: View {
                     )
             }
             .readsInterfaceStyle()
-            .onChange(of: destination) { _, newValue in
-                storedDestination = newValue.storageKey
-            }
         }
 
         @ViewBuilder
         private var macDetail: some View {
             switch selectedTab {
             case .home:
-                WorkspaceHomeView(
-                    envSpecs: envSpecs, showsLearn: showExploreTab, vm: trainViewModel,
-                    actions: HomeActions(
-                        openEnvironment: openRun, openLibrary: { selectedTab = .library },
-                        continueTraining: loadSession, evaluate: { sessionToEvaluate = $0 }
-                    ),
-                    openExplore: { selectedTab = .explore }
-                )
+                NavigationStack {
+                    WorkspaceHomeView(
+                        envSpecs: envSpecs, showsLearn: showExploreTab, vm: trainViewModel,
+                        actions: HomeActions(
+                            openEnvironment: { id, _ in openRun(id) },
+                            openLibrary: { selectedTab = .library },
+                            continueTraining: { session, _ in loadSession(session) },
+                            evaluate: { sessionToEvaluate = $0 }
+                        ),
+                        openExplore: { selectedTab = .explore }
+                    )
+                }
             case .library:
                 LibraryView(
                     externalImportURLs: $pendingImportURLs,
@@ -164,7 +147,6 @@ struct ContentView: View {
                 TrainView(
                     viewModel: trainViewModel,
                     envSpecs: envSpecs,
-                    sessionToLoad: $sessionToLoad,
                     navigation: $navigation
                 )
             case .explore:
@@ -175,19 +157,7 @@ struct ContentView: View {
         }
 
         private var showsRunBar: Bool {
-            destination.environmentID == nil
-        }
-
-        private var destination: WorkspaceDestination {
-            WorkspaceDestination(tab: selectedTab, environmentID: navigation.selectedEnvironmentID)
-        }
-
-        private func restoreDestination() {
-            guard let stored = WorkspaceDestination(storageKey: storedDestination),
-                showExploreTab || stored != .tab(.explore)
-            else { return }
-            selectedTab = stored.tab
-            navigation.selectedEnvironmentID = stored.environmentID
+            selectedTab != .train || navigation.selectedEnvironmentID == nil
         }
 
         private func openRun(_ id: String) {
@@ -196,8 +166,8 @@ struct ContentView: View {
         }
 
         private func loadSession(_ session: SavedSession) {
-            sessionToLoad = session
-            selectedTab = .train
+            trainViewModel.openSession(session)
+            openRun(session.environmentID)
         }
     #endif
 }
