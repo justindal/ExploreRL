@@ -25,6 +25,10 @@ struct TrainingRunDetails: View {
                         .padding(.horizontal, 24)
                 }
             }
+            if let agent = vm.solvedAgents[id] {
+                SolvedAgentPanel(agent: agent)
+                    .padding(.horizontal, AppLayout.spacing)
+            }
             RunSettingsSummary(config: config, onEdit: onEditSettings)
                 .padding(.horizontal, 24)
             if showsCharts, state.hasHistory {
@@ -46,7 +50,9 @@ struct TrainingRunDetails: View {
                 AlgorithmChip(text: config.algorithm.rawValue)
             }
             if let goal = env.spec?.rewardThreshold {
-                Text("Solved at an average reward of \(goal.formatted())")
+                Text(
+                    "Solved when it averages \(goal.formatted()) over \(SolvedRule.episodes) episodes"
+                )
                     .font(.app(.subheadline))
                     .foregroundStyle(AppColor.secondaryInk)
             }

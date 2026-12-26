@@ -12,7 +12,8 @@ struct EnvironmentPosterGrid: View {
             ForEach(specs, id: \.id) { spec in
                 NavigationLink(value: spec.id) {
                     EnvironmentPosterTile(
-                        environmentID: spec.id, title: spec.title, detail: detail(for: spec.id)
+                        environmentID: spec.id, title: spec.title, detail: detail(for: spec.id),
+                        isSolved: vm.hasSolution(for: spec.id)
                     )
                 }
             }

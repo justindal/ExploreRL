@@ -40,9 +40,16 @@ struct SidebarEnvironmentRow: View {
     }
 
     private var name: some View {
-        Text(title)
-            .font(.app(.body).weight(isSelected ? .semibold : .regular))
-            .foregroundStyle(AppColor.ink)
+        HStack(spacing: 5) {
+            Text(title)
+                .font(.app(.body).weight(isSelected ? .semibold : .regular))
+                .foregroundStyle(AppColor.ink)
+            if vm.hasSolution(for: id) {
+                SolvedMark()
+                    .font(.app(.footnote))
+                    .foregroundStyle(AppColor.improving)
+            }
+        }
     }
 
     private var artSize: CGFloat { usesPosters ? 42 : 24 }

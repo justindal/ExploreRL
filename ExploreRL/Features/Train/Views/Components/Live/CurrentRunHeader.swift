@@ -33,7 +33,10 @@ struct CurrentRunHeader: View {
 
     private var summary: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(title)
+                if vm.isSolved(id) { SolvedMark().font(.app(.title3)) }
+            }
             Spacer(minLength: 0)
             if let reward = state.meanReward {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {

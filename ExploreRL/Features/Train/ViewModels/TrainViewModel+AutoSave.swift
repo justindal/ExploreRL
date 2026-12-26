@@ -230,5 +230,6 @@ extension TrainViewModel {
         storage.invalidateExportCache()
         if let run { try? storage.delete(sessionID: run.id) }
         didKeep(agent, for: id)
+        await refreshSavedAgents()
     }
 }

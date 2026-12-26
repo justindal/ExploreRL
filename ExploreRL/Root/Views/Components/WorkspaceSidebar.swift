@@ -45,7 +45,7 @@ struct WorkspaceSidebar: View {
             }
         }
         .background(AppColor.paper)
-        .task { vm.refreshSavedBestRewards() }
+        .task(id: selection) { await vm.refreshSavedAgents() }
         #if os(macOS)
             .focusable()
             .focusEffectDisabled()

@@ -14,6 +14,7 @@ struct SessionSummaryTests {
         let agent = session(reward: 184.2)
         #expect(agent.goalDescription(200) == "\(15.8.formatted()) points to solved")
         #expect(agent.goalDescription(184) == "Solved")
+        #expect(session(reward: 184.2, episodes: 99).goalDescription(184) == nil)
         #expect(agent.goalDescription(nil) == nil)
         #expect(session(reward: nil).goalDescription(200) == nil)
     }
@@ -43,11 +44,12 @@ struct SessionSummaryTests {
     }
 
     private func session(
-        reward: Double? = 1, algorithm: AlgorithmType = .dqn,
+        reward: Double? = 1, episodes: Int = 100, algorithm: AlgorithmType = .dqn,
         settings: [String: SettingValue] = [:], savedAt: Date = Date()
     ) -> SavedSession {
         var state = TrainingState()
         state.meanReward = reward
+        state.episodeCount = episodes
         return SavedSession(
             id: UUID(), name: "Agent", environmentID: "LunarLander", algorithmType: algorithm,
             trainingConfig: TrainingConfig(), results: state.results, envSettings: settings,
