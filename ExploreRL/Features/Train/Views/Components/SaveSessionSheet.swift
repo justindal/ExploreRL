@@ -8,18 +8,41 @@ import SwiftUI
 struct SaveSessionSheet: View {
     let environmentTitle: String
     let algorithmType: AlgorithmType
+    let existingNames: () -> [String]
+    let updatableAgent: () -> SavedSession?
     let onSave: (String) async throws -> Void
+    let onUpdate: (SavedSession) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var name: String = ""
     @State private var errorMessage: String?
+    @State private var parent: SavedSession?
+    @State private var updatesParent = false
+    @State private var isSaving = false
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField("Session Name", text: $name)
-                        .textFieldStyle(.plain)
+                if let parent {
+                    Section {
+                        Picker("Save as", selection: $updatesParent) {
+                            Text("Keep as New").tag(false)
+                            Text("Update \(parent.name)").tag(true)
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                    } footer: {
+                        if updatesParent {
+                            Text("This run replaces what \(parent.name) has learned so far.")
+                        }
+                    }
+                }
+
+                if !updatesParent {
+                    Section {
+                        TextField("Session Name", text: $name)
+                            .textFieldStyle(.plain)
+                    }
                 }
 
                 Section {
@@ -45,25 +68,32 @@ struct SaveSessionSheet: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Button(updatesParent ? "Update" : "Save") { save() }
+                        .disabled(!canSave)
                 }
             }
             .onAppear {
-                name = SessionName.suggested(
-                    for: environmentTitle,
-                    existing: SessionStorage.shared.listSessions().map(\.name)
-                )
+                parent = updatableAgent()
+                name = SessionName.suggested(for: environmentTitle, existing: existingNames())
             }
         }
     }
 
+    private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var canSave: Bool { !isSaving && (updatesParent || !trimmedName.isEmpty) }
+
     private func save() {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
+        guard canSave else { return }
+        isSaving = true
         Task {
+            defer { isSaving = false }
             do {
-                try await onSave(trimmed)
+                if updatesParent, let parent {
+                    try await onUpdate(parent)
+                } else {
+                    try await onSave(trimmedName)
+                }
                 dismiss()
             } catch {
                 errorMessage = error.localizedDescription

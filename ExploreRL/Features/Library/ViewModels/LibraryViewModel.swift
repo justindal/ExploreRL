@@ -24,16 +24,18 @@ enum AlgorithmFilter: String, CaseIterable, Identifiable {
 final class LibraryViewModel {
 
     var sessions: [SavedSession] = []
+    private(set) var recentRuns: [SavedSession] = []
     private(set) var unreadableSessions: [UnreadableSession] = []
     var deleteError: String?
     var renameError: String?
+    var recentRunError: String?
     var transferError: String?
     var exportError: String?
     var lastImportedCount: Int?
     var sortOrder: SortOrder = .dateDesc
     var algorithmFilters: Set<AlgorithmFilter> = []
 
-    private let storage: SessionStorage
+    let storage: SessionStorage
 
     init(storage: SessionStorage = .shared) {
         self.storage = storage
@@ -42,6 +44,7 @@ final class LibraryViewModel {
     func loadSessions() {
         let listing = storage.listing()
         sessions = listing.sessions
+        recentRuns = listing.recentRuns
         unreadableSessions = listing.unreadable
     }
 
@@ -70,6 +73,7 @@ final class LibraryViewModel {
             try storage.delete(sessionID: session.id)
             storage.invalidateExportCache()
             sessions.removeAll { $0.id == session.id }
+            recentRuns.removeAll { $0.id == session.id }
         } catch {
             deleteError = error.localizedDescription
         }
@@ -140,7 +144,7 @@ final class LibraryViewModel {
         try storage.exportUnreadable(session)
     }
 
-    private func filter(_ list: [SavedSession], matching query: String) -> [SavedSession] {
+    func filter(_ list: [SavedSession], matching query: String) -> [SavedSession] {
         var result = list
 
         if !algorithmFilters.isEmpty {

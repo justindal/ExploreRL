@@ -15,6 +15,7 @@ final class SettingsViewModel {
     private(set) var isExporting = false
     private(set) var exportURL: URL?
     private(set) var sessionCount = 0
+    private(set) var recentRunCount = 0
     private(set) var savedPosters: [EnvironmentPoster] = []
 
     private(set) var deviceInfo = DeviceInfo()
@@ -24,6 +25,8 @@ final class SettingsViewModel {
     private let storage = SessionStorage.shared
 
     var hasSessions: Bool { sessionCount > 0 }
+
+    var canDelete: Bool { hasSessions || recentRunCount > 0 }
 
     var canExport: Bool { hasSessions && !isExporting }
 
@@ -46,6 +49,7 @@ final class SettingsViewModel {
     func refreshSessionCount() {
         let listing = storage.listing()
         sessionCount = listing.count
+        recentRunCount = listing.recentRuns.count
         savedPosters = listing.sessions.reduce(into: []) { posters, session in
             let poster = EnvironmentPoster(environmentID: session.environmentID)
             if !posters.contains(poster) { posters.append(poster) }
@@ -54,7 +58,8 @@ final class SettingsViewModel {
 
     func deleteAllSavedAgents() {
         do {
-            let count = storage.listing().count
+            let listing = storage.listing()
+            let count = listing.count + listing.recentRuns.count
             try storage.deleteAll()
             storage.invalidateExportCache()
             deleteAllError = nil

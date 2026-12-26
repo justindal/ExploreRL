@@ -13,7 +13,7 @@ extension TrainViewModel {
             snapshottingEnvs.insert(id)
             defer {
                 snapshottingEnvs.remove(id)
-                SessionStorage.shared.discard(snapshot)
+                storage.discard(snapshot)
             }
             switch proposed.algorithm {
             case .qLearning, .sarsa:

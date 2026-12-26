@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LibraryView: View {
     @Binding var externalImportURLs: [URL]
+    let savedRunCount: Int
     var onLoad: (SavedSession) -> Void
     var onEvaluate: (SavedSession) -> Void
 
@@ -14,6 +15,8 @@ struct LibraryView: View {
     @State private var searchText = ""
     @State private var shareURL: URL?
     @State private var deleteRequest: DeleteRequest?
+    @State private var recentRunRequest: RecentRunRequest?
+    @State private var path: [UUID] = []
     @State private var sessionToRename: SavedSession?
     @State private var renameText = ""
     @State private var showFiltersPopover = false
@@ -26,6 +29,10 @@ struct LibraryView: View {
 
     private var sessions: [SavedSession] {
         viewModel.sortedAndFilteredSessions(matching: searchText)
+    }
+
+    private var recentRuns: [SavedSession] {
+        viewModel.filteredRecentRuns(matching: searchText)
     }
 
     private var unreadableSessions: [UnreadableSession] {
@@ -87,13 +94,17 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             sidebarContent
                 .runBarInset()
         }
         .onAppear {
             viewModel.loadSessions()
             consumePendingImports()
+        }
+        .onChange(of: savedRunCount) { viewModel.loadSessions() }
+        .recentRunPrompts($recentRunRequest, viewModel: viewModel) { agent, run in
+            path = path.map { $0 == run.id ? agent.id : $0 }
         }
         .onChange(of: externalImportURLs) { _, _ in
             consumePendingImports()
@@ -204,7 +215,9 @@ struct LibraryView: View {
     @ViewBuilder
     private var sidebarContent: some View {
         Group {
-            if viewModel.sessions.isEmpty && viewModel.unreadableSessions.isEmpty {
+            if viewModel.sessions.isEmpty && viewModel.recentRuns.isEmpty
+                && viewModel.unreadableSessions.isEmpty
+            {
                 ContentUnavailableView(
                     "No Saved Sessions",
                     systemImage: "tray",
@@ -212,7 +225,7 @@ struct LibraryView: View {
                         "Train an agent and save your progress to see it here."
                     )
                 )
-            } else if groupedSessions.isEmpty && unreadableSessions.isEmpty {
+            } else if groupedSessions.isEmpty && recentRuns.isEmpty && unreadableSessions.isEmpty {
                 ContentUnavailableView(
                     "No Results",
                     systemImage: "magnifyingglass",
@@ -224,6 +237,8 @@ struct LibraryView: View {
                         SessionPosterCard(session: session)
                     }
                     .contextMenu { sessionActions(session) }
+                } header: {
+                    RecentRunPanel(runs: recentRuns, actions: recentRunActions)
                 } footer: {
                     unreadablePanel
                 }
@@ -233,14 +248,25 @@ struct LibraryView: View {
                         SessionShowcaseCard(session: session, isFeatured: isFeatured)
                     }
                     .contextMenu { sessionActions(session) }
+                } header: {
+                    RecentRunPanel(runs: recentRuns, actions: recentRunActions)
                 } footer: {
                     unreadablePanel
                 }
                 .refreshable { viewModel.loadSessions() }
             } else {
                 List {
+                    if !recentRuns.isEmpty {
+                        Section(RecentRunList.title) {
+                            RecentRunList(runs: recentRuns, actions: recentRunActions)
+                        }
+                    }
                     if horizontalSizeClass == .compact {
-                        sessionRows(sessions)
+                        if !sessions.isEmpty {
+                            Section(recentRuns.isEmpty ? "" : "Saved agents") {
+                                sessionRows(sessions)
+                            }
+                        }
                     } else {
                         ForEach(groupedSessions, id: \.envID) { group in
                             Section(environmentTitles[group.envID] ?? group.envID) {
@@ -298,7 +324,7 @@ struct LibraryView: View {
             }
         }
         .navigationDestination(for: UUID.self) { sessionID in
-            if let session = viewModel.sessions.first(where: {
+            if let session = (viewModel.sessions + viewModel.recentRuns).first(where: {
                 $0.id == sessionID
             }) {
                 LibraryDetailView(
@@ -307,7 +333,8 @@ struct LibraryView: View {
                     onEvaluate: onEvaluate,
                     onExport: exportAndShare,
                     onRename: beginRenaming,
-                    onDelete: { viewModel.delete(session: session) }
+                    onDelete: { viewModel.delete(session: session) },
+                    recentRunActions: session.origin == .autosaved ? recentRunActions : nil
                 )
                 .runBarInset()
             } else {
@@ -317,6 +344,14 @@ struct LibraryView: View {
                 )
             }
         }
+    }
+
+    private var recentRunActions: RecentRunActions {
+        RecentRunActions(
+            load: onLoad, evaluate: onEvaluate,
+            keep: { recentRunRequest = .keep($0) },
+            update: { recentRunRequest = .update($1, from: $0) },
+            delete: requestDelete, parent: viewModel.parent)
     }
 
     private var unreadablePanel: some View {

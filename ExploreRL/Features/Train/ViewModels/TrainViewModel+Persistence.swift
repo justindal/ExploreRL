@@ -10,14 +10,14 @@ extension TrainViewModel {
 
     func saveSession(for id: String, name: String) async throws {
         let snapshot = try await makeSnapshot(for: id)
-        defer { SessionStorage.shared.discard(snapshot) }
-        _ = try SessionStorage.shared.saveSnapshot(snapshot, name: name)
+        defer { storage.discard(snapshot) }
+        _ = try keep(snapshot, name: name)
     }
 
     func canSnapshot(_ id: String) -> Bool {
         trainingTasks[id] == nil && !snapshottingEnvs.contains(id) && !resettingEnvs.contains(id)
             && trainingState(for: id).status != .training && trainingState(for: id).currentTimestep > 0
-            && hasAlgorithm(for: id)
+            && hasAlgorithm(for: id) && refills[id]?.isCollecting != true
     }
 
     func hasAlgorithm(for id: String) -> Bool {
@@ -37,33 +37,60 @@ extension TrainViewModel {
         snapshottingEnvs.insert(id)
         defer { snapshottingEnvs.remove(id) }
         flushAccumulator(for: id)
-        let config = trainingConfig(for: id)
         let state = trainingState(for: id)
-        let session = SavedSession(
-            id: UUID(), name: "Current run", environmentID: id, algorithmType: config.algorithm,
-            trainingConfig: config, results: state.results, envSettings: settings(for: id),
-            savedAt: .now, environmentVersion: EnvironmentVersion.current(for: id),
-            observationVersion: id == MetroRunnerSettings.id ? MetroRunnerObservation.version : nil,
-            activeTrainingSeconds: activeTrainingElapsed(for: id), timingStartTimestep: trainingTimings[id]?.initialTimestep,
-            appVersion: AppRelease.version, gymnazoVersion: GymnazoRelease.version,
-            parentID: parentSessionIDs[id]
-        )
+        let session = makeSession(for: id, state: state)
         let snapshot = TrainingSnapshot(
             session: session, history: state.history,
-            directory: SessionStorage.shared.snapshotDirectory(for: session.id))
+            directory: storage.snapshotDirectory(for: session.id))
         do {
-            switch config.algorithm {
-            case .qLearning, .sarsa: try await tabularAgents[id]?.save(to: snapshot.checkpointDirectory)
-            case .dqn: try await dqnAlgorithms[id]?.save(to: snapshot.checkpointDirectory)
-            case .ppo: try await ppoAlgorithms[id]?.save(to: snapshot.checkpointDirectory)
-            case .sac: try await sacAlgorithms[id]?.save(to: snapshot.checkpointDirectory)
-            case .td3: try await td3Algorithms[id]?.save(to: snapshot.checkpointDirectory)
-            }
+            try await checkpointWriter(for: id)?(snapshot.checkpointDirectory)
             try Task.checkCancellation()
             return snapshot
         } catch {
-            SessionStorage.shared.discard(snapshot)
+            storage.discard(snapshot)
             throw error
+        }
+    }
+
+    func makeSession(
+        for id: String, state: TrainingState, sessionID: UUID = UUID(), name: String = "Current run",
+        startedAt: Date = .now
+    ) -> SavedSession {
+        let config = trainingConfig(for: id)
+        return SavedSession(
+            id: sessionID, name: name, environmentID: id, algorithmType: config.algorithm,
+            trainingConfig: config, results: state.results, envSettings: settings(for: id),
+            savedAt: startedAt, modifiedAt: .now,
+            environmentVersion: EnvironmentVersion.current(for: id),
+            observationVersion: id == MetroRunnerSettings.id ? MetroRunnerObservation.version : nil,
+            activeTrainingSeconds: activeTrainingElapsed(for: id),
+            timingStartTimestep: trainingTimings[id]?.initialTimestep,
+            learningResumesAt: learningResumeStep(for: id),
+            appVersion: AppRelease.version, gymnazoVersion: GymnazoRelease.version,
+            parentID: parentSessionIDs[id]
+        )
+    }
+
+    typealias CheckpointWriter = @MainActor @Sendable (URL) async throws -> Void
+
+    /// A function that saves the agent `id` has now, even if another one replaces it later.
+    func checkpointWriter(for id: String) -> CheckpointWriter? {
+        switch trainingConfig(for: id).algorithm {
+        case .qLearning, .sarsa:
+            guard let agent = tabularAgents[id] else { return nil }
+            return { try await agent.save(to: $0) }
+        case .dqn:
+            guard let agent = dqnAlgorithms[id] else { return nil }
+            return { try await agent.save(to: $0) }
+        case .ppo:
+            guard let agent = ppoAlgorithms[id] else { return nil }
+            return { try await agent.save(to: $0) }
+        case .sac:
+            guard let agent = sacAlgorithms[id] else { return nil }
+            return { try await agent.save(to: $0) }
+        case .td3:
+            guard let agent = td3Algorithms[id] else { return nil }
+            return { try await agent.save(to: $0) }
         }
     }
 
@@ -72,6 +99,7 @@ extension TrainViewModel {
     func openSession(_ session: SavedSession) -> Task<Void, Never>? {
         let id = session.environmentID
         guard openingSessions[id] == nil else { return nil }
+        if recentRuns[id]?.id == session.id, hasAlgorithm(for: id) { return nil }
         openingSessions[id] = session
         sessionErrors[id] = nil
         return Task {
@@ -98,12 +126,17 @@ extension TrainViewModel {
         let task = trainingTasks[id]
         task?.cancel()
         await task?.value
+        await runSaves[id]?.value
+        let session = storage.agent(withID: session.id) ?? session
         stopFlushLoop(for: id)
         accumulators[id] = nil
         trainingTimings[id] = nil
         trainingPhases[id] = nil
         trainingTasks[id] = nil
         parentSessionIDs[id] = nil
+        recentRuns[id] = nil
+        refills[id] = nil
+        autoSaveNotices[id] = nil
         tabularAgents[id] = nil
         dqnAlgorithms[id] = nil
         ppoAlgorithms[id] = nil
@@ -120,7 +153,7 @@ extension TrainViewModel {
             throw SessionCompatibility.explain(error, loading: session)
         }
 
-        let history = try? await SessionStorage.shared.loadHistory(for: session.id)
+        let history = try? await storage.loadHistory(for: session.id)
         var restoredState = TrainingState(
             results: session.results, history: history ?? TrainingHistory())
         restoredState.status = restoredState.currentTimestep >= session.trainingConfig.totalTimesteps ? .completed : .paused
@@ -131,14 +164,14 @@ extension TrainViewModel {
         )
         trainingTimings[id]?.pause(at: .now)
         trainingStates[id] = restoredState
-        parentSessionIDs[id] = session.id
+        adopt(session)
     }
 
     private func restoreAlgorithm(from session: SavedSession) async throws {
         let id = session.environmentID
         await createEnv(id: id)
         if case .error(let error) = envStates[id] { throw error }
-        let checkpointDir = SessionStorage.shared.checkpointDirectory(for: session.id)
+        let checkpointDir = storage.checkpointDirectory(for: session.id)
 
         switch session.algorithmType {
         case .qLearning, .sarsa:

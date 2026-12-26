@@ -359,6 +359,29 @@ nonisolated struct TrainingState: Equatable, Codable {
         renderVersion = 0
     }
 
+    /// This state as it was at an earlier step, to match a checkpoint taken then.
+    func rewound(to timestep: Int) -> TrainingState {
+        guard timestep < currentTimestep else { return self }
+        var state = self
+        var history = history
+        for metric in TrainingHistory.Metric.allCases {
+            let points = zip(history[metric].steps, history[metric].values)
+                .filter { $0.0 <= timestep }
+            history[metric] = .init(steps: points.map(\.0), values: points.map(\.1))
+        }
+        state.history = history
+        state.currentTimestep = timestep
+        state.episodeCount -= episodeLengthHistory.count - state.episodeLengthHistory.count
+        state.meanReward = Self.recentMean(state.rewardHistory)
+        state.meanEpisodeLength = Self.recentMean(state.episodeLengthHistory)
+        return state
+    }
+
+    private static func recentMean(_ values: [Double]) -> Double? {
+        let recent = values.suffix(100)
+        return recent.isEmpty ? nil : recent.reduce(0, +) / Double(recent.count)
+    }
+
     mutating func recordEpisode(reward: Double, length: Int, timestep: Int) {
         episodeCount += 1
         let safeStep = max(0, timestep)

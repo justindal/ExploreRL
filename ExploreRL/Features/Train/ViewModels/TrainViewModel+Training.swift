@@ -55,6 +55,7 @@ extension TrainViewModel {
         accumulators[id] = accumulator
         startFlushLoop(for: id)
         currentRunID = id
+        beginRecentRun(for: id)
         beginBackgroundTask(for: id)
 
         trainingTasks[id] = Task { [weak self] in
@@ -97,6 +98,7 @@ extension TrainViewModel {
         accumulators[id] = accumulator
         startFlushLoop(for: id)
         currentRunID = id
+        beginRecentRun(for: id)
         beginBackgroundTask(for: id)
 
         let config = trainingConfig(for: id)
@@ -140,6 +142,9 @@ extension TrainViewModel {
         trainingTimings[id] = nil
         trainingPhases[id] = nil
         parentSessionIDs[id] = nil
+        recentRuns[id] = nil
+        refills[id] = nil
+        autoSaveNotices[id] = nil
         tabularAgents[id] = nil
         dqnAlgorithms[id] = nil
         ppoAlgorithms[id] = nil
@@ -173,6 +178,7 @@ extension TrainViewModel {
             trainingTimings[id]?.pause(at: .now)
             flushAccumulator(for: id)
             stopFlushLoop(for: id)
+            saveRun(for: id)
             trainingTasks[id] = nil
             trainingPhases[id] = nil
             updateBackgroundTask()
@@ -180,6 +186,7 @@ extension TrainViewModel {
 
         do {
             var resumes = isResuming
+            _ = try? await checkpointWrites[id]?.value
             while true {
                 try Task.checkCancellation()
                 let device = trainingDevice
@@ -188,6 +195,10 @@ extension TrainViewModel {
                 )
                 if isFinished { break }
                 resumes = true
+                if !isTrainingActive {
+                    saveRun(for: id)
+                    _ = try? await checkpointWrites[id]?.value
+                }
             }
         } catch is CancellationError {
             updateTrainingState(for: id) { $0.status = .paused }
@@ -245,12 +256,28 @@ extension TrainViewModel {
         isResuming: Bool,
         liveView: LiveViewState?
     ) async throws {
-        let totalTimesteps = config.totalTimesteps
-
         try Task.checkCancellation()
         try await TrainingDevice.prepare {
             try await self.prepareAlgorithm(for: id, config: config)
         }
+        try await refillReplayData(for: id, config: config) {
+            try await self.runLearning(
+                for: id, config: config, accumulator: accumulator, isResuming: true,
+                liveView: liveView)
+        }
+        try await runLearning(
+            for: id, config: config, accumulator: accumulator, isResuming: isResuming,
+            liveView: liveView)
+    }
+
+    private func runLearning(
+        for id: String,
+        config: TrainingConfig,
+        accumulator: TrainingAccumulator,
+        isResuming: Bool,
+        liveView: LiveViewState?
+    ) async throws {
+        let totalTimesteps = config.totalTimesteps
         switch config.algorithm {
         case .qLearning, .sarsa:
             try await runTabularTraining(
@@ -355,7 +382,8 @@ extension TrainViewModel {
         try Task.checkCancellation()
         try await agent.learn(
             totalTimesteps: totalTimesteps,
-            callbacks: callbacks,
+            callbacks: agentCallbacks(for: id),
+            events: callbacks,
             resetProgress: false
         )
 
@@ -400,7 +428,8 @@ extension TrainViewModel {
         try Task.checkCancellation()
         try await dqn.learn(
             totalTimesteps: totalTimesteps,
-            callbacks: callbacks,
+            callbacks: agentCallbacks(for: id),
+            events: callbacks,
             resetProgress: !isResuming
         )
 
@@ -538,7 +567,8 @@ extension TrainViewModel {
         try Task.checkCancellation()
         try await sac.learn(
             totalTimesteps: totalTimesteps,
-            callbacks: callbacks,
+            callbacks: agentCallbacks(for: id),
+            events: callbacks,
             resetProgress: !isResuming
         )
 

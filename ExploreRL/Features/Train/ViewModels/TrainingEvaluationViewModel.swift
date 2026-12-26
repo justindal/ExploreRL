@@ -10,14 +10,16 @@ final class TrainingEvaluationViewModel {
     var saveToLibrary = false
     var name = ""
     private var isClosed = false
+    private var train: TrainViewModel?
 
     func prepare(using train: TrainViewModel, id: String) async {
         guard snapshot == nil, !isClosed else { return }
         errorMessage = nil
+        self.train = train
         do {
             let prepared = try await train.makeSnapshot(for: id)
             guard !isClosed, !Task.isCancelled else {
-                SessionStorage.shared.discard(prepared)
+                train.storage.discard(prepared)
                 return
             }
             snapshot = prepared
@@ -34,7 +36,7 @@ final class TrainingEvaluationViewModel {
         errorMessage = nil
         defer { isSaving = false }
         do {
-            if saveToLibrary { _ = try SessionStorage.shared.saveSnapshot(snapshot, name: name) }
+            if saveToLibrary { _ = try train?.keep(snapshot, name: name) }
             isConfirmed = true
         } catch {
             errorMessage = error.localizedDescription
@@ -44,7 +46,8 @@ final class TrainingEvaluationViewModel {
     func close() async {
         isClosed = true
         await evaluation.finishEvaluation()
-        if let snapshot { SessionStorage.shared.discard(snapshot) }
+        if let snapshot { train?.storage.discard(snapshot) }
         snapshot = nil
+        train = nil
     }
 }

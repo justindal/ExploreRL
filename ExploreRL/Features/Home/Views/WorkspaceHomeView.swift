@@ -26,6 +26,7 @@ struct WorkspaceHomeView: View {
         .runBarInset()
         .exploreDestinations()
         .onAppear { home.loadSessions(specs: envSpecs) }
+        .onChange(of: vm.savedRunCount) { home.loadSessions(specs: envSpecs) }
         .onChange(of: envSpecs.map(\.id)) { home.loadSessions(specs: envSpecs) }
     }
 

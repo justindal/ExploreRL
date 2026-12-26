@@ -125,11 +125,13 @@ struct TrainDetailView: View {
         case .save:
             SaveSessionSheet(
                 environmentTitle: vm.runName(for: id),
-                algorithmType: vm.trainingConfig(for: id).algorithm
-            ) { name in
-                try await vm.saveSession(for: id, name: name)
-            }
-            .presentationDetents([.medium])
+                algorithmType: vm.trainingConfig(for: id).algorithm,
+                existingNames: { vm.storage.listSessions().map(\.name) },
+                updatableAgent: { vm.updatableAgent(for: id) },
+                onSave: { try await vm.saveSession(for: id, name: $0) },
+                onUpdate: { try await vm.updateAgent($0.id, from: id) }
+            )
+            .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         case .load:
             LoadSessionSheet(environmentID: id, onLoad: load)

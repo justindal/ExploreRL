@@ -35,7 +35,12 @@ struct HomeHighlights: View {
 
     @ViewBuilder
     private var close: some View {
-        if let agent = story.closeAgent {
+        if let run = story.unfinishedRun {
+            section("Pick up where you left off") {
+                HomeContinueCard(run: run) { actions.continueTraining(run, .recentRun) }
+                    .homeRunSource(.recentRun, cornerRadius: 30)
+            }
+        } else if let agent = story.closeAgent {
             section("Almost there") {
                 HomeCloseCard(agent: agent) { actions.continueTraining(agent.session, .closeAgent) }
                     .homeRunSource(.closeAgent, cornerRadius: 30)

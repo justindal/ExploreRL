@@ -18,6 +18,7 @@ struct SessionFact: Identifiable, Equatable {
 
 extension SavedSession {
     func savedDescription(calendar: Calendar = .current) -> String {
+        let savedAt = origin == .autosaved ? modifiedAt : savedAt
         let time = savedAt.formatted(date: .omitted, time: .shortened)
         if calendar.isDateInToday(savedAt) { return "saved today at \(time)" }
         if calendar.isDateInYesterday(savedAt) { return "saved yesterday at \(time)" }

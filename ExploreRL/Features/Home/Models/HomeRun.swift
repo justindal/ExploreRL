@@ -4,6 +4,7 @@ struct HomeRun: Hashable {
     enum Source: Hashable {
         case hero
         case closeAgent
+        case recentRun
         case suggestion
         case environment(String)
         case agent(UUID)

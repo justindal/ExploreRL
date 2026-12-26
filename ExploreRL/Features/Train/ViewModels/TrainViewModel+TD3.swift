@@ -38,7 +38,8 @@ extension TrainViewModel {
         try Task.checkCancellation()
         try await td3.learn(
             totalTimesteps: totalTimesteps,
-            callbacks: callbacks,
+            callbacks: agentCallbacks(for: id),
+            events: callbacks,
             resetProgress: !isResuming
         )
 

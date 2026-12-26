@@ -23,7 +23,7 @@ struct SettingsHelpRows: View {
 }
 
 struct SettingsResetRows: View {
-    let hasSessions: Bool
+    let canDelete: Bool
     let perform: (SettingsAction) -> Void
     @State private var confirmsReset = false
     @State private var confirmsDelete = false
@@ -44,15 +44,15 @@ struct SettingsResetRows: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(AppColor.declining)
-            .opacity(hasSessions ? 1 : 0.4)
-            .disabled(!hasSessions)
+            .opacity(canDelete ? 1 : 0.4)
+            .disabled(!canDelete)
             .confirmationDialog(
                 "Delete all saved agents?", isPresented: $confirmsDelete, titleVisibility: .visible
             ) {
                 Button("Delete All", role: .destructive) { perform(.deleteAgents) }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This cannot be undone.")
+                Text("This also deletes your recent runs and cannot be undone.")
             }
         }
     }

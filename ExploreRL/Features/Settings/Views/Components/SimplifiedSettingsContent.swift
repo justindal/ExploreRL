@@ -37,7 +37,7 @@ struct SimplifiedSettingsContent: View {
                     infoURL: viewModel.exploreRLInfoURL, version: viewModel.appVersion,
                     perform: perform)
             }
-            SettingsResetRows(hasSessions: viewModel.hasSessions, perform: perform)
+            SettingsResetRows(canDelete: viewModel.canDelete, perform: perform)
         }
         .padding(.horizontal, 4)
     }

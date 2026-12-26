@@ -106,6 +106,10 @@ struct FloatingTrainingBar: View {
 
     private var notice: (text: String, color: Color)? {
         if case .failed(let error) = trainingState.status { return (error, AppColor.declining) }
+        if vm.isRefilling(id) {
+            return ("Refilling the agent's memory before it learns again.", .secondary)
+        }
+        if let message = vm.autoSaveNotices[id] { return (message, .secondary) }
         if let message = trainingState.statusMessage { return (message, .primary) }
         if trainingState.status != .training, let reason = policy.reason {
             return (reason, .secondary)

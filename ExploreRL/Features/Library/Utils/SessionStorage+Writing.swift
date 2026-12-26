@@ -28,7 +28,13 @@ nonisolated extension SessionStorage {
         }
     }
 
-    func replaceFolder(for id: UUID, prepare: (SessionFolder) throws -> Void) throws {
+    /// Swaps in a complete new folder for an agent, or leaves the old one untouched.
+    ///
+    /// `check` sees the folder that is about to be replaced. Nothing changes when it throws.
+    func replaceFolder(
+        for id: UUID, check: (SessionFolder) throws -> Void = { _ in },
+        prepare: (SessionFolder) throws -> Void
+    ) throws {
         try withStagingDirectory { url in
             let staged = SessionFolder(url: url.appending(path: "agent", directoryHint: .isDirectory))
             let fm = FileManager.default
@@ -37,6 +43,7 @@ nonisolated extension SessionStorage {
             excludeReplayDataFromBackup(in: staged)
 
             try changes.withLock { _ in
+                try check(folder(for: id))
                 let target = folder(for: id).url
                 try fm.createDirectory(at: sessionsDirectory, withIntermediateDirectories: true)
                 if target.fileExists {

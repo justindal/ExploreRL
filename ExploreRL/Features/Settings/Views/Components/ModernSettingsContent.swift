@@ -39,7 +39,7 @@ struct ModernSettingsContent: View {
             section("Help") {
                 SettingsHelpRows(infoURL: viewModel.exploreRLInfoURL, version: nil, perform: perform)
                     .card()
-                SettingsResetRows(hasSessions: viewModel.hasSessions, perform: perform)
+                SettingsResetRows(canDelete: viewModel.canDelete, perform: perform)
                     .card()
             }
             Text("ExploreRL \(viewModel.appVersion)")

@@ -2,6 +2,7 @@ import Foundation
 
 nonisolated struct SessionListing: Equatable, Sendable {
     var sessions: [SavedSession] = []
+    var recentRuns: [SavedSession] = []
     var unreadable: [UnreadableSession] = []
 
     var count: Int { sessions.count + unreadable.count }
