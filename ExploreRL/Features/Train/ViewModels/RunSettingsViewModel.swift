@@ -376,6 +376,9 @@ extension RunSettingsViewModel {
         let changed = changedFields(in: sheet)
         guard let first = changed.first else { return action }
         guard changed.count == 1 else { return hasProgress ? "Undo changes" : "Back to defaults" }
+        if first == .hyperparameter("netArch") {
+            return "\(action), \(RunSettingTopic.network.summary(for: baselineConfig))"
+        }
         guard case .number(let format)? = control(for: first)?.kind else { return action }
         let value = Self.number(
             for: first, config: baselineConfig, settings: defaultSettings)

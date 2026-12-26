@@ -52,7 +52,12 @@ enum RunSettingTopic: String, CaseIterable, Identifiable {
         case .entropy:
             "How strongly the agent is rewarded for keeping its options open."
         case .network:
-            "The size and shape of the network that picks each move."
+            switch algorithm {
+            case .sac, .td3:
+                "\(algorithm.rawValue) trains an actor that picks moves and critics that score them."
+            case .qLearning, .sarsa, .dqn, .ppo:
+                "Bigger networks can learn harder tasks, but they train more slowly."
+            }
         case .replayBuffer:
             "How many past steps the agent remembers and learns from."
         }
