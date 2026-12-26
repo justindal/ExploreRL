@@ -25,6 +25,7 @@ struct HomeHero<Bar: View>: View {
     private var preview: RunPreview {
         RunPreview(
             isRendering: isRendering, isActive: live != nil,
+            showsEnvironment: live?.showsEnvironment == true,
             showsChartWhenFolded: showsChartWhenFolded)
     }
 

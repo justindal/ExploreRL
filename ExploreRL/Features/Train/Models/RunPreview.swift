@@ -6,12 +6,14 @@ struct RunPreview: Equatable {
 
     let isRendering: Bool
     let isActive: Bool
+    let showsEnvironment: Bool
     let showsChartWhenFolded: Bool
 
     var isFolded: Bool { !isRendering && !(isActive && showsChartWhenFolded) }
 
     var control: Control? {
         guard isActive else { return nil }
-        return isRendering ? .contentPicker : .chartButton
+        guard isRendering else { return .chartButton }
+        return showsEnvironment ? .contentPicker : nil
     }
 }

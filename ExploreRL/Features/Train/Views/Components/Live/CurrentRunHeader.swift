@@ -11,6 +11,7 @@ struct CurrentRunHeader: View {
         let live = LiveRunStage(id: id, vm: vm)
         let preview = RunPreview(
             isRendering: vm.trainingConfig(for: id).renderDuringTraining, isActive: live != nil,
+            showsEnvironment: live?.showsEnvironment == true,
             showsChartWhenFolded: showsChartWhenFolded)
         StageHeader(poster: poster, isFolded: preview.isFolded) {
             RunPicture(live: live, poster: poster, open: open)

@@ -78,7 +78,11 @@ struct LiveRunStage: View {
     }
 
     private var content: LiveHeroContent {
-        !showsEnvironment && showsChartWhenFolded ? .chart : preferred
+        showsEnvironment || isFolded ? preferred : .chart
+    }
+
+    private var isFolded: Bool {
+        !vm.trainingConfig(for: id).renderDuringTraining && !showsChartWhenFolded
     }
 
     private var poster: EnvironmentPoster { EnvironmentPoster(environmentID: id) }

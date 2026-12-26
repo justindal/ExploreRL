@@ -7,7 +7,8 @@ struct RunPreviewTests {
         for isActive in [true, false] {
             for showsChart in [true, false] {
                 let preview = RunPreview(
-                    isRendering: true, isActive: isActive, showsChartWhenFolded: showsChart)
+                    isRendering: true, isActive: isActive, showsEnvironment: isActive,
+                    showsChartWhenFolded: showsChart)
                 #expect(!preview.isFolded)
                 #expect(preview.control == (isActive ? .contentPicker : nil))
             }
@@ -16,11 +17,13 @@ struct RunPreviewTests {
 
     @Test
     func testIsFolded_whenRenderingIsOff_unfoldsOnlyForTheChart() {
-        let folded = RunPreview(isRendering: false, isActive: true, showsChartWhenFolded: false)
+        let folded = RunPreview(
+            isRendering: false, isActive: true, showsEnvironment: false, showsChartWhenFolded: false)
         #expect(folded.isFolded)
         #expect(folded.control == .chartButton)
 
-        let chart = RunPreview(isRendering: false, isActive: true, showsChartWhenFolded: true)
+        let chart = RunPreview(
+            isRendering: false, isActive: true, showsEnvironment: false, showsChartWhenFolded: true)
         #expect(!chart.isFolded)
         #expect(chart.control == .chartButton)
     }
@@ -29,9 +32,18 @@ struct RunPreviewTests {
     func testIsFolded_whenRunEndedWithoutRendering_staysFolded() {
         for showsChart in [true, false] {
             let preview = RunPreview(
-                isRendering: false, isActive: false, showsChartWhenFolded: showsChart)
+                isRendering: false, isActive: false, showsEnvironment: false,
+                showsChartWhenFolded: showsChart)
             #expect(preview.isFolded)
             #expect(preview.control == nil)
         }
+    }
+
+    @Test
+    func testControl_whenRenderingWithoutAFrame_isHidden() {
+        let preview = RunPreview(
+            isRendering: true, isActive: true, showsEnvironment: false, showsChartWhenFolded: false)
+        #expect(!preview.isFolded)
+        #expect(preview.control == nil)
     }
 }
