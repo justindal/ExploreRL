@@ -35,7 +35,7 @@ struct OnboardingWelcomePage: View {
                     poster: scene, bottomInset: textHeight(in: proxy.size.height), fillsSky: true
                 )
                 .overlay {
-                    if !isWide, scene != .cartPole { textBackground }
+                    if !isWide, scene != .cartPole || usesLargeText { textBackground }
                 }
                 .id(scene)
                 .transition(.opacity)
@@ -46,16 +46,18 @@ struct OnboardingWelcomePage: View {
         }
     }
 
+    private var usesLargeText: Bool { dynamicTypeSize.isAccessibilitySize }
+
     private func textHeight(in height: Double) -> Double {
         guard !isWide else { return 0 }
-        return height * (dynamicTypeSize.isAccessibilitySize ? 0.6 : 0.36)
+        return height * (usesLargeText ? 0.6 : 0.36)
     }
 
     private var textBackground: some View {
         LinearGradient(
             stops: [
-                .init(color: scene.background.opacity(0), location: dynamicTypeSize.isAccessibilitySize ? 0.3 : 0.56),
-                .init(color: scene.background, location: dynamicTypeSize.isAccessibilitySize ? 0.45 : 0.76),
+                .init(color: scene.background.opacity(0), location: usesLargeText ? 0.4 : 0.56),
+                .init(color: scene.background, location: usesLargeText ? 0.55 : 0.76),
             ],
             startPoint: .top, endPoint: .bottom)
     }

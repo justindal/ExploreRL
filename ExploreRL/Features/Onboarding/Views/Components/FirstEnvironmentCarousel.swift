@@ -67,6 +67,7 @@ struct FirstEnvironmentCarousel: View {
 
 private struct FirstEnvironmentCard: View {
     let environment: FirstEnvironment
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         StageBanner(poster: environment.poster) {
@@ -84,7 +85,7 @@ private struct FirstEnvironmentCard: View {
             Text(environment.detail)
                 .font(.app(.subheadline).weight(.medium))
                 .opacity(0.85)
-            if environment.isRecommended {
+            if environment.isRecommended, !dynamicTypeSize.isAccessibilitySize {
                 Text("Good first pick")
                     .font(.app(.footnote).weight(.semibold))
                     .padding(.horizontal, 10)

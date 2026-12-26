@@ -50,7 +50,7 @@ struct OnboardingLayout<Picture: View, Message: View, Controls: View>: View {
     }
 
     private var pictureHeight: CGFloat {
-        fillsPictureWidth && dynamicTypeSize.isAccessibilitySize ? 460 : 220
+        fillsPictureWidth && dynamicTypeSize.isAccessibilitySize ? 500 : 220
     }
 
     private func fitting(@ViewBuilder _ content: () -> some View) -> some View {
