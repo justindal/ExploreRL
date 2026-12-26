@@ -9,7 +9,9 @@ struct SessionShowcaseCard: View {
             SessionPosterCard(session: session, minHeight: 274)
         } else {
             EnvironmentPosterTile(
-                environmentID: session.environmentID, title: session.name, detail: detail)
+                environmentID: session.environmentID, title: session.name, detail: detail
+            )
+            .notUploadedBadge(session.id)
         }
     }
 

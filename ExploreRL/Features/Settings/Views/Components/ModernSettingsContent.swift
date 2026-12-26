@@ -5,6 +5,7 @@ struct ModernSettingsContent: View {
     @Binding var showsLessons: Bool
     @Binding var trainsSeveral: Bool
     let perform: (SettingsAction) -> Void
+    @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
@@ -35,6 +36,7 @@ struct ModernSettingsContent: View {
             }
             section("Library") {
                 SettingsLibraryCard(viewModel: viewModel, perform: perform)
+                if let sync { LibrarySyncRows(sync: sync).card() }
             }
             section("Help") {
                 SettingsHelpRows(infoURL: viewModel.exploreRLInfoURL, version: nil, perform: perform)

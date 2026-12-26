@@ -4,6 +4,7 @@ import Foundation
 final class SessionDetailViewModel {
     private(set) var history = TrainingHistory()
     private(set) var chartsError: String?
+    private(set) var lacksReplayData = false
     private let storage: SessionStorage
 
     init(storage: SessionStorage = .shared) {
@@ -11,6 +12,9 @@ final class SessionDetailViewModel {
     }
 
     func load(_ session: SavedSession) {
+        lacksReplayData =
+            session.algorithmType.usesReplayData
+            && !storage.folder(for: session.id).replayData.fileExists
         do {
             history = try storage.history(in: storage.folder(for: session.id))
             chartsError = nil

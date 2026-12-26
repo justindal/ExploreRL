@@ -68,12 +68,13 @@ actor LibrarySync {
 
     /// Removes every agent from iCloud and stops syncing. Agents stay on this device.
     func deleteCopies() async throws {
+        let wasSyncing = library != nil
         await stopEngine()
         do {
             _ = try await container.privateCloudDatabase.deleteRecordZone(withID: AgentRecord.zoneID)
         } catch let error as CKError where error.code == .zoneNotFound || error.code == .userDeletedZone {
         } catch {
-            await start()
+            if wasSyncing { await start() }
             throw error
         }
         await stop()

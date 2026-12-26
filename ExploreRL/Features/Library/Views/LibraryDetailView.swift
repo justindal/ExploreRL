@@ -19,6 +19,7 @@ struct LibraryDetailView: View {
     @State private var showDeleteAlert = false
     @State private var viewModel = SessionDetailViewModel()
     @Environment(\.usesPosters) private var usesPosters
+    @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
     #if os(iOS)
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
@@ -51,7 +52,10 @@ struct LibraryDetailView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This will permanently delete this saved session and its trained model.")
+                Text(
+                    deletesEverywhere
+                        ? "This will permanently delete this saved session and its trained model from all your devices."
+                        : "This will permanently delete this saved session and its trained model.")
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if isCompact {
@@ -69,11 +73,11 @@ struct LibraryDetailView: View {
         } else if usesPosters {
             ModernSessionDetail(
                 session: session, state: state, issue: issue,
-                chartsError: viewModel.chartsError)
+                chartsError: viewModel.chartsError, lacksReplayData: viewModel.lacksReplayData)
         } else {
             SimplifiedSessionDetail(
                 session: session, state: state, issue: issue,
-                chartsError: viewModel.chartsError)
+                chartsError: viewModel.chartsError, lacksReplayData: viewModel.lacksReplayData)
         }
     }
 
@@ -84,6 +88,8 @@ struct LibraryDetailView: View {
                 primaryActions
                 if let issue {
                     SessionNotice(message: issue.message)
+                } else if viewModel.lacksReplayData {
+                    SessionRefillNote()
                 }
                 RaceAgentRow(session: session)
                 metricsSection
@@ -101,6 +107,8 @@ struct LibraryDetailView: View {
             #endif
         }
     }
+
+    private var deletesEverywhere: Bool { sync?.isOn == true && session.origin != .autosaved }
 
     private var state: TrainingState {
         TrainingState(results: session.results, history: viewModel.history)

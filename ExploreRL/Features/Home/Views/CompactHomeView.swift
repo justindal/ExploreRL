@@ -8,6 +8,7 @@ struct CompactHomeView: View {
     let actions: HomeActions
     @State private var home = HomeViewModel()
     @Environment(\.usesPosters) private var usesPosters
+    @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
 
     var body: some View {
         Group {
@@ -25,6 +26,7 @@ struct CompactHomeView: View {
         .runBarInset()
         .onAppear { home.loadSessions(specs: envSpecs) }
         .onChange(of: vm.savedRunCount) { home.loadSessions(specs: envSpecs) }
+        .onChange(of: sync?.state.changeCount) { home.loadSessions(specs: envSpecs) }
         .onChange(of: envSpecs.map(\.id)) { home.loadSessions(specs: envSpecs) }
     }
 

@@ -10,6 +10,7 @@ struct SessionPosterCard: View {
         EnvironmentPosterArt(poster: poster)
             .frame(minHeight: minHeight)
             .overlay(alignment: .top) { header }
+            .notUploadedBadge(session.id)
             .clipShape(.rect(cornerRadius: 26, style: .continuous))
             .contentShape(.rect(cornerRadius: 26, style: .continuous))
             .accessibilityElement(children: .combine)

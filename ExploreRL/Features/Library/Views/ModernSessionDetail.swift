@@ -5,6 +5,7 @@ struct ModernSessionDetail: View {
     let state: TrainingState
     let issue: SessionCompatibilityIssue?
     let chartsError: String?
+    let lacksReplayData: Bool
     @Environment(\.environmentTitles) private var environmentTitles
     @Environment(\.environmentGoals) private var environmentGoals
 
@@ -59,6 +60,10 @@ struct ModernSessionDetail: View {
             }
             if let chartsError {
                 SessionNotice(message: chartsError)
+                    .padding(.horizontal, 24)
+            }
+            if lacksReplayData, issue == nil {
+                SessionRefillNote()
                     .padding(.horizontal, 24)
             }
             if session.playGame != nil {

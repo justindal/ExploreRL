@@ -10,6 +10,7 @@ struct SavedSessionRow: View {
             EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: session.environmentID))
                 .frame(width: 60, height: 60)
                 .clipShape(.rect(cornerRadius: 15, style: .continuous))
+                .notUploadedBadge(session.id, isCompact: true)
 
             let layout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
