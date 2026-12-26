@@ -34,6 +34,7 @@ struct LibraryDetailView: View {
                 if let recentRunActions {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Keep") { recentRunActions.keep(session) }
+                            .tint(.primary)
                     }
                 }
                 ToolbarItem(placement: .primaryAction) { sessionMenu }
