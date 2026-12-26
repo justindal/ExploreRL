@@ -1,3 +1,5 @@
+import AVFoundation
+import CoreGraphics
 import Foundation
 import Gymnazo
 import Testing
@@ -146,7 +148,65 @@ struct WatchTests {
         let starts = recording.lanes.map { String(describing: $0.clip.frame(at: 0)!.picture) }
         #expect(Set(starts).count == 1)
         #expect(recording.lanes.allSatisfy { $0.clip.count > 1 })
+
+        let url = try await exporter(recording).export { _ in }
+        try await checkVideo(at: url)
         vm.close()
+    }
+
+    // MARK: Video
+
+    @Test func testTiming_fitsEveryEnvironmentsSpeed() {
+        for speed in [4.0, 10, 12, 15, 25, 30, 50, 60, 60.0 / 7] {
+            for length in [2, 7, 100, 4_000] {
+                let timing = WatchVideoTiming(length: length, stepsPerSecond: speed)
+                let last = min(length, Int(speed * WatchVideoTiming.maximumSeconds)) - 1
+                #expect(timing.indices.first == 0 && timing.indices.last == last)
+                #expect((15...31).contains(timing.framesPerSecond))
+                #expect(timing.seconds < 33)
+                let played = Double(timing.indices.count * timing.repeats) / Double(timing.framesPerSecond)
+                #expect(abs(played - Double(last + 1) / speed) < 1)
+            }
+        }
+    }
+
+    @Test func testVideo_whenCancelled_goesBackToTheStart() async throws {
+        let video = WatchVideoViewModel()
+        video.make(exporter(try await recordedCartPole(steps: 400)))
+        #expect(video.isMaking)
+        video.cancel()
+        try await waitUntil { !video.isMaking }
+        #expect(video.state == .idle)
+    }
+
+    private func recordedCartPole(steps: Int) async throws -> WatchRecording {
+        let clip = WatchClip(limit: steps)
+        for step in 0..<steps {
+            clip.add(WatchFrame(picture: CartPoleSnapshot.zero, score: Double(step)))
+        }
+        let session = SessionStorageFixture.session()
+        return WatchRecording(
+            session: session, seed: 1, stepsPerSecond: 50,
+            lanes: versions().prefix(3).map { WatchRecording.Lane(version: $0, clip: clip) })
+    }
+
+    private func exporter(_ recording: WatchRecording) -> WatchVideoExporter {
+        WatchVideoExporter(
+            recording: recording, title: "Test",
+            palette: PlayPalette(environmentID: recording.session.environmentID, usesPosters: true),
+            colorScheme: .light)
+    }
+
+    private func checkVideo(at url: URL) async throws {
+        let asset = AVURLAsset(url: url)
+        let track = try #require(try await asset.loadTracks(withMediaType: .video).first)
+        #expect(try await track.load(.naturalSize) == CGSize(width: 1_080, height: 1_920))
+        #expect(try await asset.load(.duration).seconds > 1.4)
+        #if os(iOS)
+            #expect(try await asset.load(.isCompatibleWithSavedPhotosAlbum))
+        #endif
+        let image = try await AVAssetImageGenerator(asset: asset).image(at: .zero).image
+        #expect(image.width == 1_080)
     }
 
     // MARK: Helpers
