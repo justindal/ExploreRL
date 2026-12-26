@@ -24,7 +24,7 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
                 .background { AppColor.paper.ignoresSafeArea() }
         }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
-        .task { vm.refreshSavedBestRewards() }
+        .task { await vm.refreshSavedAgents() }
     }
 
     @ViewBuilder

@@ -12,6 +12,7 @@ extension TrainViewModel {
         let snapshot = try await makeSnapshot(for: id)
         defer { storage.discard(snapshot) }
         _ = try keep(snapshot, name: name)
+        await refreshSavedAgents()
     }
 
     func canSnapshot(_ id: String) -> Bool {

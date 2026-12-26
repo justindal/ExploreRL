@@ -19,9 +19,9 @@ struct TrainingStageView: View {
         } title: { scroll in
             StageNavigationTitle(
                 poster: poster, title: vm.runName(for: id), activity: vm.runActivity(for: id),
-                reward: state.meanReward, scroll: scroll)
+                reward: state.meanReward, isSolved: vm.isSolved(id), scroll: scroll)
         }
-        .task { vm.refreshSavedBestRewards() }
+        .task { await vm.refreshSavedAgents() }
     }
 
     private var state: TrainingState { vm.trainingState(for: id) }

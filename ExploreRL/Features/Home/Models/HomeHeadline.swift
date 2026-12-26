@@ -17,7 +17,7 @@ struct HomeHeadline: Equatable {
         switch state.status {
         case .completed:
             return HomeHeadline(
-                title: isSolved(state.meanReward, goal: goal)
+                title: state.isSolved(goal: goal)
                     ? "\(name) is solved" : "\(name) is finished",
                 detail: state.meanReward.map { "\($0.scoreText) average after \(episode) episodes" }
                     ?? "\(episode) episodes"
@@ -34,7 +34,9 @@ struct HomeHeadline: Equatable {
                     "episode \(episode)"
                 }
             return HomeHeadline(
-                title: progressTitle(named: name, reward: state.meanReward, goal: goal),
+                title: progressTitle(
+                    named: name, reward: state.meanReward, goal: goal,
+                    isSolved: state.isSolved(goal: goal)),
                 detail: "\(name), \(activity)",
                 isLive: state.status == .training
             )
@@ -52,26 +54,23 @@ struct HomeHeadline: Equatable {
         let average = "\(reward.scoreText) average"
         if let goal, reward < goal {
             return HomeHeadline(
-                title: progressTitle(named: name, reward: reward, goal: goal),
+                title: progressTitle(named: name, reward: reward, goal: goal, isSolved: false),
                 detail: "\(name), \(average)")
         }
         return HomeHeadline(
-            title: goal == nil ? "\(name) is ready to play" : "\(name) is solved",
+            title: state.isSolved(goal: goal) ? "\(name) is solved" : "\(name) is ready to play",
             detail: "\(average)\(isBest ? ", best yet" : "")"
         )
     }
 
-    private static func progressTitle(named name: String, reward: Double?, goal: Double?) -> String {
+    private static func progressTitle(
+        named name: String, reward: Double?, goal: Double?, isSolved: Bool
+    ) -> String {
         guard let reward else { return "\(name) is learning" }
-        guard let goal else { return "\(reward.scoreText) average reward" }
-        guard reward < goal else { return "\(name) is solved" }
+        if isSolved { return "\(name) is solved" }
+        guard let goal, reward < goal else { return "\(reward.scoreText) average reward" }
         let gap = (goal - reward).scoreText
         return "\(gap) \(gap == "1" ? "point" : "points") to solved"
-    }
-
-    private static func isSolved(_ reward: Double?, goal: Double?) -> Bool {
-        guard let reward, let goal else { return false }
-        return reward >= goal
     }
 }
 

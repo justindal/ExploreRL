@@ -14,7 +14,7 @@ struct EnvironmentListView: View {
             .modify(if: !hasSearchField) {
                 $0.searchable(text: $searchText, prompt: "Search environments")
             }
-            .task { vm.refreshSavedBestRewards() }
+            .task { await vm.refreshSavedAgents() }
     }
 
     @ViewBuilder
@@ -48,6 +48,7 @@ struct EnvironmentListView: View {
                         title: spec.title,
                         summary: spec.description ?? "",
                         reward: vm.bestReward(for: spec.id),
+                        isSolved: vm.hasSolution(for: spec.id),
                         state: vm.trainingState(for: spec.id),
                         totalTimesteps: vm.trainingConfig(for: spec.id).totalTimesteps
                     )

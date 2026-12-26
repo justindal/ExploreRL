@@ -38,8 +38,13 @@ struct TrainingRewardPanel: View {
                 Spacer(minLength: 12)
                 VStack(alignment: .trailing, spacing: 8) {
                     AlgorithmChip(text: algorithm.rawValue)
-                    if let goal, visibleGoal == nil {
-                        Text("Solved at \(goal.formatted())")
+                    if caption == nil, state.isSolved(goal: goal) {
+                        Label("Solved", systemImage: "checkmark.seal.fill")
+                            .labelStyle(CompactLabelStyle())
+                            .font(.app(.subheadline).weight(.semibold))
+                            .foregroundStyle(AppColor.improving)
+                    } else if let goal, visibleGoal == nil {
+                        Text("Goal \(goal.formatted())")
                             .font(.app(.caption).weight(.medium))
                             .foregroundStyle(AppColor.secondaryInk)
                     }

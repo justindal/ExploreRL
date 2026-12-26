@@ -34,7 +34,8 @@ extension SavedSession {
     func goalDescription(_ goal: Double?) -> String? {
         guard let goal, let reward = results.meanReward else { return nil }
         let remaining = goal - reward
-        return remaining > 0 ? "\(remaining.rewardText) points to solved" : "Solved"
+        if remaining > 0 { return "\(remaining.rewardText) points to solved" }
+        return results.isSolved(goal: goal) ? "Solved" : nil
     }
 
     var progressFacts: [SessionFact] {

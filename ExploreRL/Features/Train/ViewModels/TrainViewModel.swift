@@ -26,6 +26,7 @@ final class TrainViewModel {
     var isTrainingActive = true
     var currentRunID: String?
     var savedBestRewards: [String: Double] = [:]
+    var solvedAgents: [String: SavedSession] = [:]
     @ObservationIgnored var backgroundTaskStorage: AnyObject?
     var invalidSettingsEnvs: Set<String> = []
     var unappliedSettingsEnvs: Set<String> = []

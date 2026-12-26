@@ -26,6 +26,7 @@ struct StageNavigationTitle: View {
     let title: String
     let activity: String
     let reward: Double?
+    var isSolved = false
     let scroll: StageScrollState
 
     var body: some View {
@@ -51,7 +52,7 @@ struct StageNavigationTitle: View {
         guard isOverSheet, let reward else {
             return activity
         }
-        return "Average \(reward.rewardText)"
+        return "\(isSolved ? "Solved, average" : "Average") \(reward.rewardText)"
     }
 
     private var isOverSheet: Bool { scroll.sheet > 0.5 }

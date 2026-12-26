@@ -80,6 +80,7 @@ struct HomeSectionsTests {
     ) -> SavedSession {
         var state = TrainingState()
         state.meanReward = end
+        state.episodeCount = 100
         state.rewardHistory = [start, end]
         state.rewardStepHistory = [100, 200]
         return SavedSession(

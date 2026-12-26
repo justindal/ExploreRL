@@ -117,11 +117,4 @@ extension TrainViewModel {
         guard let reward = bestReward(for: id) else { return "Not trained yet" }
         return "Best \(reward.formatted(.number.precision(.fractionLength(0...1))))"
     }
-
-    func refreshSavedBestRewards() {
-        savedBestRewards = storage.listSessions().reduce(into: [:]) { best, session in
-            guard let reward = session.results.bestReward else { return }
-            best[session.environmentID] = max(best[session.environmentID] ?? reward, reward)
-        }
-    }
 }

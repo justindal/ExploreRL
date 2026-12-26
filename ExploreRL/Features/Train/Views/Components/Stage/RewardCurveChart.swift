@@ -44,7 +44,7 @@ struct RewardCurveChart: View {
                         .foregroundStyle(AppColor.ink.opacity(0.35))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 5]))
                         .annotation(position: .top, alignment: .leading) {
-                            Text("Solved at \(goal.formatted())")
+                            Text("Goal \(goal.formatted())")
                                 .font(.app(.caption).weight(.medium))
                                 .foregroundStyle(AppColor.secondaryInk)
                                 .padding(.leading, 24)

@@ -5,6 +5,7 @@ struct SimplifiedEnvironmentRow: View {
     let title: String
     let summary: String
     let reward: Double?
+    let isSolved: Bool
     let state: TrainingState
     let totalTimesteps: Int
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -20,9 +21,12 @@ struct SimplifiedEnvironmentRow: View {
                 : AnyLayout(HStackLayout(spacing: 12))
             layout {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.app(.headline))
-                        .foregroundStyle(AppColor.ink)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(title)
+                            .foregroundStyle(AppColor.ink)
+                        if isSolved { SolvedMark().foregroundStyle(AppColor.improving) }
+                    }
+                    .font(.app(.headline))
                     Text(summary)
                         .font(.app(.subheadline))
                         .foregroundStyle(AppColor.secondaryInk)

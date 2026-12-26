@@ -47,11 +47,19 @@ struct HomeHeadlineTests {
         }
     }
 
-    private func state(_ status: TrainingStatus, reward: Double) -> TrainingState {
+    @Test func aFewLuckyEpisodesAreNotSolved() {
+        let headline = HomeHeadline.run(
+            named: "Frozen Lake", state: state(.training, reward: 1, episodes: 3), goal: 0.7)
+        #expect(headline.title == "1 average reward")
+    }
+
+    private func state(
+        _ status: TrainingStatus, reward: Double, episodes: Int = 312
+    ) -> TrainingState {
         var state = TrainingState()
         state.status = status
         state.meanReward = reward
-        state.episodeCount = 312
+        state.episodeCount = episodes
         return state
     }
 }
