@@ -32,7 +32,7 @@ struct PlaySetup: View {
             Menu {
                 Picker("Opponent", selection: selection) {
                     ForEach(vm.opponents) { session in
-                        Text(session.name).tag(session.id as UUID?)
+                        Text(label(for: session)).tag(session.id as UUID?)
                     }
                     Text("Nobody, just play").tag(nil as UUID?)
                 }
@@ -56,6 +56,10 @@ struct PlaySetup: View {
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
         }
+    }
+
+    private func label(for session: SavedSession) -> String {
+        session.origin == .autosaved ? "\(session.name), recent run" : session.name
     }
 
     private var selection: Binding<UUID?> {

@@ -281,6 +281,29 @@ struct PlayTests {
         #expect(play.isReady)
     }
 
+    @Test
+    func racingARecentRunPicksThatRun() async throws {
+        let fixture = SessionStorageFixture()
+        var agent = session("Snake", .dqn)
+        agent.results.meanReward = 90
+        try fixture.addAgent(agent)
+        var runs = [session("Snake", .dqn), session("Snake", .dqn)]
+        for index in runs.indices {
+            runs[index].origin = .autosaved
+            try fixture.addAgent(runs[index])
+        }
+
+        for run in runs {
+            let opponents = fixture.storage.opponents(including: run.id)
+            #expect(Set(opponents.map(\.id)) == [agent.id, run.id])
+            let play = PlayViewModel(game: .snake, history: temporaryHistory())
+            await play.open(opponents: opponents, choosing: run.id)
+            #expect(play.opponent?.id == run.id)
+        }
+        #expect(fixture.storage.opponents(including: nil).map(\.id) == [agent.id])
+        #expect(fixture.storage.opponents(including: agent.id).map(\.id) == [agent.id])
+    }
+
     private func session(_ environmentID: String, _ algorithm: AlgorithmType) -> SavedSession {
         SavedSession(
             id: UUID(), name: environmentID, environmentID: environmentID, algorithmType: algorithm,
