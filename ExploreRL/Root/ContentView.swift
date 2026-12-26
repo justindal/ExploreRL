@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var envSpecs: [EnvSpec] = []
     @State private var sessionToLoad: SavedSession?
     @State private var sessionToEvaluate: SavedSession?
+    @State private var evaluation = EvaluateViewModel()
     @State private var pendingImportURLs: [URL] = []
     @State private var showOnboarding = false
 
@@ -45,6 +46,9 @@ struct ContentView: View {
                     showExploreTab: showExploreTab
                 )
             #endif
+        }
+        .sheet(item: $sessionToEvaluate) { session in
+            SessionEvaluationSheet(session: session, vm: evaluation)
         }
         .onOpenURL { url in
             guard url.pathExtension.lowercased() == "xrlsession" else { return }
@@ -146,7 +150,7 @@ struct ContentView: View {
                     envSpecs: envSpecs, showsLearn: showExploreTab, vm: trainViewModel,
                     actions: HomeActions(
                         openEnvironment: openRun, openLibrary: { selectedTab = .library },
-                        continueTraining: loadSession, evaluate: evaluateSession
+                        continueTraining: loadSession, evaluate: { sessionToEvaluate = $0 }
                     ),
                     openExplore: { selectedTab = .explore }
                 )
@@ -154,7 +158,7 @@ struct ContentView: View {
                 LibraryView(
                     externalImportURLs: $pendingImportURLs,
                     onLoad: loadSession,
-                    onEvaluate: evaluateSession
+                    onEvaluate: { sessionToEvaluate = $0 }
                 )
             case .train:
                 TrainView(
@@ -162,12 +166,6 @@ struct ContentView: View {
                     envSpecs: envSpecs,
                     sessionToLoad: $sessionToLoad,
                     navigation: $navigation
-                )
-            case .evaluate:
-                EvaluateView(
-                    sessionToLoad: $sessionToEvaluate,
-                    onGoToLibrary: { selectedTab = .library },
-                    usesWorkspaceNavigation: true
                 )
             case .explore:
                 ExploreView()
@@ -200,11 +198,6 @@ struct ContentView: View {
         private func loadSession(_ session: SavedSession) {
             sessionToLoad = session
             selectedTab = .train
-        }
-
-        private func evaluateSession(_ session: SavedSession) {
-            sessionToEvaluate = session
-            selectedTab = .evaluate
         }
     #endif
 }

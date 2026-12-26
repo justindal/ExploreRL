@@ -69,12 +69,13 @@ extension PosterPen {
         }
     }
 
-    func drawFrozenLake() {
-        rect(-1200, 84, 2580, 400, 0xE9F6FB)
+    func drawFrozenLake(fillsSky: Bool = false) {
+        let top = fillsSky ? -396.0 : 84
+        rect(-1200, top, 2580, 484 - top, 0xE9F6FB)
         for x in stride(from: -1170.0, through: 1360, by: 45) {
-            line([(x, 84), (x, 400)], 0xA9D3E6, width: 2)
+            line([(x, top), (x, 400)], 0xA9D3E6, width: 2)
         }
-        for y in [121.0, 158.0] {
+        for y in stride(from: 158.0, to: top, by: -37) {
             line([(-1200, y), (1380, y)], 0xA9D3E6, width: 2)
         }
         for hole in [(67.0, 140.0), (157.0, 103.0), (22.0, 177.0)] {
