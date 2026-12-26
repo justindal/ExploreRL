@@ -43,6 +43,7 @@ struct SystemCheckSheet: View {
     private var content: some View {
         if usesPosters {
             ModernSystemCheckContent(viewModel: viewModel, headline: headline)
+                .environment(\.stageStylesStatusBar, false)
         } else {
             SimplifiedSystemCheckContent(viewModel: viewModel, headline: headline)
         }
