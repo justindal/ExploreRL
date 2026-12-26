@@ -5,6 +5,7 @@ struct TrainingRewardPanel: View {
     let algorithm: AlgorithmType
     let goal: Double?
     var caption: String?
+    var chartHeight: CGFloat = 160
     @State private var selectedStep: Int?
 
     var body: some View {
@@ -51,7 +52,7 @@ struct TrainingRewardPanel: View {
                 curve: curve, goal: visibleGoal, isGrowing: state.status == .training,
                 selectedStep: $selectedStep
             )
-                .frame(height: 160)
+                .frame(height: chartHeight)
         }
     }
 
