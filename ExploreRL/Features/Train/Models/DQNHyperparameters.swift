@@ -38,6 +38,19 @@ struct DQNHyperparameters: Equatable, Codable {
     var optimizerBeta1: Float = 0.9
     var optimizerBeta2: Float = 0.999
     var optimizerEps: Float = 1e-8
+    var doubleQ: Bool = false
+    var targetSteps: Int = 1
+    var prioritizedReplay: Bool = false
+    var dueling: Bool = false
+
+    var upgradeNames: [String] {
+        [
+            doubleQ ? "Double DQN" : nil,
+            targetSteps > 1 ? "\(targetSteps) steps" : nil,
+            prioritizedReplay ? "Prioritized" : nil,
+            dueling ? "Dueling" : nil,
+        ].compactMap(\.self)
+    }
 
     init() {}
 
@@ -87,5 +100,10 @@ struct DQNHyperparameters: Equatable, Codable {
         optimizerBeta1 = try c.decodeIfPresent(Float.self, forKey: .optimizerBeta1) ?? 0.9
         optimizerBeta2 = try c.decodeIfPresent(Float.self, forKey: .optimizerBeta2) ?? 0.999
         optimizerEps = try c.decodeIfPresent(Float.self, forKey: .optimizerEps) ?? 1e-8
+        doubleQ = try c.decodeIfPresent(Bool.self, forKey: .doubleQ) ?? false
+        targetSteps = try c.decodeIfPresent(Int.self, forKey: .targetSteps) ?? 1
+        prioritizedReplay =
+            try c.decodeIfPresent(Bool.self, forKey: .prioritizedReplay) ?? false
+        dueling = try c.decodeIfPresent(Bool.self, forKey: .dueling) ?? false
     }
 }

@@ -20,7 +20,8 @@ enum TrainingEdits {
             return schedule.union([
                 "batchSize", "gamma", "tau", "trainFrequency", "trainFrequencyUnit",
                 "gradientStepsMode", "gradientSteps", "targetUpdateInterval", "learningStarts",
-                "explorationFraction", "explorationFinalEps", "maxGradNorm",
+                "explorationFraction", "explorationFinalEps", "maxGradNorm", "doubleQ",
+                "targetSteps", "prioritizedReplay",
             ])
         case .sac, .td3:
             return schedule.union([
