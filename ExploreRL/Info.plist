@@ -6,6 +6,8 @@
 	<array>
 		<string>com.justindaludado.ExploreRL.training.*</string>
 	</array>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>ExploreRL saves the videos you share of your agents to your photo library.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
