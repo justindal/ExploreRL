@@ -62,6 +62,7 @@ struct ModernWorkspaceHome: View {
                     ForEach(story.home.recentSessions) { session in
                         HomeAgentCard(session: session) { actions.evaluate(session) }
                             .homeAgentMenu(session: session, actions: actions)
+                            .homeRunSource(.agent(session.id), cornerRadius: 26)
                     }
                 }
             }

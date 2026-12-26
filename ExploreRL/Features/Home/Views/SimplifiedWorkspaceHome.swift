@@ -19,6 +19,7 @@ struct SimplifiedWorkspaceHome: View {
                             HomeRunRow(id: runID, title: story.title(for: runID), vm: story.vm) {
                                 actions.openEnvironment(runID, .hero)
                             }
+                            .homeRunSource(.hero, cornerRadius: 18)
                         }
                     }
                     if let close = story.home.closeAgent(besides: story.runID) {
@@ -26,6 +27,7 @@ struct SimplifiedWorkspaceHome: View {
                             HomeCloseRow(agent: close) {
                                 actions.continueTraining(close.session, .closeAgent)
                             }
+                            .homeRunSource(.closeAgent, cornerRadius: 15)
                         }
                     }
                     agents
@@ -43,6 +45,7 @@ struct SimplifiedWorkspaceHome: View {
                             HomeSuggestionRow(spec: suggestion) {
                                 actions.openEnvironment(suggestion.id, .suggestion)
                             }
+                            .homeRunSource(.suggestion, cornerRadius: 15)
                         }
                     }
                     if showsLearn { lessons }
@@ -76,6 +79,7 @@ struct SimplifiedWorkspaceHome: View {
                     .buttonStyle(.plain)
                     .accessibilityHint("Opens the evaluation for this agent")
                     .homeAgentMenu(session: session, actions: actions)
+                    .homeRunSource(.agent(session.id), cornerRadius: 15)
             }
         }
     }

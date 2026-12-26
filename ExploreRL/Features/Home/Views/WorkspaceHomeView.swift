@@ -11,22 +11,20 @@ struct WorkspaceHomeView: View {
     @Environment(\.usesPosters) private var usesPosters
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if usesPosters {
-                    ModernWorkspaceHome(
-                        story: story, showsLearn: showsLearn, actions: actions,
-                        openExplore: openExplore)
-                } else {
-                    SimplifiedWorkspaceHome(
-                        story: story, showsLearn: showsLearn, actions: actions,
-                        openExplore: openExplore)
-                }
+        Group {
+            if usesPosters {
+                ModernWorkspaceHome(
+                    story: story, showsLearn: showsLearn, actions: actions,
+                    openExplore: openExplore)
+            } else {
+                SimplifiedWorkspaceHome(
+                    story: story, showsLearn: showsLearn, actions: actions,
+                    openExplore: openExplore)
             }
-            .background(AppColor.paper)
-            .runBarInset()
-            .exploreDestinations()
         }
+        .background(AppColor.paper)
+        .runBarInset()
+        .exploreDestinations()
         .onAppear { home.loadSessions(specs: envSpecs) }
         .onChange(of: envSpecs.map(\.id)) { home.loadSessions(specs: envSpecs) }
     }

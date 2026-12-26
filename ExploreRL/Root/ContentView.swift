@@ -125,16 +125,18 @@ struct ContentView: View {
         private var macDetail: some View {
             switch selectedTab {
             case .home:
-                WorkspaceHomeView(
-                    envSpecs: envSpecs, showsLearn: showExploreTab, vm: trainViewModel,
-                    actions: HomeActions(
-                        openEnvironment: { id, _ in openRun(id) },
-                        openLibrary: { selectedTab = .library },
-                        continueTraining: { session, _ in loadSession(session) },
-                        evaluate: { sessionToEvaluate = $0 }
-                    ),
-                    openExplore: { selectedTab = .explore }
-                )
+                NavigationStack {
+                    WorkspaceHomeView(
+                        envSpecs: envSpecs, showsLearn: showExploreTab, vm: trainViewModel,
+                        actions: HomeActions(
+                            openEnvironment: { id, _ in openRun(id) },
+                            openLibrary: { selectedTab = .library },
+                            continueTraining: { session, _ in loadSession(session) },
+                            evaluate: { sessionToEvaluate = $0 }
+                        ),
+                        openExplore: { selectedTab = .explore }
+                    )
+                }
             case .library:
                 LibraryView(
                     externalImportURLs: $pendingImportURLs,
@@ -159,10 +161,8 @@ struct ContentView: View {
         }
 
         private func openRun(_ id: String) {
-            withAnimation(.smooth(duration: 0.35)) {
-                navigation.selectedEnvironmentID = id
-                selectedTab = .train
-            }
+            navigation.selectedEnvironmentID = id
+            selectedTab = .train
         }
 
         private func loadSession(_ session: SavedSession) {

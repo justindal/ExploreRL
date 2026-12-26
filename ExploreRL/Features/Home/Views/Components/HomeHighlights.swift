@@ -38,6 +38,7 @@ struct HomeHighlights: View {
         if let agent = story.closeAgent {
             section("Almost there") {
                 HomeCloseCard(agent: agent) { actions.continueTraining(agent.session, .closeAgent) }
+                    .homeRunSource(.closeAgent, cornerRadius: 30)
             }
         }
     }
@@ -58,6 +59,7 @@ struct HomeHighlights: View {
         if let spec = story.suggestion {
             section("Try next") {
                 HomeSuggestionCard(spec: spec) { actions.openEnvironment(spec.id, .suggestion) }
+                    .homeRunSource(.suggestion, cornerRadius: 30)
             }
         }
     }

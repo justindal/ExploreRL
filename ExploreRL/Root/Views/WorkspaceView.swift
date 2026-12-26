@@ -7,6 +7,7 @@ struct WorkspaceView<Detail: View>: View {
     @Binding var navigation: TrainNavigation
     let envSpecs: [EnvSpec]
     let showExplore: Bool
+    var homeNavigation: Binding<HomeNavigation>?
     @ViewBuilder let detail: Detail
 
     var body: some View {
@@ -32,9 +33,14 @@ struct WorkspaceView<Detail: View>: View {
     private var selection: Binding<WorkspaceDestination> {
         Binding(
             get: {
-                WorkspaceDestination(tab: selectedTab, environmentID: navigation.selectedEnvironmentID)
+                if selectedTab == .home, let run = homeNavigation?.wrappedValue.run {
+                    return .environment(run.environmentID)
+                }
+                return WorkspaceDestination(
+                    tab: selectedTab, environmentID: navigation.selectedEnvironmentID)
             },
             set: { destination in
+                if destination.tab == .home { homeNavigation?.wrappedValue.closeRun() }
                 selectedTab = destination.tab
                 if destination.tab == .train {
                     navigation.selectedEnvironmentID = destination.environmentID
