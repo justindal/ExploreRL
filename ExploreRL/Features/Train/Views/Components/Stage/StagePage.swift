@@ -1,7 +1,6 @@
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry var stageTopInset: CGFloat = 0
     @Entry var stageFillsWidth = true
     @Entry var stageStylesStatusBar = true
 }
@@ -17,7 +16,6 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var headerHeight = 0.0
     @State private var titleBottom = 0.0
-    @State private var topInset = 0.0
     @State private var screenHeight = 0.0
     @State private var scroll = StageScrollState()
 
@@ -25,7 +23,6 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
         ScrollView {
             VStack(spacing: 0) {
                 header
-                    .environment(\.stageTopInset, topInset)
                     .environment(\.previewMaximumHeight, maximumPictureHeight)
                     .environment(\.previewMaximumScale, 3)
                     .coordinateSpace(.stageHeader)
@@ -51,7 +48,6 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
                     .padding(.top, -Self.sheetOverlap)
             }
         }
-        .onGeometryChange(for: Double.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
         .onGeometryChange(for: Double.self) {
             $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom
         } action: {

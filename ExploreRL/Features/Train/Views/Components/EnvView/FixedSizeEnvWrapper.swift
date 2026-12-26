@@ -37,6 +37,5 @@ struct FixedSizeEnvWrapper<Content: View>: View {
                     .scaleEffect(scale, anchor: .topLeading)
             }
         }
-        .previewInset()
     }
 }
