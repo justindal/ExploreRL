@@ -27,7 +27,7 @@ struct HomeStory {
         EnvironmentPoster(environmentID: runID ?? latest?.environmentID ?? "CartPole")
     }
 
-    var latest: SavedSession? { home.sessions.first }
+    var latest: SavedSession? { home.latestSession }
 
     var closeAgent: HomeCloseAgent? {
         home.closeAgent(besides: runID ?? latest?.environmentID)

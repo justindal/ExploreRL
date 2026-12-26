@@ -23,6 +23,7 @@ struct RaceAgentRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 PlayCapsuleButton(title: "Race") { openPlay(game, against: session) }
+                    .disabled(SessionCompatibility.issue(with: session) != nil)
                     .accessibilityLabel("Race this agent")
             }
             .surfacePanel(padding: 14)
@@ -39,6 +40,7 @@ struct RaceAgentMenuButton: View {
             Button("Race This Agent", systemImage: "flag.checkered") {
                 openPlay(game, against: session)
             }
+            .disabled(SessionCompatibility.issue(with: session) != nil)
         }
     }
 }

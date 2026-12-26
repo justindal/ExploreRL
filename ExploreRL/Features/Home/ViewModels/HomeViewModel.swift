@@ -13,6 +13,13 @@ final class HomeViewModel {
 
     var recentSessions: [SavedSession] { Array(sessions.prefix(6)) }
 
+    /// The newest agent that can still play, or the newest one when none can.
+    var latestSession: SavedSession? { Self.latest(in: sessions) }
+
+    static func latest(in sessions: [SavedSession]) -> SavedSession? {
+        sessions.first { SessionCompatibility.issue(with: $0) == nil } ?? sessions.first
+    }
+
     func loadSessions(specs: [EnvSpec]) {
         sessions = storage.listSessions()
         let titles = Dictionary(specs.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
@@ -23,8 +30,9 @@ final class HomeViewModel {
             sessions.isEmpty || specs.isEmpty
             ? nil : HomeCollection(specs: specs, sessions: sessions)
         play = HomePlay(sessions: sessions)
-        lessons = HomeLesson.picks(for: sessions.first, titles: titles)
-        closeAgents = HomeCloseAgent.ranked(sessions, goals: goals)
+        lessons = HomeLesson.picks(for: latestSession, titles: titles)
+        closeAgents = HomeCloseAgent.ranked(
+            sessions.filter { SessionCompatibility.issue(with: $0) == nil }, goals: goals)
     }
 
     func closeAgent(besides environmentID: String?) -> HomeCloseAgent? {

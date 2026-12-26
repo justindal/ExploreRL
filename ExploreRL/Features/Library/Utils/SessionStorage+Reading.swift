@@ -42,6 +42,15 @@ nonisolated extension SessionStorage {
     }
 
     func session(in folder: SessionFolder) throws -> SavedSession {
+        var session = try savedDetails(in: folder)
+        if EnvironmentVersion.recorded(in: session) == nil {
+            session.environmentVersion = EnvironmentVersion.inferred(
+                for: session.environmentID, hasOptimizerState: folder.optimizerState.fileExists)
+        }
+        return session
+    }
+
+    private func savedDetails(in folder: SessionFolder) throws -> SavedSession {
         guard folder.hasSummary else { return try document(in: folder).session }
         do {
             return try decode(SavedSession.self, from: folder.summary)

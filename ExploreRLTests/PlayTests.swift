@@ -268,6 +268,19 @@ struct PlayTests {
         #expect(play.note == nil)
     }
 
+    @Test
+    func agentsThatNoLongerRunAreNotOffered() async {
+        var blocked = session("Snake", .dqn)
+        blocked.environmentVersion = EnvironmentVersion.current(for: "Snake") + 1
+        #expect(!HomePlay(sessions: [blocked]).hasAgents)
+
+        let play = PlayViewModel(game: .snake, history: temporaryHistory())
+        await play.open(opponents: [blocked], choosing: blocked.id)
+        #expect(play.opponents.isEmpty)
+        #expect(play.opponentStatus == .none)
+        #expect(play.isReady)
+    }
+
     private func session(_ environmentID: String, _ algorithm: AlgorithmType) -> SavedSession {
         SavedSession(
             id: UUID(), name: environmentID, environmentID: environmentID, algorithmType: algorithm,

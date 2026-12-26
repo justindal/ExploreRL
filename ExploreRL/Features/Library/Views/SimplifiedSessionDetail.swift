@@ -3,6 +3,7 @@ import SwiftUI
 struct SimplifiedSessionDetail: View {
     let session: SavedSession
     let state: TrainingState
+    let issue: SessionCompatibilityIssue?
     let chartsError: String?
     @Environment(\.environmentGoals) private var environmentGoals
 
@@ -11,13 +12,17 @@ struct SimplifiedSessionDetail: View {
             VStack(alignment: .leading, spacing: 24) {
                 header
                     .padding(.horizontal, 20)
+                if let issue {
+                    SessionNotice(message: issue.message)
+                        .padding(.horizontal, 20)
+                }
                 if state.hasHistory {
                     SessionRewardSummary(
                         session: session, state: state,
                         goal: environmentGoals[session.environmentID])
                 }
                 if let chartsError {
-                    SessionChartsNotice(message: chartsError)
+                    SessionNotice(message: chartsError)
                         .padding(.horizontal, 20)
                 }
                 if session.playGame != nil {

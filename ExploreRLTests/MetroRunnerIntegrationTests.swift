@@ -77,7 +77,8 @@ struct MetroRunnerIntegrationTests {
         let evaluation = EvaluateViewModel()
         await evaluation.loadSession(session)
         #expect(evaluation.env == nil)
-        #expect(evaluation.state.status.errorMessage?.contains("2089") == true)
+        #expect(evaluation.state.status.errorMessage
+            == SessionCompatibilityIssue.olderEnvironment.message)
 
         var current = session
         current.observationVersion = MetroRunnerObservation.version

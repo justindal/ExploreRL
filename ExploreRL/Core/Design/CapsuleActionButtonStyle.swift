@@ -7,6 +7,7 @@ extension EnvironmentValues {
 struct CapsuleActionButtonStyle: ButtonStyle {
     var isProminent = true
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.floatsCapsuleActions) private var isFloating
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -19,6 +20,9 @@ struct CapsuleActionButtonStyle: ButtonStyle {
             .modifier(CapsuleActionSurface(isProminent: isProminent))
             .contentShape(.capsule)
             .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
+            .background {
+                if isFloating && !isEnabled { Capsule().fill(AppColor.paper) }
+            }
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }

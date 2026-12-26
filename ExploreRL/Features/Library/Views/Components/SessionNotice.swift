@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct SessionChartsNotice: View {
+struct SessionNotice: View {
     let message: String
 
     var body: some View {

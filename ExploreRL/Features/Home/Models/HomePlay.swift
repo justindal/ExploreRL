@@ -30,8 +30,9 @@ struct HomePlay: Equatable {
     }
 
     init(sessions: [SavedSession]) {
-        let agents = sessions.compactMap { session in
-            session.playGame.map { Entry(game: $0, opponent: session) }
+        let agents = sessions.compactMap { session -> Entry? in
+            guard SessionCompatibility.issue(with: session) == nil else { return nil }
+            return session.playGame.map { Entry(game: $0, opponent: session) }
         }
         let covered = Set(agents.map(\.game))
         entries = agents.prefix(Self.agentLimit)

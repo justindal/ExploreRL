@@ -59,10 +59,13 @@ private struct HomeAgentMenu: ViewModifier {
 
     func body(content: Content) -> some View {
         content.contextMenu {
-            Button("Keep Training", systemImage: "play.fill") {
-                actions.continueTraining(session, .agent(session.id))
+            Group {
+                Button("Keep Training", systemImage: "play.fill") {
+                    actions.continueTraining(session, .agent(session.id))
+                }
+                Button("Evaluate", systemImage: "checkmark.circle") { actions.evaluate(session) }
             }
-            Button("Evaluate", systemImage: "checkmark.circle") { actions.evaluate(session) }
+            .disabled(SessionCompatibility.issue(with: session) != nil)
             RaceAgentMenuButton(session: session, openPlay: openPlay)
         }
     }

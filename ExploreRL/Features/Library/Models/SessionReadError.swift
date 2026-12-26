@@ -21,8 +21,7 @@ nonisolated enum SessionReadError: LocalizedError, Equatable {
         case .missingDetails: "The file that describes this agent is missing."
         case .damagedDetails: "The file that describes this agent is damaged."
         case .damagedCharts: "The training charts for this agent can't be read."
-        case .newerVersion:
-            "This agent was saved by a newer version of ExploreRL. Update the app to open it."
+        case .newerVersion: SessionCompatibilityIssue.newerApp.message
         case .unavailable: "The files for this agent can't be opened right now."
         }
     }

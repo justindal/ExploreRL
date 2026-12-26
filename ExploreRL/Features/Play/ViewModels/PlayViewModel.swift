@@ -80,7 +80,8 @@ final class PlayViewModel {
     // MARK: Setup
 
     func open(opponents sessions: [SavedSession], choosing id: UUID?) async {
-        opponents = sessions.filter { $0.playGame == game }
+        opponents = sessions
+            .filter { $0.playGame == game && SessionCompatibility.issue(with: $0) == nil }
             .sorted {
                 ($0.results.meanReward ?? -.infinity) > ($1.results.meanReward ?? -.infinity)
             }
@@ -143,7 +144,7 @@ final class PlayViewModel {
             opponentStatus = .ready
         } catch {
             guard opponent?.id == session.id else { return }
-            dropAgent(error)
+            dropAgent(SessionCompatibility.explain(error, loading: session))
         }
     }
 
