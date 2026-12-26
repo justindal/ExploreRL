@@ -271,7 +271,7 @@ struct PlayTests {
     private func session(_ environmentID: String, _ algorithm: AlgorithmType) -> SavedSession {
         SavedSession(
             id: UUID(), name: environmentID, environmentID: environmentID, algorithmType: algorithm,
-            trainingConfig: TrainingConfig(), trainingState: TrainingState(), envSettings: [:],
+            trainingConfig: TrainingConfig(), results: TrainingResults(), envSettings: [:],
             savedAt: .now)
     }
 

@@ -3,34 +3,35 @@ import Foundation
 import System
 import UniformTypeIdentifiers
 
-extension SessionStorage {
+nonisolated extension SessionStorage {
 
     static let archiveContentType: UTType =
         UTType(filenameExtension: "xrlsession") ?? .data
 
-    nonisolated var exportsDirectory: URL {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("ExploreRL", isDirectory: true)
-            .appendingPathComponent("Exports", isDirectory: true)
+    var exportsDirectory: URL {
+        root.appending(path: "Exports", directoryHint: .isDirectory)
     }
 
-    nonisolated func exportSession(_ session: SavedSession) throws -> URL {
-        let source = sessionDirectory(for: session.id)
-        guard FileManager.default.fileExists(atPath: source.path) else {
-            throw CocoaError(.fileNoSuchFile)
+    func exportSession(_ session: SavedSession) throws -> URL {
+        try withStagingDirectory { staging in
+            try copyForExport(folder(for: session.id), to: staging)
+            return try writeArchive(from: staging, name: sanitize(session.name))
         }
-        return try writeArchive(from: source, name: sanitize(session.name))
+    }
+
+    func exportUnreadable(_ session: UnreadableSession) throws -> URL {
+        try writeArchive(from: session.folder.url, name: sanitize(session.name))
     }
 
     @concurrent
-    nonisolated func exportAllSessions() async throws -> URL {
+    func exportAllSessions() async throws -> URL {
         try Task.checkCancellation()
         let result = try makeExportArchive()
         try Task.checkCancellation()
         return result
     }
 
-    private nonisolated func makeExportArchive() throws -> URL {
+    private func makeExportArchive() throws -> URL {
         let fm = FileManager.default
         try fm.createDirectory(at: sessionsDirectory, withIntermediateDirectories: true)
 
@@ -48,10 +49,36 @@ extension SessionStorage {
             return archiveURL
         }
 
-        return try writeArchive(from: sessionsDirectory, name: archiveName)
+        return try withStagingDirectory { staging in
+            for folder in savedFolders() {
+                try Task.checkCancellation()
+                let copy = staging.appending(
+                    path: folder.url.lastPathComponent, directoryHint: .isDirectory)
+                do {
+                    _ = try librarySession(in: folder)
+                } catch {
+                    try fm.copyItem(at: folder.url, to: copy)
+                    continue
+                }
+                try fm.createDirectory(at: copy, withIntermediateDirectories: true)
+                try copyForExport(folder, to: copy)
+            }
+            return try writeArchive(from: staging, name: archiveName)
+        }
     }
 
-    nonisolated func invalidateExportCache() {
+    private func copyForExport(_ folder: SessionFolder, to destination: URL) throws {
+        let copy = SessionFolder(url: destination)
+        let document = try SessionDocument(
+            session: librarySession(in: folder),
+            history: (try? history(in: folder)) ?? TrainingHistory())
+        try write(document, to: copy)
+        if folder.checkpoint.fileExists {
+            try FileManager.default.copyItem(at: folder.checkpoint, to: copy.checkpoint)
+        }
+    }
+
+    func invalidateExportCache() {
         try? FileManager.default.removeItem(
             at:
                 exportsDirectory
@@ -61,20 +88,59 @@ extension SessionStorage {
     }
 
     func importSessions(from url: URL) throws -> Int {
-        let fm = FileManager.default
-        let staging = fm.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString, isDirectory: true)
-        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
-        defer { try? fm.removeItem(at: staging) }
+        try withStagingDirectory { staging in
+            try extractArchive(at: url, to: staging)
+            let folders = agentFolders(under: staging)
+            guard !folders.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
 
-        try extractArchive(at: url, to: staging)
-        return try restoreSessions(from: staging)
+            var failures: [any Error] = []
+            for folder in folders {
+                do {
+                    try importSession(from: folder)
+                } catch {
+                    failures.append(error)
+                }
+            }
+            guard let failure = failures.first else { return folders.count }
+            guard failures.count < folders.count else { throw failure }
+            throw SessionImportError(
+                imported: folders.count - failures.count, failed: failures.count)
+        }
+    }
+
+    private func importSession(from folder: SessionFolder) throws {
+        var session: SavedSession
+        let history: TrainingHistory
+        do {
+            session = try self.session(in: folder)
+            history = try self.history(in: folder)
+        } catch {
+            throw SessionReadError(reading: error)
+        }
+        if self.folder(for: session.id).url.fileExists {
+            session.id = UUID()
+        }
+        try replaceFolder(for: session.id) { staged in
+            if folder.checkpoint.fileExists {
+                try FileManager.default.moveItem(at: folder.checkpoint, to: staged.checkpoint)
+            }
+            try write(history, to: staged)
+            try write(session, to: staged)
+        }
+    }
+
+    private func agentFolders(under directory: URL) -> [SessionFolder] {
+        let folder = SessionFolder(url: directory)
+        if folder.hasSummary || folder.hasDocument { return [folder] }
+        let contents = try? FileManager.default.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: nil)
+        return (contents ?? []).filter(\.hasDirectoryPath).flatMap(agentFolders)
     }
 }
 
-extension SessionStorage {
+nonisolated extension SessionStorage {
 
-    fileprivate nonisolated func writeArchive(from source: URL, name: String) throws -> URL {
+    fileprivate func writeArchive(from source: URL, name: String) throws -> URL {
         let fm = FileManager.default
         try fm.createDirectory(at: exportsDirectory, withIntermediateDirectories: true)
 
@@ -82,6 +148,17 @@ extension SessionStorage {
             exportsDirectory
             .appendingPathComponent(name)
             .appendingPathExtension("xrlsession")
+
+        return try withStagingDirectory { staging in
+            let archive = staging.appending(path: "archive.xrlsession")
+            try writeArchive(from: source, to: archive)
+            if destination.fileExists { try fm.removeItem(at: destination) }
+            try fm.moveItem(at: archive, to: destination)
+            return destination
+        }
+    }
+
+    private func writeArchive(from source: URL, to destination: URL) throws {
 
         guard
             let writeStream = ArchiveByteStream.fileStream(
@@ -116,8 +193,6 @@ extension SessionStorage {
             archiveFrom: FilePath(source.path),
             keySet: keySet
         )
-
-        return destination
     }
 
     fileprivate func extractArchive(at source: URL, to destination: URL) throws {
@@ -156,82 +231,7 @@ extension SessionStorage {
         _ = try ArchiveStream.process(readingFrom: decodeStream, writingTo: extractStream)
     }
 
-    fileprivate func restoreSessions(from staging: URL) throws -> Int {
-        let fm = FileManager.default
-        let sessionFiles = findSessionFiles(under: staging)
-        guard !sessionFiles.isEmpty else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-
-        try fm.createDirectory(at: sessionsDirectory, withIntermediateDirectories: true)
-
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-
-        var count = 0
-        for jsonURL in sessionFiles {
-            let sourceDir = jsonURL.deletingLastPathComponent()
-            let data = try Data(contentsOf: jsonURL)
-            let session = try decoder.decode(SavedSession.self, from: data)
-
-            var targetID = session.id
-            if fm.fileExists(atPath: sessionDirectory(for: targetID).path) {
-                targetID = UUID()
-            }
-
-            let destination = sessionDirectory(for: targetID)
-
-            if sourceDir.standardizedFileURL == staging.standardizedFileURL {
-                try fm.createDirectory(at: destination, withIntermediateDirectories: true)
-                for item in try fm.contentsOfDirectory(at: staging, includingPropertiesForKeys: nil)
-                {
-                    try fm.moveItem(
-                        at: item,
-                        to: destination.appendingPathComponent(item.lastPathComponent)
-                    )
-                }
-            } else {
-                try fm.moveItem(at: sourceDir, to: destination)
-            }
-
-            if targetID != session.id {
-                let updated = SavedSession(
-                    id: targetID,
-                    name: session.name,
-                    environmentID: session.environmentID,
-                    algorithmType: session.algorithmType,
-                    trainingConfig: session.trainingConfig,
-                    trainingState: session.trainingState,
-                    envSettings: session.envSettings,
-                    savedAt: session.savedAt,
-                    observationVersion: session.observationVersion,
-                    activeTrainingSeconds: session.activeTrainingSeconds, timingStartTimestep: session.timingStartTimestep
-                )
-                try save(session: updated)
-            }
-
-            count += 1
-        }
-
-        return count
-    }
-
-    fileprivate func findSessionFiles(under directory: URL) -> [URL] {
-        guard
-            let enumerator = FileManager.default.enumerator(
-                at: directory,
-                includingPropertiesForKeys: [.isRegularFileKey]
-            )
-        else { return [] }
-
-        var results: [URL] = []
-        for case let url as URL in enumerator where url.lastPathComponent == "session.json" {
-            results.append(url)
-        }
-        return results
-    }
-
-    fileprivate nonisolated func sanitize(_ name: String) -> String {
+    fileprivate func sanitize(_ name: String) -> String {
         let invalid = CharacterSet(charactersIn: "/\\:?%*|\"<>")
             .union(.newlines).union(.controlCharacters)
         return name.components(separatedBy: invalid)
@@ -239,11 +239,11 @@ extension SessionStorage {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    fileprivate nonisolated func modificationDate(of url: URL) -> Date? {
+    fileprivate func modificationDate(of url: URL) -> Date? {
         try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date
     }
 
-    fileprivate nonisolated func latestModificationDate(under directory: URL) -> Date? {
+    fileprivate func latestModificationDate(under directory: URL) -> Date? {
         guard
             let enumerator = FileManager.default.enumerator(
                 at: directory,

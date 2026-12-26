@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SimplifiedSessionDetail: View {
     let session: SavedSession
+    let state: TrainingState
+    let chartsError: String?
     @Environment(\.environmentGoals) private var environmentGoals
 
     var body: some View {
@@ -9,9 +11,14 @@ struct SimplifiedSessionDetail: View {
             VStack(alignment: .leading, spacing: 24) {
                 header
                     .padding(.horizontal, 20)
-                if session.trainingState.hasHistory {
+                if state.hasHistory {
                     SessionRewardSummary(
-                        session: session, goal: environmentGoals[session.environmentID])
+                        session: session, state: state,
+                        goal: environmentGoals[session.environmentID])
+                }
+                if let chartsError {
+                    SessionChartsNotice(message: chartsError)
+                        .padding(.horizontal, 20)
                 }
                 if session.playGame != nil {
                     RaceAgentRow(session: session)
@@ -45,7 +52,7 @@ struct SimplifiedSessionDetail: View {
 
     private var allDetailsLink: some View {
         NavigationLink {
-            SessionSettingsView(session: session, showsCharts: true)
+            SessionSettingsView(session: session, state: state, showsCharts: true)
                 .runBarInset()
         } label: {
             HStack {

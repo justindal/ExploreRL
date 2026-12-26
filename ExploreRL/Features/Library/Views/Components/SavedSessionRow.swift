@@ -26,14 +26,14 @@ struct SavedSessionRow: View {
                             .foregroundStyle(AppColor.secondaryInk)
                     }
                     Text(
-                        "\(session.algorithmType.rawValue), \(session.trainingState.currentTimestep.formatted()) steps"
+                        "\(session.algorithmType.rawValue), \(session.results.currentTimestep.formatted()) steps"
                     )
                         .font(.app(.caption))
                         .foregroundStyle(AppColor.secondaryInk)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                if let reward = session.trainingState.meanReward {
+                if let reward = session.results.meanReward {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(reward.rewardText)
                             .font(.app(.headline))

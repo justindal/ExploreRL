@@ -10,6 +10,7 @@
 		B9ECD2CD30239FA900B298C8 /* Box2D in Frameworks */ = {isa = PBXBuildFile; productRef = B9ECD2CC30239FA900B298C8 /* Box2D */; };
 		B9ECD2CF30239FA900B298C8 /* Gymnazo in Frameworks */ = {isa = PBXBuildFile; productRef = B9ECD2CE30239FA900B298C8 /* Gymnazo */; };
 		B9ECD2D230239FA900B298C8 /* GymnazoRealityKit in Frameworks */ = {isa = PBXBuildFile; productRef = B9ECD2D130239FA900B298C8 /* GymnazoRealityKit */; };
+		B9A000202FF2000000000020 /* Package.resolved in Resources */ = {isa = PBXBuildFile; fileRef = B9A000212FF2000000000021 /* Package.resolved */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,6 +27,7 @@
 		B90233BB2F3106DD00378E2A /* ExploreRL.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ExploreRL.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B9A000032FF2000000000003 /* ExploreRLTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ExploreRLTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B9E9EE382F31330C00E12DFF /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.2.sdk/System/Library/Frameworks/Metal.framework; sourceTree = DEVELOPER_DIR; };
+		B9A000212FF2000000000021 /* Package.resolved */ = {isa = PBXFileReference; lastKnownFileType = text; name = Package.resolved; path = ExploreRL.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -88,6 +90,7 @@
 			children = (
 				B90233BC2F3106DD00378E2A /* ExploreRL */,
 				B9A000042FF2000000000004 /* ExploreRLTests */,
+				B9A000212FF2000000000021 /* Package.resolved */,
 				B900B5DC2ED926E6004D94B4 /* Frameworks */,
 				B954BC9B2ECA6A9B0081CE3F /* Products */,
 			);
@@ -208,6 +211,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B9A000202FF2000000000020 /* Package.resolved in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -40,13 +40,13 @@ final class SettingsViewModel {
     }
 
     var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+        AppRelease.version ?? "—"
     }
 
     func refreshSessionCount() {
-        let sessions = storage.listSessions()
-        sessionCount = sessions.count
-        savedPosters = sessions.reduce(into: []) { posters, session in
+        let listing = storage.listing()
+        sessionCount = listing.count
+        savedPosters = listing.sessions.reduce(into: []) { posters, session in
             let poster = EnvironmentPoster(environmentID: session.environmentID)
             if !posters.contains(poster) { posters.append(poster) }
         }
@@ -54,7 +54,7 @@ final class SettingsViewModel {
 
     func deleteAllSavedAgents() {
         do {
-            let count = storage.listSessions().count
+            let count = storage.listing().count
             try storage.deleteAll()
             storage.invalidateExportCache()
             deleteAllError = nil
@@ -67,6 +67,10 @@ final class SettingsViewModel {
     }
 
     func importSessions(from urls: [URL]) {
+        defer {
+            storage.invalidateExportCache()
+            refreshSessionCount()
+        }
         do {
             var imported = 0
             for url in urls {
@@ -74,10 +78,8 @@ final class SettingsViewModel {
                 defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
                 imported += try storage.importSessions(from: url)
             }
-            storage.invalidateExportCache()
             transferError = nil
             lastImportedCount = imported
-            refreshSessionCount()
         } catch {
             lastImportedCount = nil
             transferError = error.localizedDescription

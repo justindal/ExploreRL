@@ -5,7 +5,7 @@
 
 import Foundation
 
-struct TabularHyperparameters: Equatable, Codable {
+nonisolated struct TabularHyperparameters: Equatable, Codable {
     var learningRate: Double = 0.1
     var gamma: Double = 0.99
     var epsilon: Double = 1.0

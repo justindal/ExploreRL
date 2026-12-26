@@ -82,7 +82,7 @@ final class PlayViewModel {
     func open(opponents sessions: [SavedSession], choosing id: UUID?) async {
         opponents = sessions.filter { $0.playGame == game }
             .sorted {
-                ($0.trainingState.meanReward ?? -.infinity) > ($1.trainingState.meanReward ?? -.infinity)
+                ($0.results.meanReward ?? -.infinity) > ($1.results.meanReward ?? -.infinity)
             }
         opponent = opponents.first { $0.id == id } ?? opponents.first
         opponentStatus = opponent == nil ? .none : .loading

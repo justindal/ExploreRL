@@ -43,7 +43,7 @@ struct HomeAgentCard: View {
     }
 
     private var detail: String {
-        session.trainingState.meanReward.map { "\($0.scoreText) average" }
+        session.results.meanReward.map { "\($0.scoreText) average" }
             ?? session.algorithmType.rawValue
     }
 

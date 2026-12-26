@@ -11,7 +11,7 @@ struct HomePlay: Equatable {
 
         var detail: String {
             guard let opponent else { return "Play on your own" }
-            return opponent.trainingState.meanReward.map { "\($0.scoreText) average" }
+            return opponent.results.meanReward.map { "\($0.scoreText) average" }
                 ?? opponent.algorithmType.rawValue
         }
     }

@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum TrainingStatus: Equatable, Codable {
+nonisolated enum TrainingStatus: Equatable, Codable {
     case idle
     case training
     case paused
@@ -51,7 +51,7 @@ enum TrainingStatus: Equatable, Codable {
     }
 }
 
-struct TrainingState: Equatable, Codable {
+nonisolated struct TrainingState: Equatable, Codable {
     private enum CodingKeys: String, CodingKey {
         case status
         case currentTimestep

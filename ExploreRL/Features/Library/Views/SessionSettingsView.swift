@@ -2,15 +2,16 @@ import SwiftUI
 
 struct SessionSettingsView: View {
     let session: SavedSession
+    let state: TrainingState
     var showsCharts = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                if showsCharts, session.trainingState.hasHistory {
-                    SessionFacts(session: session)
+                if showsCharts, state.hasHistory {
+                    SessionFacts(session: session, state: state)
                         .surfacePanel()
-                    TrainingChartsSection(state: session.trainingState)
+                    TrainingChartsSection(state: state)
                 }
                 SessionSettingsPanels(session: session)
             }

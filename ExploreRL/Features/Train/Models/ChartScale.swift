@@ -1,6 +1,6 @@
 import Foundation
 
-enum ChartScale {
+nonisolated enum ChartScale {
     static func values(covering low: Double, _ high: Double) -> ClosedRange<Double> {
         let padding = max((high - low) * 0.04, max(abs(high), abs(low)) * 0.01, 1e-6)
         let step = rounded((high - low + 2 * padding) / 4, to: [1, 2, 5, 10])

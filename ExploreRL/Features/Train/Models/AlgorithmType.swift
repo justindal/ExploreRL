@@ -5,7 +5,7 @@
 
 import Foundation
 
-enum AlgorithmType: String, CaseIterable, Identifiable, Codable {
+nonisolated enum AlgorithmType: String, CaseIterable, Identifiable, Codable {
     case qLearning = "Q-Learning"
     case sarsa = "SARSA"
     case dqn = "DQN"
