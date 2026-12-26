@@ -15,6 +15,13 @@ enum ChartScale {
         return first...(first + length)
     }
 
+    static func range(
+        from lower: Double, to upper: Double, containing values: [Double]
+    ) -> ClosedRange<Double> {
+        let low = min(lower, values.min() ?? lower)
+        return low...max(low, upper, values.max() ?? upper)
+    }
+
     static func bucketSize(count: Int, maximumBuckets: Int) -> Int {
         var size = 1
         while (count + size - 1) / size > maximumBuckets { size *= 2 }
