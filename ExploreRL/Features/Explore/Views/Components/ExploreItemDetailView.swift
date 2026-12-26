@@ -32,6 +32,13 @@ struct ExploreItemDetailView: View {
         case .mountainCar: MountainCarPage()
         case .acrobot: AcrobotPage()
         case .pendulum: PendulumPage()
+        case .flappyBird: FlappyBirdPage()
+        case .snake: SnakePage()
+        case .brickBreaker: BrickBreakerPage()
+        case .twentyFortyEight: TwentyFortyEightPage()
+        case .minesweeper: MinesweeperPage()
+        case .fallingBlocks: FallingBlocksPage()
+        case .metroRun: MetroRunPage()
         case .lunarLander: LunarLanderPage()
         case .carRacing: CarRacingPage()
         }
