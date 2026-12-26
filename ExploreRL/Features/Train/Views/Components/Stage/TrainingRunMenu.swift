@@ -9,7 +9,10 @@ struct TrainingRunMenu: View {
 
     var body: some View {
         TrainingRunMenuContent(
-            id: id, availability: vm.menuAvailability(for: id), presentation: $presentation,
+            id: id, availability: vm.menuAvailability(for: id),
+            showsLiveView: vm.trainingConfig(for: id).renderDuringTraining,
+            speed: vm.trainingConfig(for: id).renderFPS, presentation: $presentation,
+            onChangeLiveView: { vm.updateTrainingConfig(for: id, update: $0) },
             onEditSettings: onEditSettings, onReset: onReset
         )
         .equatable()
@@ -19,18 +22,37 @@ struct TrainingRunMenu: View {
 private struct TrainingRunMenuContent: View, Equatable {
     let id: String
     let availability: TrainingMenuAvailability
+    let showsLiveView: Bool
+    let speed: Int
     @Binding var presentation: TrainingRunSheet?
+    let onChangeLiveView: ((inout TrainingConfig) -> Void) -> Void
     let onEditSettings: () -> Void
     let onReset: () -> Void
 
     nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.id == rhs.id && lhs.availability == rhs.availability
+            && lhs.showsLiveView == rhs.showsLiveView && lhs.speed == rhs.speed
     }
 
     var body: some View {
         Menu("More", systemImage: "ellipsis") {
             Button("Settings", systemImage: "slider.horizontal.3", action: onEditSettings)
             Button("Environment Info", systemImage: "info.circle") { presentation = .info }
+            Section {
+                Toggle("Live View", systemImage: "eye", isOn: liveView)
+                if showsLiveView {
+                    Picker(selection: liveViewSpeed) {
+                        ForEach(LiveViewSpeed.choices(including: speed), id: \.self) { speed in
+                            Text(LiveViewSpeed.title(speed)).tag(speed)
+                        }
+                    } label: {
+                        Label("Speed", systemImage: "gauge.with.needle")
+                        Text(LiveViewSpeed.title(speed))
+                    }
+                    .pickerStyle(.menu)
+                }
+            }
+            .disabled(!availability.canChangeLiveView)
             Section {
                 Button("Evaluate This Run", systemImage: "play.circle") { presentation = .evaluation }
                     .disabled(!availability.canEvaluate)
@@ -46,5 +68,17 @@ private struct TrainingRunMenuContent: View, Equatable {
             .keyboardShortcut("r", modifiers: [.command, .shift])
             .disabled(!availability.canReset)
         }
+    }
+
+    private var liveView: Binding<Bool> {
+        Binding(
+            get: { showsLiveView },
+            set: { value in onChangeLiveView { $0.renderDuringTraining = value } })
+    }
+
+    private var liveViewSpeed: Binding<Int> {
+        Binding(
+            get: { speed },
+            set: { value in onChangeLiveView { $0.renderFPS = value } })
     }
 }

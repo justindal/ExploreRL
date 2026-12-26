@@ -6,9 +6,17 @@ struct RunSettingsContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
-            TrainingLengthSection(viewModel: viewModel)
-                .disabled(viewModel.isLocked)
+            VStack(alignment: .leading, spacing: 14) {
+                TrainingLengthSection(viewModel: viewModel)
+                LiveViewControls(
+                    config: viewModel.config, onChange: viewModel.editLiveView,
+                    onAdjusting: { viewModel.isAdjusting = $0 }
+                )
+                .runSettingsCard()
+            }
+            .disabled(viewModel.isLocked)
             if !viewModel.hasProgress {
+                EnvironmentRows(viewModel: viewModel)
                 AlgorithmPicker(
                     algorithms: viewModel.availableAlgorithms,
                     selection: viewModel.config.algorithm, onSelect: viewModel.selectAlgorithm
@@ -16,12 +24,9 @@ struct RunSettingsContent: View {
                 .disabled(viewModel.isLocked)
             }
             LearningRows(viewModel: viewModel)
-            LiveViewRows(viewModel: viewModel)
-                .disabled(viewModel.isLocked)
             if viewModel.hasProgress {
                 FixedRows(viewModel: viewModel)
             } else {
-                EnvironmentRows(viewModel: viewModel)
                 resetButton
             }
         }

@@ -14,7 +14,8 @@ extension TrainViewModel {
             canEvaluate: hasStarted && canSnapshot,
             canSave: canSnapshot,
             canLoad: state.status != .training,
-            canReset: hasStarted && !isResetting(id: id)
+            canReset: hasStarted && !isResetting(id: id),
+            canChangeLiveView: canChangeLiveView(for: id)
         )
     }
 }

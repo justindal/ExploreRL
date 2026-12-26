@@ -171,6 +171,31 @@ struct RunSettingsViewModelTests {
     }
 
     @Test
+    func testLiveView_onAPausedRun_appliesAtOnceAndKeepsOtherChanges() {
+        let train = TrainViewModel()
+        train.updateTrainingState(for: "CartPole") { $0.currentTimestep = 5_000 }
+        let model = RunSettingsViewModel(environmentID: "CartPole", train: train)
+        model.editLiveView { $0.renderDuringTraining = false }
+        #expect(!train.trainingConfig(for: "CartPole").renderDuringTraining)
+        #expect(model.changeCount == 0)
+        #expect(!train.unappliedSettingsEnvs.contains("CartPole"))
+        model.setNumber(0.002, for: .hyperparameter("learningRate"))
+        model.editLiveView { $0.renderFPS = 0 }
+        #expect(train.trainingConfig(for: "CartPole").renderFPS == 0)
+        #expect(model.changeCount == 1)
+        model.discardChanges()
+        #expect(model.config.renderFPS == 0 && !model.config.renderDuringTraining)
+        model.close()
+    }
+
+    @Test
+    func testLiveViewSpeed_offersTheCurrentSpeedToo() {
+        #expect(LiveViewSpeed.choices(including: 60) == [10, 30, 60, 120, 0])
+        #expect(LiveViewSpeed.choices(including: 45) == [10, 30, 45, 60, 120, 0])
+        #expect(LiveViewSpeed.title(0) == "Unlimited")
+    }
+
+    @Test
     func testSelectAlgorithm_bringsItsOwnDefaults() {
         let train = TrainViewModel()
         let model = RunSettingsViewModel(environmentID: "CartPole", train: train)

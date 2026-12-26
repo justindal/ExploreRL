@@ -68,7 +68,7 @@ struct RunSettingsView: View {
             .padding(.horizontal, AppLayout.spacing)
             .padding(.bottom, AppLayout.sectionSpacing)
             .frame(maxWidth: 640)
-            .frame(maxWidth: .infinity)
+            .frame(minWidth: 0, maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(AppColor.paper)
