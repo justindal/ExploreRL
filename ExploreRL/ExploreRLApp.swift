@@ -20,6 +20,7 @@ struct ExploreRLApp: App {
     #endif
 
     @State private var librarySync = LibrarySyncViewModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -31,6 +32,10 @@ struct ExploreRLApp: App {
                     librarySync.start()
                 }
         }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await librarySync.refreshIfNeeded() }
+        }
         #if os(macOS)
             .defaultSize(width: 1280, height: 820)
         #endif
@@ -39,6 +44,7 @@ struct ExploreRLApp: App {
             Settings {
                 SettingsView()
                     .frame(width: 560, height: 680)
+                    .environment(librarySync)
                     .readsAppTheme()
             }
         #endif

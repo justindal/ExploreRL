@@ -40,6 +40,11 @@ extension FAQItem {
                 "Yes. You can export individual sessions from the Library detail view or export all sessions at once from Settings. Archives can be shared and imported on another device."
         ),
         FAQItem(
+            question: "Can I use my agents on all my devices?",
+            answer:
+                "Yes. Turn on Sync with iCloud in Settings on each device. Saved agents sync with their charts and settings. Recent runs stay on the device until you keep them. The memory that DQN, SAC, and TD3 learn from stays too, so an agent refills it before it keeps learning on another device."
+        ),
+        FAQItem(
             question: "What environments are available?",
             answer:
                 "Classic control environments like CartPole, MountainCar, Acrobot, and Pendulum. Toy text environments like FrozenLake, Taxi, CliffWalking, and Blackjack. Box2D environments like LunarLander and CarRacing, including continuous variants. Arcade environments include Flappy Bird, Snake, 2048, Falling Blocks, Minesweeper, and Metro Run."
@@ -57,7 +62,7 @@ extension FAQItem {
         FAQItem(
             question: "Where are my files stored?",
             answer:
-                "Local sessions and training checkpoints are saved natively on your device. You can easily export individual sessions as zip archives using the Share button.",
+                "Local sessions and training checkpoints are saved natively on your device. With Sync with iCloud on, your saved agents are also in your private iCloud storage. You can easily export individual sessions as zip archives using the Share button.",
             hasAppFilesAction: true
         ),
     ]

@@ -5,6 +5,7 @@ struct SimplifiedSettingsContent: View {
     @Binding var showsLessons: Bool
     @Binding var trainsSeveral: Bool
     let perform: (SettingsAction) -> Void
+    @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 32) {
@@ -30,6 +31,7 @@ struct SimplifiedSettingsContent: View {
                     .disabled(!viewModel.canExport)
                     .opacity(viewModel.canExport ? 1 : 0.4)
                     SettingsRow(title: "Import agents") { perform(.importAgents) }
+                    if let sync { LibrarySyncRows(sync: sync) }
                 }
             }
             section("Help") {

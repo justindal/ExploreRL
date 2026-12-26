@@ -10,6 +10,7 @@ struct LibraryView: View {
     @Environment(\.usesPosters) private var usesPosters
     @Environment(\.openPlay) private var openPlay
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
     @State private var viewModel = LibraryViewModel()
     @State private var showImportPicker = false
     @State private var searchText = ""
@@ -95,6 +96,111 @@ struct LibraryView: View {
     }
 
     var body: some View {
+        libraryStack
+            .alert("Delete Failed", isPresented: hasDeleteError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(viewModel.deleteError ?? "")
+            }
+            .alert("Rename Failed", isPresented: hasRenameError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(viewModel.renameError ?? "")
+            }
+            .alert("Transfer Failed", isPresented: hasTransferError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(viewModel.transferError ?? "")
+            }
+            .alert("Import Complete", isPresented: hasImportResult) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Imported \(viewModel.lastImportedCount ?? 0) session(s).")
+            }
+            .alert("Export Failed", isPresented: hasExportError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(viewModel.exportError ?? "")
+            }
+            .alert(
+                "Delete Session?",
+                isPresented: Binding(
+                    get: { deleteRequest != nil },
+                    set: { if !$0 { deleteRequest = nil } }
+                ),
+                presenting: deleteRequest
+            ) { request in
+                Button("Delete", role: .destructive) {
+                    confirmDelete(request)
+                }
+                Button("Cancel", role: .cancel) {
+                    deleteRequest = nil
+                }
+            } message: { request in
+                Text(
+                    "Are you sure you want to delete '\(request.name)'? This will permanently delete this saved session and its trained model\(deletesEverywhere(request) ? " from all your devices" : "")."
+                )
+            }
+            .modify { view in
+                #if os(iOS)
+                    view.sheet(
+                        isPresented: Binding(
+                            get: { shareURL != nil },
+                            set: { if !$0 { shareURL = nil } }
+                        )
+                    ) {
+                        if let shareURL {
+                            SessionShareSheet(url: shareURL)
+                                .presentationDetents([.medium])
+                        }
+                    }
+                #else
+                    view
+                #endif
+            }
+            .fileImporter(
+                isPresented: $showImportPicker,
+                allowedContentTypes: [SessionStorage.archiveContentType],
+                allowsMultipleSelection: true
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    viewModel.importSessions(from: urls)
+                case .failure(let error):
+                    viewModel.transferError = error.localizedDescription
+                }
+            }
+            .searchable(
+                text: $searchText,
+                prompt: "Search agents"
+            )
+            .alert(
+                "Rename Session",
+                isPresented: Binding(
+                    get: { sessionToRename != nil },
+                    set: {
+                        if !$0 {
+                            sessionToRename = nil
+                            renameText = ""
+                        }
+                    }
+                ),
+                presenting: sessionToRename
+            ) { session in
+                TextField("Session name", text: $renameText)
+                Button("Save") {
+                    commitRename()
+                }
+                Button("Cancel", role: .cancel) {
+                    sessionToRename = nil
+                    renameText = ""
+                }
+            } message: { session in
+                Text("Enter a new name for '\(session.name)'.")
+            }
+    }
+
+    private var libraryStack: some View {
         NavigationStack(path: $path) {
             sidebarContent
                 .runBarInset()
@@ -104,6 +210,8 @@ struct LibraryView: View {
             consumePendingImports()
         }
         .onChange(of: savedRunCount) { viewModel.loadSessions() }
+        .onChange(of: sync?.state.changeCount) { viewModel.loadSessions() }
+        .environment(\.agentsNotUploaded, sync?.state.notUploaded ?? [])
         .recentRunPrompts($recentRunRequest, viewModel: viewModel) { agent, run in
             path = path.map { $0 == .agent(run.id) ? .agent(agent.id) : $0 }
         }
@@ -115,107 +223,6 @@ struct LibraryView: View {
         .onChange(of: externalImportURLs) { _, _ in
             consumePendingImports()
         }
-        .alert("Delete Failed", isPresented: hasDeleteError) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(viewModel.deleteError ?? "")
-        }
-        .alert("Rename Failed", isPresented: hasRenameError) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(viewModel.renameError ?? "")
-        }
-        .alert("Transfer Failed", isPresented: hasTransferError) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(viewModel.transferError ?? "")
-        }
-        .alert("Import Complete", isPresented: hasImportResult) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Imported \(viewModel.lastImportedCount ?? 0) session(s).")
-        }
-        .alert("Export Failed", isPresented: hasExportError) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(viewModel.exportError ?? "")
-        }
-        .alert(
-            "Delete Session?",
-            isPresented: Binding(
-                get: { deleteRequest != nil },
-                set: { if !$0 { deleteRequest = nil } }
-            ),
-            presenting: deleteRequest
-        ) { request in
-            Button("Delete", role: .destructive) {
-                confirmDelete(request)
-            }
-            Button("Cancel", role: .cancel) {
-                deleteRequest = nil
-            }
-        } message: { request in
-            Text(
-                "Are you sure you want to delete '\(request.name)'? This will permanently delete this saved session and its trained model."
-            )
-        }
-        .modify { view in
-            #if os(iOS)
-                view.sheet(
-                    isPresented: Binding(
-                        get: { shareURL != nil },
-                        set: { if !$0 { shareURL = nil } }
-                    )
-                ) {
-                    if let shareURL {
-                        SessionShareSheet(url: shareURL)
-                            .presentationDetents([.medium])
-                    }
-                }
-            #else
-                view
-            #endif
-        }
-        .fileImporter(
-            isPresented: $showImportPicker,
-            allowedContentTypes: [SessionStorage.archiveContentType],
-            allowsMultipleSelection: true
-        ) { result in
-            switch result {
-            case .success(let urls):
-                viewModel.importSessions(from: urls)
-            case .failure(let error):
-                viewModel.transferError = error.localizedDescription
-            }
-        }
-        .searchable(
-            text: $searchText,
-            prompt: "Search agents"
-        )
-        .alert(
-            "Rename Session",
-            isPresented: Binding(
-                get: { sessionToRename != nil },
-                set: {
-                    if !$0 {
-                        sessionToRename = nil
-                        renameText = ""
-                    }
-                }
-            ),
-            presenting: sessionToRename
-        ) { session in
-            TextField("Session name", text: $renameText)
-            Button("Save") {
-                commitRename()
-            }
-            Button("Cancel", role: .cancel) {
-                sessionToRename = nil
-                renameText = ""
-            }
-        } message: { session in
-            Text("Enter a new name for '\(session.name)'.")
-        }
     }
 
     @ViewBuilder
@@ -224,13 +231,18 @@ struct LibraryView: View {
             if viewModel.sessions.isEmpty && viewModel.recentRuns.isEmpty
                 && viewModel.unreadableSessions.isEmpty
             {
-                ContentUnavailableView(
-                    "No Saved Sessions",
-                    systemImage: "tray",
-                    description: Text(
-                        "Train an agent and save your progress to see it here."
-                    )
-                )
+                ContentUnavailableView {
+                    Label("No Saved Sessions", systemImage: "tray")
+                } description: {
+                    Text(
+                        isDownloading
+                            ? "Checking iCloud for your agents…"
+                            : "Train an agent and save your progress to see it here.")
+                } actions: {
+                    syncPanel
+                        .frame(maxWidth: 480)
+                        .multilineTextAlignment(.leading)
+                }
             } else if groupedSessions.isEmpty && recentRuns.isEmpty && unreadableSessions.isEmpty {
                 ContentUnavailableView(
                     "No Results",
@@ -244,6 +256,7 @@ struct LibraryView: View {
                     }
                     .contextMenu { sessionActions(session) }
                 } header: {
+                    syncPanel
                     RecentRunPanel(runs: recentRuns, actions: recentRunActions)
                 } footer: {
                     unreadablePanel
@@ -255,13 +268,22 @@ struct LibraryView: View {
                     }
                     .contextMenu { sessionActions(session) }
                 } header: {
+                    syncPanel
                     RecentRunPanel(runs: recentRuns, actions: recentRunActions)
                 } footer: {
                     unreadablePanel
                 }
-                .refreshable { viewModel.loadSessions() }
+                .refreshable { await refresh() }
             } else {
                 List {
+                    if LibrarySyncPanel.isNeeded(for: sync) {
+                        Section { syncPanel.paperListRow() }
+                            #if os(iOS)
+                                .listSectionSpacing(
+                                    horizontalSizeClass == .compact && recentRuns.isEmpty
+                                        ? .custom(4) : .default)
+                            #endif
+                    }
                     if !recentRuns.isEmpty {
                         Section(RecentRunList.title) {
                             RecentRunList(runs: recentRuns, actions: recentRunActions)
@@ -269,8 +291,10 @@ struct LibraryView: View {
                     }
                     if horizontalSizeClass == .compact {
                         if !sessions.isEmpty {
-                            Section(recentRuns.isEmpty ? "" : "Saved agents") {
+                            Section {
                                 sessionRows(sessions)
+                            } header: {
+                                if !recentRuns.isEmpty { Text("Saved agents") }
                             }
                         }
                     } else {
@@ -286,9 +310,7 @@ struct LibraryView: View {
                 }
                 .listStyle(libraryListStyle)
                 .paperList()
-                .refreshable {
-                    viewModel.loadSessions()
-                }
+                .refreshable { await refresh() }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -330,6 +352,24 @@ struct LibraryView: View {
             }
         }
         .navigationDestination(for: LibraryRoute.self) { destination(for: $0) }
+    }
+
+    @ViewBuilder
+    private var syncPanel: some View {
+        if let sync { LibrarySyncPanel(sync: sync) }
+    }
+
+    private var isDownloading: Bool { sync?.isOn == true && sync?.state.status == .working }
+
+    private func refresh() async {
+        await sync?.refresh()
+        viewModel.loadSessions()
+    }
+
+    private func deletesEverywhere(_ request: DeleteRequest) -> Bool {
+        guard sync?.isOn == true else { return false }
+        if case .saved(let session) = request { return session.origin != .autosaved }
+        return true
     }
 
     @ViewBuilder

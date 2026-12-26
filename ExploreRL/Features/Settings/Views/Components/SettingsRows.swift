@@ -81,12 +81,13 @@ struct SettingsToggle: View {
     let title: String
     var detail: String? = nil
     @Binding var isOn: Bool
+    @Environment(\.usesPosters) private var usesPosters
 
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .fontWeight(detail == nil ? .regular : .semibold)
+                    .fontWeight(detail != nil && usesPosters ? .semibold : .regular)
                     .foregroundStyle(AppColor.ink)
                 if let detail {
                     Text(detail)

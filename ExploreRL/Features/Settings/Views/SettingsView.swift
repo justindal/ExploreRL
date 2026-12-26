@@ -4,6 +4,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.usesPosters) private var usesPosters
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
 
     @State private var viewModel = SettingsViewModel()
     @State private var sheet: SettingsSheet?
@@ -42,6 +43,7 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.large)
         #endif
         .onAppear { viewModel.refreshSessionCount() }
+        .onChange(of: sync?.state.changeCount) { viewModel.refreshSessionCount() }
         .task(id: scenePhase) {
             while scenePhase == .active, !Task.isCancelled {
                 if sheet != .systemCheck { viewModel.loadDeviceInfo(includesMLX: false) }

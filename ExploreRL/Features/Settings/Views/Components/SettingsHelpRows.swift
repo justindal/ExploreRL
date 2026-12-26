@@ -26,6 +26,7 @@ struct SettingsResetRows: View {
     let canDelete: Bool
     let perform: (SettingsAction) -> Void
     @State private var confirmsReset = false
+    @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
     @State private var confirmsDelete = false
 
     var body: some View {
@@ -37,7 +38,9 @@ struct SettingsResetRows: View {
                     Button("Reset", role: .destructive) { perform(.reset) }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("This restores every preference to its default. Saved agents stay.")
+                    Text(
+                        "This restores every preference to its default. Saved agents and iCloud sync stay as they are."
+                    )
                 }
             Button { confirmsDelete = true } label: {
                 SettingsRowLabel(title: "Delete all saved agents", accessory: .none)
@@ -52,7 +55,10 @@ struct SettingsResetRows: View {
                 Button("Delete All", role: .destructive) { perform(.deleteAgents) }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This also deletes your recent runs and cannot be undone.")
+                Text(
+                    sync?.isOn == true
+                        ? "This deletes them from iCloud and all your devices, and your recent runs from this one. It cannot be undone."
+                        : "This also deletes your recent runs and cannot be undone.")
             }
         }
     }
