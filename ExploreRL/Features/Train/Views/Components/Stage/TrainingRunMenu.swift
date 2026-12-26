@@ -12,7 +12,7 @@ struct TrainingRunMenu: View {
             id: id, availability: vm.menuAvailability(for: id),
             showsLiveView: vm.trainingConfig(for: id).renderDuringTraining,
             speed: vm.trainingConfig(for: id).renderFPS, presentation: $presentation,
-            onChangeLiveView: { vm.updateTrainingConfig(for: id, update: $0) },
+            onChangeLiveView: { vm.changeLiveView(for: id, $0) },
             onEditSettings: onEditSettings, onReset: onReset
         )
         .equatable()
