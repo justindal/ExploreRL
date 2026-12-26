@@ -21,9 +21,20 @@ struct SimplifiedWorkspaceHome: View {
                             }
                         }
                     }
+                    if let close = story.home.closeAgent(besides: story.runID) {
+                        section("Almost there") {
+                            HomeCloseRow(agent: close) { actions.continueTraining(close.session) }
+                        }
+                    }
                     agents
                 }
                 VStack(alignment: .leading, spacing: 32) {
+                    if let collection = story.home.collection {
+                        section("Environments", detail: collection.summary) {
+                            HomeCollectionGrid(
+                                collection: collection, onOpen: actions.openEnvironment)
+                        }
+                    }
                     if let suggestion = story.suggestion {
                         section("Try next") {
                             HomeSuggestionRow(spec: suggestion) {
@@ -71,17 +82,17 @@ struct SimplifiedWorkspaceHome: View {
             HomeSectionHeader(title: "Learn") {
                 Button("See all", action: openExplore)
             }
-            ForEach([ExploreItem.rlLoop, .returns, .exploration]) { item in
-                NavigationLink(value: item) { HomeLearnRow(item: item) }
-                    .buttonStyle(.plain)
-                if item != .exploration { Divider() }
-            }
+            HomeLearnList(lessons: story.home.lessons)
         }
     }
 
-    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    private func section(
+        _ title: String, detail: String = "", @ViewBuilder content: () -> some View
+    ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HomeSectionHeader(title: title)
+            HomeSectionHeader(title: title) {
+                Text(detail).foregroundStyle(AppColor.secondaryInk)
+            }
             content()
         }
     }

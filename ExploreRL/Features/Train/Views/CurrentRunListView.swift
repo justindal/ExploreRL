@@ -11,7 +11,7 @@ struct CurrentRunListView: View {
 
     var body: some View {
         ScrollViewReader { scroll in
-            StagePage(poster: poster, progress: progress) {
+            StagePage(poster: poster, progress: progress, pinsHeader: true) {
                 CurrentRunHeader(id: run.id, title: run.title, vm: vm) { openRun(run.id) }
             } sheet: {
                 VStack(alignment: .leading, spacing: 14) {

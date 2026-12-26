@@ -5,12 +5,28 @@ import Gymnazo
 @Observable
 final class HomeViewModel {
     private(set) var sessions: [SavedSession] = []
+    private(set) var collection: HomeCollection?
+    private(set) var lessons = HomeLesson.picks(for: nil, titles: [:])
+    private var closeAgents: [HomeCloseAgent] = []
     private let storage = SessionStorage.shared
 
     var recentSessions: [SavedSession] { Array(sessions.prefix(6)) }
 
-    func loadSessions() {
+    func loadSessions(specs: [EnvSpec]) {
         sessions = storage.listSessions()
+        let titles = Dictionary(specs.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+        let goals = Dictionary(
+            specs.compactMap { spec in spec.rewardThreshold.map { (spec.id, $0) } },
+            uniquingKeysWith: { first, _ in first })
+        collection =
+            sessions.isEmpty || specs.isEmpty
+            ? nil : HomeCollection(specs: specs, sessions: sessions)
+        lessons = HomeLesson.picks(for: sessions.first, titles: titles)
+        closeAgents = HomeCloseAgent.ranked(sessions, goals: goals)
+    }
+
+    func closeAgent(besides environmentID: String?) -> HomeCloseAgent? {
+        closeAgents.first { $0.session.environmentID != environmentID }
     }
 
     func isBest(_ session: SavedSession) -> Bool {

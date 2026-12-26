@@ -23,7 +23,8 @@ struct CompactHomeView: View {
         }
         .background(AppColor.paper)
         .runBarInset()
-        .onAppear { home.loadSessions() }
+        .onAppear { home.loadSessions(specs: envSpecs) }
+        .onChange(of: envSpecs.map(\.id)) { home.loadSessions(specs: envSpecs) }
     }
 
     private var runID: String? {

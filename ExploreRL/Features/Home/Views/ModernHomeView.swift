@@ -10,7 +10,7 @@ struct ModernHomeView: View {
     let actions: HomeActions
 
     var body: some View {
-        StagePage(poster: poster) {
+        StagePage(poster: poster, pinsHeader: true) {
             HomeHero(
                 headline: headline, poster: poster, live: LiveRunStage(id: runID, vm: vm),
                 isRendering: runID.map { vm.trainingConfig(for: $0).renderDuringTraining } ?? true,
@@ -52,28 +52,43 @@ struct ModernHomeView: View {
     }
 
     private var sheet: some View {
-        VStack(alignment: .leading, spacing: 28) {
+        VStack(alignment: .leading, spacing: 32) {
+            if let close = home.closeAgent(besides: runID ?? home.sessions.first?.environmentID) {
+                section("Almost there") {
+                    HomeCloseCard(agent: close) { actions.continueTraining(close.session) }
+                }
+            }
             if !home.sessions.isEmpty {
                 agents
             }
+            if let collection = home.collection {
+                section("Environments") {
+                    HomeCollectionCard(collection: collection, onOpen: actions.openEnvironment)
+                }
+            }
             if let suggestion {
-                VStack(alignment: .leading, spacing: 14) {
-                    HomeSectionHeader(title: "Try next")
+                section("Try next") {
                     HomeSuggestionCard(spec: suggestion) { actions.openEnvironment(suggestion.id) }
                 }
-                .padding(.horizontal, AppLayout.spacing)
             }
             if showsLearn {
                 VStack(alignment: .leading, spacing: 14) {
                     HomeSectionHeader(title: "Learn") {
                         NavigationLink("See all", value: HomeRoute.explore)
                     }
-                    NavigationLink(value: ExploreItem.rlLoop) { HomeLearnCard(item: .rlLoop) }
-                        .buttonStyle(.plain)
+                    .padding(.horizontal, AppLayout.spacing)
+                    HomeLessonRail(lessons: home.lessons, margin: AppLayout.spacing)
                 }
-                .padding(.horizontal, AppLayout.spacing)
             }
         }
+    }
+
+    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HomeSectionHeader(title: title)
+            content()
+        }
+        .padding(.horizontal, AppLayout.spacing)
     }
 
     private var agents: some View {

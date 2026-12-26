@@ -8,12 +8,14 @@ extension EnvironmentValues {
 struct StagePage<Header: View, Sheet: View, Title: View>: View {
     let poster: EnvironmentPoster
     var progress = 0.0
+    var pinsHeader = false
     @ViewBuilder let header: Header
     @ViewBuilder let sheet: Sheet
     @ViewBuilder let title: (StageScrollState) -> Title
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.stageStylesStatusBar) private var stylesStatusBar
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @State private var headerHeight = 0.0
     @State private var titleBottom = 0.0
     @State private var screenHeight = 0.0
@@ -32,6 +34,7 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
                     .onPreferenceChange(StageTitleKey.self) { [$titleBottom] in
                         $titleBottom.wrappedValue = $0
                     }
+                    .modify(if: pinsHeader) { $0.pinnedBehindSheet(shrinks: !reducesMotion) }
                     .padding(.bottom, Self.sheetOverlap)
                     .background {
                         poster.background
@@ -41,10 +44,14 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
                 sheet
                     .padding(.vertical, 26)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        AppColor.paper,
-                        in: .rect(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous)
-                    )
+                    .background {
+                        UnevenRoundedRectangle(
+                            topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous
+                        )
+                        .fill(AppColor.paper)
+                        .shadow(color: .black.opacity(pinsHeader ? 0.2 : 0), radius: 16)
+                        .padding(.bottom, pinsHeader ? -1_000 : 0)
+                    }
                     .padding(.top, -Self.sheetOverlap)
             }
         }
@@ -53,16 +60,18 @@ struct StagePage<Header: View, Sheet: View, Title: View>: View {
         } action: {
             screenHeight = $0
         }
-        .onScrollGeometryChange(for: StageScrollState.self) { [headerHeight, titleBottom] geometry in
+        .onScrollGeometryChange(for: StageScrollState.self) { [headerHeight, titleBottom, pinsHeader] geometry in
             StageScrollState(
                 offset: geometry.contentOffset.y + geometry.contentInsets.top,
-                headerHeight: headerHeight, titleBottom: titleBottom)
+                headerHeight: headerHeight, titleBottom: titleBottom, pinsHeader: pinsHeader)
         } action: { _, state in
             scroll = state
         }
         .withoutTopEdgeEffect()
         .overlay(alignment: .top) {
-            StageNavigationBackground(poster: poster, progress: progress, scroll: scroll)
+            StageNavigationBackground(
+                color: pinsHeader ? AppColor.paper : poster.background, progress: progress,
+                scroll: scroll)
         }
         .toolbar {
             if #available(iOS 26, macOS 26, *) {
@@ -117,6 +126,16 @@ extension CoordinateSpaceProtocol where Self == NamedCoordinateSpace {
 }
 
 extension View {
+    fileprivate func pinnedBehindSheet(shrinks: Bool) -> some View {
+        visualEffect { content, proxy in
+            let covered = max(0, -proxy.frame(in: .scrollView(axis: .vertical)).minY)
+            let amount = min(1, covered / max(1, proxy.size.height))
+            return content
+                .scaleEffect(shrinks ? 1 - 0.08 * amount : 1)
+                .offset(y: covered)
+        }
+    }
+
     func stageTitle() -> some View {
         background {
             GeometryReader { proxy in

@@ -29,6 +29,10 @@ struct HomeStory {
 
     var latest: SavedSession? { home.sessions.first }
 
+    var closeAgent: HomeCloseAgent? {
+        home.closeAgent(besides: runID ?? latest?.environmentID)
+    }
+
     var firstSpec: EnvSpec? {
         specs.withoutVersionAliases.first { $0.id.hasPrefix("CartPole") }
     }
