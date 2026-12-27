@@ -5,6 +5,7 @@ struct SettingNumberField: View {
     let value: Double
     var style = SettingNumberStyle.plain
     var alignment = TextAlignment.trailing
+    var isLive = false
     let onCommit: (Double) -> Void
     var onEditing: (Bool) -> Void = { _ in }
     @State private var draft: String?
@@ -45,7 +46,11 @@ struct SettingNumberField: View {
     private var text: Binding<String> {
         Binding(
             get: { draft ?? style.text(value) },
-            set: { if isFocused { draft = $0 } })
+            set: {
+                guard isFocused else { return }
+                draft = $0
+                if isLive, let number = style.value(of: $0) { onCommit(number) }
+            })
     }
 
     private func commit() {
