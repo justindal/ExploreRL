@@ -80,10 +80,11 @@ extension TrainViewModel {
     }
 
     func runHeadline(for id: String) -> String {
-        switch trainingState(for: id).status {
+        let state = trainingState(for: id)
+        return switch state.status {
         case .idle: "Ready"
         case .paused: "Paused"
-        case .completed: "Finished"
+        case .completed: state.currentEarlyStop == nil ? "Finished" : "Stopped early"
         case .failed: "Stopped"
         case .training where isCompiling(id): "Compiling…"
         case .training where isSettingUp(id): "Starting…"
@@ -97,7 +98,8 @@ extension TrainViewModel {
         switch state.status {
         case .idle: return "Ready to train"
         case .paused: return "Paused at episode \(episode)"
-        case .completed: return "Finished after \(episode) episodes"
+        case .completed:
+            return state.currentEarlyStop?.summary ?? "Finished after \(episode) episodes"
         case .failed: return "Stopped by an error"
         case .training: break
         }

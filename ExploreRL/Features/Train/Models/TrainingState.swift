@@ -81,6 +81,7 @@ nonisolated struct TrainingState: Equatable, Codable {
         case learningRateStepHistory
         case renderVersion
         case statusMessage
+        case earlyStop
     }
 
     var status: TrainingStatus = .idle
@@ -111,6 +112,7 @@ nonisolated struct TrainingState: Equatable, Codable {
     var learningRateHistory: [Double] = []
     var learningRateStepHistory: [Int] = []
     var renderVersion: Int = 0
+    var earlyStop: EarlyStop?
 
     init() {}
 
@@ -209,6 +211,7 @@ nonisolated struct TrainingState: Equatable, Codable {
         learningRateStepHistory = learningRateSeries.steps
         learningRateHistory = learningRateSeries.values
         renderVersion = try c.decodeIfPresent(Int.self, forKey: .renderVersion) ?? 0
+        earlyStop = try c.decodeIfPresent(EarlyStop.self, forKey: .earlyStop)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -303,6 +306,7 @@ nonisolated struct TrainingState: Equatable, Codable {
         try c.encode(learningRateSeries.steps, forKey: .learningRateStepHistory)
         try c.encode(renderVersion, forKey: .renderVersion)
         try c.encodeIfPresent(statusMessage, forKey: .statusMessage)
+        try c.encodeIfPresent(earlyStop, forKey: .earlyStop)
     }
 
     var isFailed: Bool {
@@ -357,6 +361,7 @@ nonisolated struct TrainingState: Equatable, Codable {
         learningRateHistory = []
         learningRateStepHistory = []
         renderVersion = 0
+        earlyStop = nil
     }
 
     /// This state as it was at an earlier step, to match a checkpoint taken then.
@@ -371,6 +376,7 @@ nonisolated struct TrainingState: Equatable, Codable {
         }
         state.history = history
         state.currentTimestep = timestep
+        if let earlyStop, earlyStop.step > timestep { state.earlyStop = nil }
         state.episodeCount -= episodeLengthHistory.count - state.episodeLengthHistory.count
         state.meanReward = Self.recentMean(state.rewardHistory)
         state.meanEpisodeLength = Self.recentMean(state.episodeLengthHistory)

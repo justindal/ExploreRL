@@ -44,6 +44,7 @@ final class TrainViewModel {
     @ObservationIgnored var checkpointStores: [String: RunCheckpoints] = [:]
     var runCheckpoints: [String: [RunCheckpoint]] = [:]
     var checkpointNotices: [String: String] = [:]
+    @ObservationIgnored var earlyStopMonitors: [String: EarlyStopMonitor] = [:]
     var refills: [String: ReplayRefill] = [:]
     var autoSaveNotices: [String: String] = [:]
     var savedRunCount = 0
@@ -314,6 +315,7 @@ final class TrainViewModel {
         checkpointStores.removeAll()
         runCheckpoints.removeAll()
         checkpointNotices.removeAll()
+        earlyStopMonitors.removeAll()
         refills.removeAll()
         autoSaveNotices.removeAll()
         tabularAgents.removeAll()

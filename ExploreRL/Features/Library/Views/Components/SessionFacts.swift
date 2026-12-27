@@ -8,6 +8,9 @@ struct SessionFacts: View {
     var body: some View {
         FactGrid {
             FactView("Trained", "\(percentTrained)")
+            if let stop = state.currentEarlyStop {
+                FactView("Stopped early", stop.title)
+            }
             FactView("Steps", state.currentTimestep.formatted())
             FactView("Episodes", state.episodeCount.formatted())
             FactView("Best", session.results.bestReward, digits: 1)

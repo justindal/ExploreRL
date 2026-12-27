@@ -63,6 +63,7 @@ struct SettingsComparison: Equatable {
         [
             row("Algorithm", configs.map { SettingText($0.algorithm.rawValue) }),
             row("Training steps", configs.map { SettingText($0.totalTimesteps.formatted()) }),
+            row("Early stopping", configs.map { SettingText($0.earlyStopping.details) }),
             row(
                 "Run seed",
                 configs.map { config in

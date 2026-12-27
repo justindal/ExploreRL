@@ -39,7 +39,8 @@ struct TrainingRunDetails: View {
                 SolvedAgentPanel(agent: agent)
                     .padding(.horizontal, AppLayout.spacing)
             }
-            RunSettingsSummary(config: config, onEdit: onEditSettings)
+            RunSettingsSummary(
+                config: config, goal: env.spec?.rewardThreshold, onEdit: onEditSettings)
                 .padding(.horizontal, 24)
             if showsCharts, state.hasHistory {
                 TrainingChartsSection(state: state)

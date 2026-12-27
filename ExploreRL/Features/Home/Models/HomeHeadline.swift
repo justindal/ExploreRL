@@ -20,6 +20,9 @@ struct HomeHeadline: Equatable {
             if let average, state.isSolved(goal: goal) {
                 return HomeHeadline(title: "\(name) is solved", detail: "Finished, \(average)")
             }
+            if let stop = state.currentEarlyStop {
+                return HomeHeadline(title: "\(name) stopped early", detail: stop.summary)
+            }
             return HomeHeadline(
                 title: "\(name) is finished",
                 detail: [average, "\(episode) episodes"].compactMap(\.self).joined(separator: ", ")

@@ -14,6 +14,14 @@ struct RunSettingSheetView: View {
             }
             if sheet == .topic(.network) {
                 NetworkSettingsView(viewModel: viewModel)
+            } else if sheet == .earlyStopping {
+                EarlyStopControls(
+                    settings: viewModel.config.earlyStopping,
+                    totalTimesteps: viewModel.config.totalTimesteps,
+                    environmentGoal: viewModel.environmentGoal,
+                    onChange: viewModel.editEarlyStopping
+                )
+                .disabled(!viewModel.canChangeLiveView)
             } else {
                 sections
             }

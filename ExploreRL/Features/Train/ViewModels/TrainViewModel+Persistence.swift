@@ -164,7 +164,9 @@ extension TrainViewModel {
         let history = try? await storage.loadHistory(for: session.id)
         var restoredState = TrainingState(
             results: session.results, history: history ?? TrainingHistory())
-        restoredState.status = restoredState.currentTimestep >= session.trainingConfig.totalTimesteps ? .completed : .paused
+        restoredState.status =
+            restoredState.hasFinished(totalTimesteps: session.trainingConfig.totalTimesteps)
+            ? .completed : .paused
         trainingTimings[id] = TrainingTiming(
             startedAt: .now,
             initialTimestep: session.timingStartTimestep ?? restoredState.currentTimestep,

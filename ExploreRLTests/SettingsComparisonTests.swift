@@ -57,7 +57,8 @@ struct SettingsComparisonTests {
 
     @Test func testStoredConfig_hasNoUncomparedField() {
         let compared: Set = [
-            "algorithm", "totalTimesteps", "seed", "tabular", "dqn", "ppo", "sac", "td3",
+            "algorithm", "totalTimesteps", "earlyStopping", "seed", "tabular", "dqn", "ppo", "sac",
+            "td3",
         ]
         let withoutEffect: Set = [
             "evalFrequency", "evalEpisodes", "renderDuringTraining", "renderFPS", "checkpoints",

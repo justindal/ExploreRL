@@ -28,6 +28,7 @@ enum RunSettingsSheet: Hashable, Identifiable {
     case observations
     case wholeEnvironment
     case seeds
+    case earlyStopping
 
     var id: Self { self }
 }

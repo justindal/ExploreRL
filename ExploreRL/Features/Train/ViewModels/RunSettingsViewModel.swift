@@ -40,6 +40,10 @@ final class RunSettingsViewModel {
 
     var hasProgress: Bool { trainedSteps > 0 }
 
+    var hasFinished: Bool {
+        train.trainingState(for: environmentID).hasFinished(totalTimesteps: config.totalTimesteps)
+    }
+
     var isLocked: Bool {
         train.trainingTasks[environmentID] != nil
             || train.snapshottingEnvs.contains(environmentID)
@@ -55,6 +59,8 @@ final class RunSettingsViewModel {
     var environmentTitle: String {
         train.env(for: environmentID)?.spec?.displayName ?? environmentID
     }
+
+    var environmentGoal: Double? { train.environmentGoal(for: environmentID) }
 
     var availableAlgorithms: [AlgorithmType] {
         guard let env = train.env(for: environmentID) else { return AlgorithmType.allCases }
@@ -97,6 +103,13 @@ final class RunSettingsViewModel {
         change(&config.checkpoints)
         change(&appliedConfig.checkpoints)
         train.changeCheckpoints(for: environmentID, change)
+    }
+
+    func editEarlyStopping(_ change: (inout EarlyStopSettings) -> Void) {
+        guard canChangeLiveView else { return }
+        change(&config.earlyStopping)
+        change(&appliedConfig.earlyStopping)
+        train.changeEarlyStopping(for: environmentID, change)
     }
 
     func editSettings(_ change: (inout [String: SettingValue]) -> Void) {
@@ -356,6 +369,8 @@ extension RunSettingsViewModel {
             return [
                 RunSettingFieldSection(title: nil, fields: [.runSeed, .environment("seed")])
             ]
+        case .earlyStopping:
+            return []
         }
     }
 
@@ -449,6 +464,7 @@ extension RunSettingsViewModel {
         case .observations: "Observations"
         case .wholeEnvironment: "Environment"
         case .seeds: "Seed"
+        case .earlyStopping: "Early stopping"
         }
     }
 
@@ -459,6 +475,8 @@ extension RunSettingsViewModel {
         case .observations: "What the agent sees of each frame."
         case .wholeEnvironment: "How the environment was set up when this run started."
         case .seeds: "Use the same numbers again to repeat a run. Leave them empty for random ones."
+        case .earlyStopping:
+            "Ends a run before its last step, as soon as one of these happens. You can still keep training after that."
         }
     }
 

@@ -17,7 +17,7 @@ struct RunSettingsHeader: View {
                 .monospacedDigit()
             if viewModel.isTraining {
                 Label(
-                    "Live view and speed can change now. Pause training to change the rest.",
+                    "Live view, checkpoints and early stopping can change now. Pause training to change the rest.",
                     systemImage: "pause.circle")
                     .font(.app(.subheadline).weight(.medium))
                     .foregroundStyle(AppColor.brand)
@@ -33,7 +33,7 @@ struct RunSettingsHeader: View {
         if viewModel.isTraining { return "\(title), training now" }
         guard viewModel.hasProgress else { return title }
         let steps = viewModel.trainedSteps.formatted()
-        return viewModel.trainedSteps >= viewModel.config.totalTimesteps
+        return viewModel.hasFinished
             ? "\(title), trained for \(steps) steps" : "\(title), paused at \(steps) steps"
     }
 }

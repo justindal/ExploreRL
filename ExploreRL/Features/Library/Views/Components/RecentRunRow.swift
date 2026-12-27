@@ -36,7 +36,9 @@ struct RecentRunRow: View {
 }
 
 extension SavedSession {
-    var isUnfinished: Bool { results.currentTimestep < trainingConfig.totalTimesteps }
+    var isUnfinished: Bool {
+        !results.hasFinished(totalTimesteps: trainingConfig.totalTimesteps)
+    }
 
     var stepsText: String {
         let steps = results.currentTimestep.formatted()

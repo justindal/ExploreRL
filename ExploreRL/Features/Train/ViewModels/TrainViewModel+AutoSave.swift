@@ -40,6 +40,7 @@ extension TrainViewModel {
             return [StepLimitCallback(limit: step)]
         }
         let callbacks = versionCallback(for: id) + checkpointCallback(for: id)
+            + earlyStopCallback(for: id)
         guard let timing = autoSaveTiming, let run = recentRuns[id] else { return callbacks }
         let trained = Duration.seconds(activeTrainingElapsed(for: id) - run.previousElapsed)
         return callbacks + [

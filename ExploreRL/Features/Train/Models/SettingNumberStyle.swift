@@ -4,6 +4,7 @@ enum SettingNumberStyle: Equatable {
     case plain
     case percent
     case shareOfRun(steps: Int)
+    case minutes
 
     func text(_ value: Double) -> String {
         switch self {
@@ -15,6 +16,8 @@ enum SettingNumberStyle: Equatable {
             return value.formatted(.percent.precision(.fractionLength(0...2)))
         case .shareOfRun(let steps):
             return "\(Int((value * Double(steps)).rounded()).formatted()) steps"
+        case .minutes:
+            return "\(Int(value.rounded()).formatted()) min"
         }
     }
 
@@ -30,7 +33,7 @@ enum SettingNumberStyle: Equatable {
     func entryText(_ value: Double) -> String {
         let number: Double
         switch self {
-        case .plain: number = value
+        case .plain, .minutes: number = value
         case .percent: number = value * 100
         case .shareOfRun(let steps): number = (value * Double(steps)).rounded()
         }
@@ -48,11 +51,13 @@ enum SettingNumberStyle: Equatable {
             text = text.replacing("%", with: "")
         case .shareOfRun:
             text = text.replacing("steps", with: "")
+        case .minutes:
+            text = text.replacing("min", with: "")
         }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let number = Self.number(in: text), number.isFinite else { return nil }
         switch self {
-        case .plain: return number
+        case .plain, .minutes: return number
         case .percent: return number / 100
         case .shareOfRun(let steps): return steps > 0 ? number / Double(steps) : nil
         }
