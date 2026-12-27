@@ -32,7 +32,6 @@ struct FloatingTrainingBar: View {
         .trainingBarSurface()
         .sheet(isPresented: $showsContinuation) {
             ContinueTrainingSheet(id: id, vm: vm)
-                .presentationDetents([.medium])
         }
     }
 
