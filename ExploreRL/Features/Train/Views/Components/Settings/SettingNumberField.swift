@@ -2,8 +2,9 @@ import SwiftUI
 
 struct SettingNumberField: View {
     let title: String
-    let value: Double
+    let value: Double?
     var style = SettingNumberStyle.plain
+    var prompt = ""
     var alignment = TextAlignment.trailing
     var isLive = false
     let onCommit: (Double) -> Void
@@ -13,7 +14,7 @@ struct SettingNumberField: View {
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        TextField(title, text: text, selection: $selection)
+        TextField(title, text: text, selection: $selection, prompt: Text(prompt))
             .textFieldStyle(.plain)
             .labelsHidden()
             .accessibilityLabel(title)
@@ -29,7 +30,7 @@ struct SettingNumberField: View {
             .onSubmit { isFocused = false }
             .onChange(of: isFocused) { _, focused in
                 if focused {
-                    let entry = style.entryText(value)
+                    let entry = entryText(value)
                     draft = entry
                     selection = TextSelection(range: entry.startIndex..<entry.endIndex)
                 } else {
@@ -38,14 +39,14 @@ struct SettingNumberField: View {
                 onEditing(focused)
             }
             .onChange(of: value) { _, value in
-                if isFocused { draft = style.entryText(value) }
+                if isFocused { draft = entryText(value) }
             }
             .onDisappear(perform: commit)
     }
 
     private var text: Binding<String> {
         Binding(
-            get: { draft ?? style.text(value) },
+            get: { draft ?? value.map(style.text) ?? "" },
             set: {
                 guard isFocused else { return }
                 draft = $0
@@ -53,10 +54,12 @@ struct SettingNumberField: View {
             })
     }
 
+    private func entryText(_ value: Double?) -> String { value.map(style.entryText) ?? "" }
+
     private func commit() {
         guard let draft else { return }
         self.draft = nil
-        guard draft != style.entryText(value), let number = style.value(of: draft) else { return }
+        guard draft != entryText(value), let number = style.value(of: draft) else { return }
         onCommit(number)
     }
 }

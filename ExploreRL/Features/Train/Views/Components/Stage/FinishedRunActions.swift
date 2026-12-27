@@ -14,16 +14,22 @@ struct FinishedRunActions: View {
                 onEvaluate: onEvaluate
             )
             .disabled(!vm.canSnapshot(id))
-            if let notice = vm.autoSaveNotices[id] ?? vm.trainingState(for: id).statusMessage
-                ?? policy.reason
+            if let notice = vm.autoSaveNotices[id] ?? stopExplanation
+                ?? vm.trainingState(for: id).statusMessage ?? policy.reason
             {
                 Text(notice)
                     .font(.app(.caption))
                     .foregroundStyle(AppColor.secondaryInk)
+                    .padding(.horizontal, 8)
             }
         }
         .sheet(isPresented: $showsContinuation) {
             ContinueTrainingSheet(id: id, vm: vm)
         }
+    }
+
+    private var stopExplanation: String? {
+        vm.trainingState(for: id).currentEarlyStop?
+            .explanation(totalTimesteps: vm.trainingConfig(for: id).totalTimesteps)
     }
 }

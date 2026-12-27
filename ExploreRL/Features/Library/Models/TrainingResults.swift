@@ -11,6 +11,7 @@ nonisolated struct TrainingResults: Equatable, Codable, Sendable {
     var bestReward: Double?
     var rewardPreview: [RewardCurve.Point] = []
     var renderVersion = 0
+    var earlyStop: EarlyStop?
 }
 
 nonisolated extension TrainingState {
@@ -24,6 +25,7 @@ nonisolated extension TrainingState {
         meanEpisodeLength = results.meanEpisodeLength
         explorationRate = results.explorationRate
         renderVersion = results.renderVersion
+        earlyStop = results.earlyStop
         self.history = history
     }
 
@@ -40,7 +42,8 @@ nonisolated extension TrainingState {
             rewardPreview: RewardCurve(
                 steps: history[.reward].steps, rewards: history[.reward].values, maximumPoints: 60
             ).average,
-            renderVersion: renderVersion
+            renderVersion: renderVersion,
+            earlyStop: earlyStop
         )
     }
 }

@@ -55,7 +55,8 @@ extension SavedSession {
             }
         let last = WatchVersion(
             step: finalStep, checkpoint: folder.checkpoint,
-            stage: finalStep >= trainingConfig.totalTimesteps ? .finished : .latest)
+            stage: results.hasFinished(totalTimesteps: trainingConfig.totalTimesteps)
+                ? .finished : .latest)
         return earlier + [last]
     }
 

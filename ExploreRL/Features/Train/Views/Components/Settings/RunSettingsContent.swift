@@ -22,6 +22,13 @@ struct RunSettingsContent: View {
                 )
                 .runSettingsCard()
                 .disabled(!viewModel.canChangeLiveView)
+                SettingsRow(
+                    title: "Early stopping",
+                    value: viewModel.config.earlyStopping.summary(
+                        environmentGoal: viewModel.environmentGoal),
+                    isEmphasized: viewModel.config.earlyStopping.isOn
+                ) { viewModel.sheet = .earlyStopping }
+                .runSettingsCard()
             }
             if !viewModel.hasProgress {
                 EnvironmentRows(viewModel: viewModel)

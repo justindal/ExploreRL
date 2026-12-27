@@ -47,6 +47,9 @@ extension SavedSession {
                 "\(state.currentTimestep.formatted()) of \(trainingConfig.totalTimesteps.formatted()) steps"),
             SessionFact("Episodes", state.episodeCount.formatted()),
         ]
+        if let stop = state.currentEarlyStop {
+            facts.append(SessionFact("Stopped early", stop.title))
+        }
         if let length = state.meanEpisodeLength {
             facts.append(
                 SessionFact("Episode length", length.formatted(.number.precision(.fractionLength(0)))))

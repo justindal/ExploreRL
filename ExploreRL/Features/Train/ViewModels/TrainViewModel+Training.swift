@@ -57,6 +57,7 @@ extension TrainViewModel {
         currentRunID = id
         beginLearningVersions(for: id)
         beginCheckpoints(for: id)
+        beginEarlyStopping(for: id)
         beginRecentRun(for: id)
         beginBackgroundTask(for: id)
 
@@ -104,6 +105,7 @@ extension TrainViewModel {
         currentRunID = id
         beginLearningVersions(for: id)
         beginCheckpoints(for: id)
+        beginEarlyStopping(for: id)
         beginRecentRun(for: id)
         beginBackgroundTask(for: id)
 
@@ -220,7 +222,7 @@ extension TrainViewModel {
         }
 
         if trainingState(for: id).status == .training {
-            updateTrainingState(for: id) { $0.status = .completed }
+            completeRun(for: id)
         }
     }
 
@@ -253,6 +255,7 @@ extension TrainViewModel {
         if segment.isCancelled {
             flushAccumulator(for: id)
             return trainingState(for: id).currentTimestep >= config.totalTimesteps
+                || earlyStopMonitors[id]?.stop != nil
         }
         try result.get()
         return true

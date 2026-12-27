@@ -14,6 +14,7 @@ nonisolated struct TrainingConfig: Equatable, Codable {
     var renderDuringTraining: Bool = true
     var renderFPS: Int = 60
     var checkpoints = CheckpointSettings()
+    var earlyStopping = EarlyStopSettings()
 
     var tabular: TabularHyperparameters = TabularHyperparameters()
     var dqn: DQNHyperparameters = DQNHyperparameters()
@@ -34,6 +35,7 @@ nonisolated struct TrainingConfig: Equatable, Codable {
         renderDuringTraining = other.renderDuringTraining
         renderFPS = other.renderFPS
         checkpoints = other.checkpoints
+        earlyStopping = other.earlyStopping
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -45,6 +47,7 @@ nonisolated struct TrainingConfig: Equatable, Codable {
         case renderDuringTraining
         case renderFPS
         case checkpoints
+        case earlyStopping
         case tabular
         case dqn
         case ppo
@@ -82,6 +85,9 @@ nonisolated struct TrainingConfig: Equatable, Codable {
         }
         checkpoints =
             try c.decodeIfPresent(CheckpointSettings.self, forKey: .checkpoints) ?? CheckpointSettings()
+        earlyStopping =
+            try c.decodeIfPresent(EarlyStopSettings.self, forKey: .earlyStopping)
+            ?? EarlyStopSettings()
         tabular =
             try c.decodeIfPresent(TabularHyperparameters.self, forKey: .tabular)
             ?? TabularHyperparameters()

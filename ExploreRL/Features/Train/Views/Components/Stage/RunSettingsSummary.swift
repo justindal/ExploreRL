@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RunSettingsSummary: View {
     let config: TrainingConfig
+    let goal: Double?
     let onEdit: () -> Void
 
     var body: some View {
@@ -49,6 +50,9 @@ struct RunSettingsSummary: View {
             ("Learning rate", RunSettingTopic.learningRate.summary(for: config)),
         ]
         if let batchSize { rows.append(("Batch size", batchSize.formatted())) }
+        if config.earlyStopping.isOn {
+            rows.append(("Early stopping", config.earlyStopping.summary(environmentGoal: goal)))
+        }
         rows.append(("Live view", config.renderDuringTraining ? "On" : "Off"))
         return rows
     }

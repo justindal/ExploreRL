@@ -9,7 +9,8 @@ extension SessionStorage {
         var state = TrainingState(results: session.results, history: history)
             .rewound(to: checkpoint)
         state.status =
-            checkpoint.step >= session.trainingConfig.totalTimesteps ? .completed : .paused
+            state.hasFinished(totalTimesteps: session.trainingConfig.totalTimesteps)
+            ? .completed : .paused
         state.statusMessage = nil
         var earlier = session
         earlier.results = state.results
