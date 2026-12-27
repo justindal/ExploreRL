@@ -1,0 +1,123 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RESOLVED: ExploreRL.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
+jobs:
+  tests:
+    runs-on: xcode-27
+    timeout-minutes: 60
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v6
+
+      - name: select xcode
+        id: xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app
+          echo "build=$(xcodebuild -version | awk '/Build version/ { print $3 }')" >> "$GITHUB_OUTPUT"
+          xcodebuild -downloadComponent MetalToolchain
+
+      - name: cache xcode build
+        uses: actions/cache@v6
+        with:
+          path: |
+            DerivedData/Build
+            DerivedData/ModuleCache.noindex
+            DerivedData/SourcePackages
+          key: macos-xcode-${{ steps.xcode.outputs.build }}-${{ hashFiles(env.RESOLVED) }}-${{ github.sha }}
+          restore-keys: macos-xcode-${{ steps.xcode.outputs.build }}-${{ hashFiles(env.RESOLVED) }}-
+
+      - name: build for testing (macOS)
+        run: |
+          xcodebuild build-for-testing \
+            -project ExploreRL.xcodeproj \
+            -scheme ExploreRL \
+            -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath "$PWD/DerivedData" \
+            -clonedSourcePackagesDirPath "$PWD/DerivedData/SourcePackages" \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGN_ENTITLEMENTS= \
+            DEVELOPMENT_TEAM= \
+            PROVISIONING_PROFILE_SPECIFIER= \
+            ENABLE_HARDENED_RUNTIME=NO \
+            ENABLE_APP_SANDBOX=NO
+
+      - name: test (macOS)
+        timeout-minutes: 30
+        run: |
+          xcodebuild test-without-building \
+            -project ExploreRL.xcodeproj \
+            -scheme ExploreRL \
+            -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath "$PWD/DerivedData" \
+            -parallel-testing-enabled NO \
+            -testLanguage en \
+            -testRegion CA \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult"
+
+      - name: upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: ${{ runner.temp }}/Tests.xcresult
+
+  iphone-build:
+    runs-on: xcode-27
+    timeout-minutes: 45
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v6
+
+      - name: select xcode
+        id: xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app
+          echo "build=$(xcodebuild -version | awk '/Build version/ { print $3 }')" >> "$GITHUB_OUTPUT"
+          xcodebuild -downloadComponent MetalToolchain
+
+      - name: cache xcode build
+        uses: actions/cache@v6
+        with:
+          path: |
+            DerivedData/Build
+            DerivedData/ModuleCache.noindex
+            DerivedData/SourcePackages
+          key: iphone-xcode-${{ steps.xcode.outputs.build }}-${{ hashFiles(env.RESOLVED) }}-${{ github.sha }}
+          restore-keys: iphone-xcode-${{ steps.xcode.outputs.build }}-${{ hashFiles(env.RESOLVED) }}-
+
+      - name: build (iPhone simulator)
+        run: |
+          xcodebuild build \
+            -project ExploreRL.xcodeproj \
+            -scheme ExploreRL \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$PWD/DerivedData" \
+            -clonedSourcePackagesDirPath "$PWD/DerivedData/SourcePackages" \
+            -onlyUsePackageVersionsFromResolvedFile \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO
