@@ -74,6 +74,7 @@ struct EvaluationRunBar: View {
 
     private var detail: String {
         state.status == .running
-            ? "Step \(state.currentStep.formatted())" : "\(state.totalEpisodes) episodes"
+            ? "Step \(state.currentStep.formatted())"
+            : state.totalEpisodes == 1 ? "1 episode" : "\(state.totalEpisodes) episodes"
     }
 }
