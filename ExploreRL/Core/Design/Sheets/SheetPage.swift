@@ -22,7 +22,7 @@ struct SheetPage<Content: View, Actions: View>: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    SheetHeader(title: title, detail: detail)
+                    SheetHeader(title: title, detail: detail) { dismiss() }
                     content
                 }
                 .padding(.horizontal, AppLayout.spacing)
@@ -67,6 +67,7 @@ extension SheetPage where Actions == EmptyView {
 private struct SheetHeader: View {
     let title: String
     let detail: String?
+    let onClose: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -77,7 +78,7 @@ private struct SheetHeader: View {
                     .accessibilityAddTraits(.isHeader)
                 #if os(macOS)
                     Spacer(minLength: 12)
-                    SheetCloseButton()
+                    SheetCloseButton(action: onClose)
                 #endif
             }
             if let detail {

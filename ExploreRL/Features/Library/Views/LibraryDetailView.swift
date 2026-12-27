@@ -153,6 +153,7 @@ struct LibraryDetailView: View {
     private var sessionMenu: some View {
         Menu("More", systemImage: "ellipsis") {
             CompareButton { onCompare(session) }
+            SavePresetButton(session: session)
             if let recentRunActions {
                 RecentRunSaveButtons(run: session, actions: recentRunActions)
             } else {

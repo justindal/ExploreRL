@@ -10,4 +10,12 @@ nonisolated enum SessionName {
         }
         return "\(title) \(number)"
     }
+
+    static func fileName(for name: String) -> String {
+        let invalid = CharacterSet(charactersIn: "/\\:?%*|\"<>")
+            .union(.newlines).union(.controlCharacters)
+        return name.components(separatedBy: invalid)
+            .joined(separator: "-")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 }

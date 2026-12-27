@@ -7,6 +7,7 @@ struct RunSettingsContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             VStack(alignment: .leading, spacing: 14) {
+                RunPresetRow(viewModel: viewModel)
                 TrainingLengthSection(viewModel: viewModel)
                     .disabled(viewModel.isLocked)
                 LiveViewControls(
@@ -22,13 +23,7 @@ struct RunSettingsContent: View {
                 )
                 .runSettingsCard()
                 .disabled(!viewModel.canChangeLiveView)
-                SettingsRow(
-                    title: "Early stopping",
-                    value: viewModel.config.earlyStopping.summary(
-                        environmentGoal: viewModel.environmentGoal),
-                    isEmphasized: viewModel.config.earlyStopping.isOn
-                ) { viewModel.sheet = .earlyStopping }
-                .runSettingsCard()
+                EarlyStoppingRow(viewModel: viewModel)
             }
             if !viewModel.hasProgress {
                 EnvironmentRows(viewModel: viewModel)

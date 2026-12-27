@@ -39,6 +39,10 @@ enum EnvironmentDefaults {
             return fallingBlocks
         case "Minesweeper":
             return minesweeper
+        case "Drone":
+            return drone
+        case "BrickBreaker":
+            return brickBreaker
         default:
             return TrainingConfig()
         }
@@ -149,6 +153,18 @@ extension EnvironmentDefaults {
         config.dqn.batchSize = 64
         config.dqn.learningStarts = 1_000
         config.dqn.netArch = [128, 128]
+        return config
+    }
+
+    private static var drone: TrainingConfig {
+        var config = TrainingConfig()
+        config.algorithm = .ppo
+        return config
+    }
+
+    private static var brickBreaker: TrainingConfig {
+        var config = TrainingConfig()
+        config.algorithm = .dqn
         return config
     }
 

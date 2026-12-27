@@ -18,13 +18,12 @@ struct SettingsComparison: Equatable {
     var isIdentical: Bool { groups.isEmpty && ownTopics == nil }
 
     init(_ agents: AgentPair<SavedSession>) {
-        let configs = agents.map { agent in
-            var config = agent.trainingConfig
-            config.algorithm = agent.algorithmType
-            return config
-        }
-        let observesImages = EnvSettingsConfig.settings(for: agents.first.environmentID)
-            .contains(where: \.shapesObservations)
+        self.init(agents.map { ComparedSettings($0) })
+    }
+
+    init(_ settings: AgentPair<ComparedSettings>) {
+        let configs = settings.map(\.config)
+        let observesImages = settings.first.observesImages
         let hasSameAlgorithm = configs.map(\.algorithm).isSame
 
         var groups = [Self.group("Run", Self.runRows(configs))]
@@ -35,7 +34,7 @@ struct SettingsComparison: Equatable {
                     Self.rows(topic, configs: configs, observesImages: observesImages))
             }
         }
-        groups.append(Self.group("Environment", Self.environmentRows(agents)))
+        groups.append(Self.group("Environment", Self.environmentRows(settings)))
         self.groups = groups.compactMap(\.self)
         ownTopics =
             hasSameAlgorithm
@@ -101,7 +100,7 @@ struct SettingsComparison: Equatable {
         return SettingText(definition, config: config)
     }
 
-    private static func ownTopics(
+    static func ownTopics(
         _ config: TrainingConfig, observesImages: Bool
     ) -> [OwnTopic] {
         RunSettingTopic.topics(for: config.algorithm).map { topic in
@@ -116,12 +115,13 @@ struct SettingsComparison: Equatable {
         }
     }
 
-    private static func environmentRows(_ agents: AgentPair<SavedSession>) -> [ComparisonRow?] {
-        let definitions = EnvSettingsConfig.settings(for: agents.first.environmentID)
-        let settings = agents.map { agent in
-            definitions.reduce(into: agent.envSettings) { settings, definition in
-                settings[definition.id] = settings[definition.id] ?? definition.defaultValue
-            }
+    private static func environmentRows(
+        _ compared: AgentPair<ComparedSettings>
+    ) -> [ComparisonRow?] {
+        let definitions = EnvSettingsConfig.settings(for: compared.first.environmentID)
+        let settings = compared.map { compared in
+            compared.environment.merging(
+                EnvSettingsConfig.defaults(for: compared.environmentID)) { own, _ in own }
         }
         let known = definitions.map { definition in
             row(
@@ -143,7 +143,7 @@ struct SettingsComparison: Equatable {
                     SessionFact.title(forKey: key),
                     settings.map { $0[key].map { SettingText($0, definition: nil) } })
             }
-        return known + [randomMapRow(settings), versionRow(agents)] + others
+        return known + [randomMapRow(settings), versionRow(compared)] + others
     }
 
     private static func randomMapRow(
@@ -160,8 +160,8 @@ struct SettingsComparison: Equatable {
                 ComparisonValue(text: "One map"), ComparisonValue(text: "Another map")))
     }
 
-    private static func versionRow(_ agents: AgentPair<SavedSession>) -> ComparisonRow? {
-        let versions = agents.map(EnvironmentVersion.recorded)
+    private static func versionRow(_ compared: AgentPair<ComparedSettings>) -> ComparisonRow? {
+        let versions = compared.map(\.environmentVersion)
         guard !versions.isSame else { return nil }
         return ComparisonRow(
             title: "Version",
