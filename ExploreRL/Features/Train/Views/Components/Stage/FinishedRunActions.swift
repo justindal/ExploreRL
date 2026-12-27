@@ -24,7 +24,6 @@ struct FinishedRunActions: View {
         }
         .sheet(isPresented: $showsContinuation) {
             ContinueTrainingSheet(id: id, vm: vm)
-                .presentationDetents([.medium])
         }
     }
 }

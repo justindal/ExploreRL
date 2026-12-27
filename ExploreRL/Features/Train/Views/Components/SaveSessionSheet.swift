@@ -1,82 +1,44 @@
-//
-//  SaveSessionSheet.swift
-//  ExploreRL
-//
-
 import SwiftUI
 
 struct SaveSessionSheet: View {
-    let environmentTitle: String
-    let algorithmType: AlgorithmType
+    let environmentID: String
+    let runName: String
+    let summary: String
     let existingNames: () -> [String]
     let updatableAgent: () -> SavedSession?
     let onSave: (String) async throws -> Void
     let onUpdate: (SavedSession) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var name: String = ""
+    @State private var name = ""
     @State private var errorMessage: String?
     @State private var parent: SavedSession?
     @State private var updatesParent = false
     @State private var isSaving = false
 
     var body: some View {
-        NavigationStack {
-            Form {
-                if let parent {
-                    Section {
-                        Picker("Save as", selection: $updatesParent) {
-                            Text("Keep as New").tag(false)
-                            Text("Update \(parent.name)").tag(true)
-                        }
-                        .pickerStyle(.inline)
-                        .labelsHidden()
-                    } footer: {
-                        if updatesParent {
-                            Text("This run replaces what \(parent.name) has learned so far.")
-                        }
-                    }
-                }
-
-                if !updatesParent {
-                    Section {
-                        TextField("Session Name", text: $name)
-                            .textFieldStyle(.plain)
-                    }
-                }
-
-                Section {
-                    LabeledContent("Environment", value: environmentTitle)
-                    LabeledContent("Algorithm", value: algorithmType.rawValue)
-                }
-
-                if let errorMessage {
-                    Section {
-                        Text(errorMessage)
-                            .foregroundStyle(.red)
-                            .font(.app(.caption))
-                    }
-                }
+        FittedSheet("Save agent", detail: "It goes to your Library with everything it has learned.") {
+            SaveSessionForm(
+                poster: EnvironmentPoster(environmentID: environmentID), summary: summary,
+                parentName: parent?.name, name: $name, updatesParent: $updatesParent)
+            if let errorMessage {
+                SheetError(message: errorMessage)
             }
-            .navigationTitle("Save Session")
-            #if os(macOS)
-                .formStyle(.grouped)
-                .frame(minWidth: 380, idealWidth: 440, minHeight: 260)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(updatesParent ? "Update" : "Save") { save() }
-                        .disabled(!canSave)
-                }
-            }
-            .onAppear {
-                parent = updatableAgent()
-                name = SessionName.suggested(for: environmentTitle, existing: existingNames())
-            }
+            Button(buttonTitle, action: save)
+                .buttonStyle(.capsuleAction)
+                .disabled(!canSave)
         }
+        .interactiveDismissDisabled(isSaving)
+        .animation(.snappy(duration: 0.25), value: updatesParent)
+        .onAppear {
+            parent = updatableAgent()
+            name = SessionName.suggested(for: runName, existing: existingNames())
+        }
+    }
+
+    private var buttonTitle: String {
+        if isSaving { return "Saving…" }
+        return updatesParent ? "Update agent" : "Save agent"
     }
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }

@@ -44,9 +44,9 @@ struct TrainDetailView: View {
             .sheet(item: $presentation, content: sheetContent)
             .overlay {
                 if isLoadingSession {
-                    ProgressOverlay(message: "Loading session...")
+                    ProgressOverlay(message: "Loading agent…")
                 } else if vm.reloadingEnvs.contains(id) {
-                    ProgressOverlay(message: "Applying settings...")
+                    ProgressOverlay(message: "Applying settings…")
                 }
             }
             .alert(
@@ -130,20 +130,20 @@ struct TrainDetailView: View {
                 .presentationContentInteraction(.scrolls)
         case .save:
             SaveSessionSheet(
-                environmentTitle: vm.runName(for: id),
-                algorithmType: vm.trainingConfig(for: id).algorithm,
+                environmentID: id, runName: vm.runName(for: id), summary: saveSummary,
                 existingNames: { vm.storage.listSessions().map(\.name) },
                 updatableAgent: { vm.updatableAgent(for: id) },
                 onSave: { try await vm.saveSession(for: id, name: $0) },
                 onUpdate: { try await vm.updateAgent($0.id, from: id) }
             )
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
         case .load:
             LoadSessionSheet(environmentID: id, onLoad: load)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
         }
+    }
+
+    private var saveSummary: String {
+        let algorithm = vm.trainingConfig(for: id).algorithm.rawValue
+        return "\(algorithm), \(vm.trainingState(for: id).currentTimestep.formatted()) steps"
     }
 
     private func load(_ session: SavedSession) {

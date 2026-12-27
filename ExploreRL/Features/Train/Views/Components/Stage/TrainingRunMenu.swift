@@ -60,9 +60,9 @@ private struct TrainingRunMenuContent: View, Equatable {
             Section {
                 Button("Evaluate This Run", systemImage: "play.circle") { presentation = .evaluation }
                     .disabled(!availability.canEvaluate)
-                Button("Save Session", systemImage: "square.and.arrow.down") { presentation = .save }
+                Button("Save Agent", systemImage: "square.and.arrow.down") { presentation = .save }
                     .disabled(!availability.canSave)
-                Button("Load Session", systemImage: "square.and.arrow.up") { presentation = .load }
+                Button("Load Agent", systemImage: "square.and.arrow.up") { presentation = .load }
                     .disabled(!availability.canLoad)
             }
             Button(
