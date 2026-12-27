@@ -82,20 +82,48 @@ struct WorkspaceNavigationTests {
     @MainActor
     func partialEvaluationDoesNotReportSuccess() {
         var state = EvaluationState()
+        #expect(!state.showsResults)
         state.status = .running
+        #expect(state.showsResults)
         state.recordEpisode(reward: 12, length: 30)
-        #expect(state.status.summaryTitle == "Evaluation in progress")
-        #expect(state.status.summarySymbol != "checkmark.circle.fill")
+        #expect(state.averageTitle == "Average so far")
+        #expect(state.progress == 0.1)
 
         state.status = .failed("Checkpoint unavailable")
-        #expect(state.status.summaryTitle == "Partial results")
+        #expect(state.averageTitle == "Reward of 1 episode")
         #expect(state.status.errorMessage == "Checkpoint unavailable")
-        #expect(state.status.summarySymbol != "checkmark.circle.fill")
+        #expect(state.progress == 0)
 
         state.status = .idle
-        #expect(state.status.summaryTitle == "Partial results")
+        state.recordEpisode(reward: 20, length: 31)
+        #expect(state.averageTitle == "Average of 2 episodes")
         state.status = .completed
-        #expect(state.status.summarySymbol == "checkmark.circle.fill")
+        #expect(state.averageTitle == "Average reward")
         #expect(state.status.errorMessage == nil)
+        #expect(state.showsResults)
+    }
+
+    @Test
+    @MainActor
+    func changingTheNextEvaluationKeepsAFinishedOneComplete() {
+        var state = EvaluationState()
+        state.totalEpisodes = 1
+        state.recordEpisode(reward: 5, length: 9)
+        state.status = .completed
+        state.totalEpisodes = 50
+        #expect(state.progress == 1)
+        #expect(state.episodes == [EvaluationEpisode(number: 1, reward: 5, length: 9)])
+    }
+
+    @Test
+    @MainActor
+    func bestEpisodeNeedsAClearLead() {
+        var state = EvaluationState()
+        state.recordEpisode(reward: 500, length: 500)
+        #expect(state.bestEpisode == nil)
+        state.recordEpisode(reward: 210, length: 210)
+        #expect(state.bestEpisode?.number == 1)
+        state.recordEpisode(reward: 500, length: 500)
+        #expect(state.bestEpisode == nil)
     }
 }

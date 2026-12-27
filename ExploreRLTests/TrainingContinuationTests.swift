@@ -103,8 +103,8 @@ struct TrainingContinuationTests {
         let snapshot = try #require(flow.snapshot)
         defer { SessionStorage.shared.discard(snapshot) }
         #expect(!SessionStorage.shared.listSessions().contains { $0.id == snapshot.id })
-        await flow.confirm()
-        #expect(flow.isConfirmed)
+        #expect(snapshot.session.name == vm.runName(for: "CartPole"))
+        #expect(flow.savedName == nil)
         let evaluation = flow.evaluation
         await evaluation.loadSession(snapshot.session, checkpointDirectory: snapshot.checkpointDirectory)
         #expect(evaluation.env != nil)
@@ -122,12 +122,16 @@ struct TrainingContinuationTests {
         #expect(evaluation.state.status == .completed)
         await evaluation.finishEvaluation()
         #expect(vm.trainingState(for: "CartPole").currentTimestep == 8)
-        let saved = try SessionStorage.shared.saveSnapshot(snapshot, name: "Snapshot fixture")
+        try flow.save(name: "Snapshot fixture")
+        #expect(flow.savedName == "Snapshot fixture")
+        let saved = try #require(
+            SessionStorage.shared.listSessions().first { $0.name == "Snapshot fixture" })
         defer { try? SessionStorage.shared.delete(sessionID: saved.id) }
-        SessionStorage.shared.discard(snapshot)
+        try flow.save(name: "Second copy")
+        #expect(!SessionStorage.shared.listSessions().contains { $0.name == "Second copy" })
+        await flow.close()
         #expect(FileManager.default.fileExists(atPath: SessionStorage.shared.checkpointDirectory(for: saved.id).path))
         #expect(SessionStorage.shared.listSessions().contains { $0.id == saved.id })
-        await flow.close()
         #expect(flow.snapshot == nil)
     }
 
