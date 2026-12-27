@@ -40,6 +40,8 @@ struct FittedSheet<Content: View>: View {
         .presentationDragIndicator(.visible)
         #if os(macOS)
             .frame(width: 440, height: min(640, height))
+        #else
+            .frame(idealWidth: 400, idealHeight: height)
         #endif
     }
 
