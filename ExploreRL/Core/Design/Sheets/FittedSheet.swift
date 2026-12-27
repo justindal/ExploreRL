@@ -7,7 +7,6 @@ struct FittedSheet<Content: View>: View {
     let lockNote: String?
     let content: Content
     @State private var height = 420.0
-    @Environment(\.dismiss) private var dismiss
 
     init(
         _ title: String, detail: String? = nil, lockNote: String? = nil,
@@ -53,18 +52,7 @@ struct FittedSheet<Content: View>: View {
                     .foregroundStyle(AppColor.ink)
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.app(.footnote).weight(.bold))
-                        .foregroundStyle(AppColor.ink)
-                        .frame(width: 36, height: 36)
-                        .background(AppColor.ink.opacity(0.08), in: .circle)
-                        .frame(width: 44, height: 44)
-                        .contentShape(.circle)
-                }
-                .buttonStyle(.plain)
-                .keyboardShortcut(.cancelAction)
-                .accessibilityLabel("Close")
+                SheetCloseButton()
             }
             if let detail {
                 Text(detail)

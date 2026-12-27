@@ -17,7 +17,7 @@ struct LibraryFilters: View {
             VStack(alignment: .leading, spacing: 14) {
                 SettingsHeading(title: "Algorithms")
                     .padding(.horizontal, 8)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
                     ForEach(AlgorithmFilter.allCases) { filter in
                         ChoiceChip(
                             title: filter.rawValue,
