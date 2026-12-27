@@ -40,12 +40,14 @@ struct SheetPage<Content: View, Actions: View>: View {
                         .frame(maxWidth: 640)
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
-                        .tint(.primary)
+            #if os(iOS)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", systemImage: "xmark") { dismiss() }
+                            .tint(.primary)
+                    }
                 }
-            }
+            #endif
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -68,10 +70,16 @@ private struct SheetHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.app(.largeTitle).bold())
-                .foregroundStyle(AppColor.ink)
-                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .top) {
+                Text(title)
+                    .font(.app(.largeTitle).bold())
+                    .foregroundStyle(AppColor.ink)
+                    .accessibilityAddTraits(.isHeader)
+                #if os(macOS)
+                    Spacer(minLength: 12)
+                    SheetCloseButton()
+                #endif
+            }
             if let detail {
                 Text(detail)
                     .foregroundStyle(AppColor.secondaryInk)
@@ -79,6 +87,9 @@ private struct SheetHeader: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 8)
+        #if os(macOS)
+            .padding(.top, 28)
+        #endif
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
