@@ -171,7 +171,8 @@ struct IOSRootView: View {
         LibraryView(
             externalImportURLs: $pendingImportURLs,
             savedRunCount: trainViewModel.savedRunCount,
-            onLoad: loadSession,
+            onLoad: { loadSession($0, at: nil) },
+            onContinue: { loadSession($0, at: $1) },
             onEvaluate: { sessionToEvaluate = $0 }
         )
     }
@@ -207,8 +208,8 @@ struct IOSRootView: View {
         selectedTab = .train
     }
 
-    private func loadSession(_ session: SavedSession) {
-        trainViewModel.openSession(session)
+    private func loadSession(_ session: SavedSession, at step: Int?) {
+        trainViewModel.openSession(session, at: step)
         openRun(session.environmentID)
     }
 }

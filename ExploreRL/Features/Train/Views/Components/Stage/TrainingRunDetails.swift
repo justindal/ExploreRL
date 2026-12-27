@@ -18,10 +18,15 @@ struct TrainingRunDetails: View {
             if state.hasHistory {
                 if showsCharts {
                     TrainingRewardPanel(
-                        state: state, algorithm: config.algorithm, goal: env.spec?.rewardThreshold)
+                        state: state, algorithm: config.algorithm, goal: env.spec?.rewardThreshold,
+                        checkpoints: vm.runCheckpoints[id] ?? [])
                 }
                 TrainingFactsView(id: id, vm: vm)
                     .padding(.horizontal, 24)
+                if vm.showsCheckpoints(for: id) {
+                    RunCheckpointsPanel(id: id, goal: env.spec?.rewardThreshold, vm: vm)
+                        .padding(.horizontal, AppLayout.spacing)
+                }
             } else {
                 introduction
                     .padding(.horizontal, 24)

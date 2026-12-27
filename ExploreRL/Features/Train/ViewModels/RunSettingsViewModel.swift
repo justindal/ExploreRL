@@ -92,6 +92,13 @@ final class RunSettingsViewModel {
         train.changeLiveView(for: environmentID, change)
     }
 
+    func editCheckpoints(_ change: (inout CheckpointSettings) -> Void) {
+        guard canChangeLiveView else { return }
+        change(&config.checkpoints)
+        change(&appliedConfig.checkpoints)
+        train.changeCheckpoints(for: environmentID, change)
+    }
+
     func editSettings(_ change: (inout [String: SettingValue]) -> Void) {
         guard !isLocked, !hasProgress else { return }
         var next = settings
