@@ -22,6 +22,24 @@ struct RecentRunLibraryTests {
         #expect(library.filteredRecentRuns(matching: "no match").isEmpty)
     }
 
+    @Test func testResetFilters_showsEveryAgentNewestFirst() throws {
+        let agent = try add("Parent", origin: .saved)
+        let library = LibraryViewModel(storage: storage)
+        library.loadSessions()
+        #expect(!library.hasCustomFilters)
+
+        library.sortOrder = .nameAsc
+        library.algorithmFilters = Set(AlgorithmFilter.allCases).filter {
+            $0.rawValue != agent.algorithmType.rawValue
+        }
+        #expect(library.hasCustomFilters)
+        #expect(library.sortedAndFilteredSessions(matching: "").isEmpty)
+
+        library.resetFilters()
+        #expect(!library.hasCustomFilters && library.sortOrder == .dateDesc)
+        #expect(library.sortedAndFilteredSessions(matching: "").map(\.id) == [agent.id])
+    }
+
     @Test func testKeep_movesTheRunToSavedAgents() throws {
         let run = try add("Cart Pole")
         let library = LibraryViewModel(storage: storage)
