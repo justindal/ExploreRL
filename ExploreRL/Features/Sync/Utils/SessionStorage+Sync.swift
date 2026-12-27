@@ -119,6 +119,9 @@ nonisolated extension SessionStorage {
                     at: staged.versions, withIntermediateDirectories: true)
                 try extractArchive(at: versions, to: staged.versions)
             }
+            if let session = try? librarySession(in: staged) {
+                add(RunCheckpoints(savedIn: folder(for: id)), of: session, to: staged)
+            }
         }
     }
 

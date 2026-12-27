@@ -41,6 +41,9 @@ final class TrainViewModel {
     var parentRevisions: [String: String] = [:]
     var recentRuns: [String: RecentRun] = [:]
     @ObservationIgnored var learningVersions: [String: LearningVersions] = [:]
+    @ObservationIgnored var checkpointStores: [String: RunCheckpoints] = [:]
+    var runCheckpoints: [String: [RunCheckpoint]] = [:]
+    var checkpointNotices: [String: String] = [:]
     var refills: [String: ReplayRefill] = [:]
     var autoSaveNotices: [String: String] = [:]
     var savedRunCount = 0
@@ -216,6 +219,7 @@ final class TrainViewModel {
             parentSessionIDs[id] = nil
             recentRuns[id] = nil
             learningVersions[id] = nil
+            setCheckpoints(nil, for: id)
             refills[id] = nil
         }
     }
@@ -307,6 +311,9 @@ final class TrainViewModel {
         trainingPhases.removeAll()
         recentRuns.removeAll()
         learningVersions.removeAll()
+        checkpointStores.removeAll()
+        runCheckpoints.removeAll()
+        checkpointNotices.removeAll()
         refills.removeAll()
         autoSaveNotices.removeAll()
         tabularAgents.removeAll()

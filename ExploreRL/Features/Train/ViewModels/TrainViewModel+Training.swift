@@ -56,6 +56,7 @@ extension TrainViewModel {
         startFlushLoop(for: id)
         currentRunID = id
         beginLearningVersions(for: id)
+        beginCheckpoints(for: id)
         beginRecentRun(for: id)
         beginBackgroundTask(for: id)
 
@@ -94,12 +95,15 @@ extension TrainViewModel {
             trainingTimings[id]?.resume(at: .now)
         }
 
-        let accumulator = accumulators[id] ?? TrainingAccumulator(initialTimestep: trainingState(for: id).currentTimestep)
+        let accumulator = accumulators[id] ?? TrainingAccumulator(
+            initialTimestep: trainingState(for: id).currentTimestep,
+            episodes: EpisodeTally(trainingState(for: id)))
         trainingPhases[id] = .preparing
         accumulators[id] = accumulator
         startFlushLoop(for: id)
         currentRunID = id
         beginLearningVersions(for: id)
+        beginCheckpoints(for: id)
         beginRecentRun(for: id)
         beginBackgroundTask(for: id)
 
@@ -146,6 +150,8 @@ extension TrainViewModel {
         parentSessionIDs[id] = nil
         recentRuns[id] = nil
         learningVersions[id] = nil
+        setCheckpoints(nil, for: id)
+        checkpointNotices[id] = nil
         refills[id] = nil
         autoSaveNotices[id] = nil
         tabularAgents[id] = nil

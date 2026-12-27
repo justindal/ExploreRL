@@ -76,6 +76,10 @@ nonisolated final class SessionStorage: Sendable {
         LearningVersions(temporaryDirectory: newStagingURL())
     }
 
+    func makeRunCheckpoints() -> RunCheckpoints {
+        RunCheckpoints(temporaryDirectory: newStagingURL())
+    }
+
     private func newStagingURL() -> URL {
         stagingDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     }

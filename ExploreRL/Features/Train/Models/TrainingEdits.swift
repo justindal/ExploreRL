@@ -37,8 +37,7 @@ enum TrainingEdits {
         }
         var allowed = original
         allowed.totalTimesteps = proposed.totalTimesteps
-        allowed.renderDuringTraining = proposed.renderDuringTraining
-        allowed.renderFPS = proposed.renderFPS
+        allowed.adoptRunOptions(of: proposed)
         let accessor = HyperparameterAccessor(config: proposed)
         for definition in HyperparameterConfig.definitions(for: original.algorithm)
         where editableIDs(for: original.algorithm).contains(definition.id) {
@@ -53,8 +52,7 @@ enum TrainingEdits {
     static func requiresReload(_ proposed: TrainingConfig, replacing original: TrainingConfig) -> Bool {
         var controlsOnly = original
         controlsOnly.totalTimesteps = proposed.totalTimesteps
-        controlsOnly.renderDuringTraining = proposed.renderDuringTraining
-        controlsOnly.renderFPS = proposed.renderFPS
+        controlsOnly.adoptRunOptions(of: proposed)
         return controlsOnly != proposed
     }
 }

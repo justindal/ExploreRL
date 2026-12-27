@@ -13,6 +13,7 @@ nonisolated struct TrainingConfig: Equatable, Codable {
     var seed: String = ""
     var renderDuringTraining: Bool = true
     var renderFPS: Int = 60
+    var checkpoints = CheckpointSettings()
 
     var tabular: TabularHyperparameters = TabularHyperparameters()
     var dqn: DQNHyperparameters = DQNHyperparameters()
@@ -28,6 +29,13 @@ nonisolated struct TrainingConfig: Equatable, Codable {
 
     init() {}
 
+    /// Takes over the settings that can change while the agent trains.
+    mutating func adoptRunOptions(of other: TrainingConfig) {
+        renderDuringTraining = other.renderDuringTraining
+        renderFPS = other.renderFPS
+        checkpoints = other.checkpoints
+    }
+
     private enum CodingKeys: String, CodingKey {
         case algorithm
         case totalTimesteps
@@ -36,6 +44,7 @@ nonisolated struct TrainingConfig: Equatable, Codable {
         case seed
         case renderDuringTraining
         case renderFPS
+        case checkpoints
         case tabular
         case dqn
         case ppo
@@ -71,6 +80,8 @@ nonisolated struct TrainingConfig: Equatable, Codable {
                 renderFPS = 60
             }
         }
+        checkpoints =
+            try c.decodeIfPresent(CheckpointSettings.self, forKey: .checkpoints) ?? CheckpointSettings()
         tabular =
             try c.decodeIfPresent(TabularHyperparameters.self, forKey: .tabular)
             ?? TabularHyperparameters()

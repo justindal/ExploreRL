@@ -27,7 +27,7 @@ extension SessionStorage {
         session.renamedAt = session.savedAt
         try save(
             session, history: snapshot.history, checkpoint: snapshot.checkpointDirectory,
-            versions: snapshot.versions)
+            versions: snapshot.versions, checkpoints: snapshot.checkpoints)
         invalidateExportCache()
         return session
     }

@@ -15,29 +15,38 @@ extension TrainViewModel {
                 snapshottingEnvs.remove(id)
                 storage.discard(snapshot)
             }
-            switch proposed.algorithm {
-            case .qLearning, .sarsa:
-                let algorithmEnv = try await makeAlgorithmEnv(for: id)
-                let config = TabularConfig(
-                    learningRate: proposed.tabular.learningRate, gamma: proposed.tabular.gamma,
-                    epsilon: proposed.tabular.epsilon, epsilonDecay: proposed.tabular.epsilonDecay,
-                    minEpsilon: proposed.tabular.minEpsilon
-                )
-                tabularAgents[id] = try TabularAgent.load(from: snapshot.checkpointDirectory, env: algorithmEnv, config: config)
-            case .dqn:
-                _ = try await dqnAlgorithm(for: id, env: env, config: proposed, restoringFrom: snapshot.checkpointDirectory)
-            case .ppo:
-                _ = try await ppoAlgorithm(for: id, env: env, config: proposed, restoringFrom: snapshot.checkpointDirectory)
-            case .sac:
-                _ = try await sacAlgorithm(for: id, env: env, config: proposed, restoringFrom: snapshot.checkpointDirectory)
-            case .td3:
-                _ = try await td3Algorithm(for: id, env: env, config: proposed, restoringFrom: snapshot.checkpointDirectory)
-            }
+            try await restoreAgent(
+                for: id, env: env, config: proposed, from: snapshot.checkpointDirectory)
         }
         trainingConfigs[id] = proposed
         updateTrainingState(for: id) {
             $0.status = $0.currentTimestep >= proposed.totalTimesteps ? .completed : .paused
             $0.statusMessage = nil
+        }
+    }
+
+    /// Replaces the agent with the one in `checkpoint`, trained with the settings in `config`.
+    func restoreAgent(
+        for id: String, env: any Env, config: TrainingConfig, from checkpoint: URL
+    ) async throws {
+        switch config.algorithm {
+        case .qLearning, .sarsa:
+            let algorithmEnv = try await makeAlgorithmEnv(for: id)
+            let tabular = TabularConfig(
+                learningRate: config.tabular.learningRate, gamma: config.tabular.gamma,
+                epsilon: config.tabular.epsilon, epsilonDecay: config.tabular.epsilonDecay,
+                minEpsilon: config.tabular.minEpsilon
+            )
+            tabularAgents[id] = try TabularAgent.load(
+                from: checkpoint, env: algorithmEnv, config: tabular)
+        case .dqn:
+            _ = try await dqnAlgorithm(for: id, env: env, config: config, restoringFrom: checkpoint)
+        case .ppo:
+            _ = try await ppoAlgorithm(for: id, env: env, config: config, restoringFrom: checkpoint)
+        case .sac:
+            _ = try await sacAlgorithm(for: id, env: env, config: config, restoringFrom: checkpoint)
+        case .td3:
+            _ = try await td3Algorithm(for: id, env: env, config: config, restoringFrom: checkpoint)
         }
     }
 

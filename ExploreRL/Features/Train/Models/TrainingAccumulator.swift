@@ -16,11 +16,15 @@ final class TrainingAccumulator: Sendable {
     private nonisolated static let unlimitedDisplayInterval: Duration = .seconds(1.0 / 60)
 
     private let state: Mutex<Pending>
+    private let tally: Mutex<EpisodeTally>
     private let lastUnlimitedDisplay = Mutex<ContinuousClock.Instant?>(nil)
 
-    nonisolated init(initialTimestep: Int = 0) {
+    nonisolated init(initialTimestep: Int = 0, episodes: EpisodeTally = EpisodeTally()) {
         state = Mutex(Pending(timestep: initialTimestep))
+        tally = Mutex(episodes)
     }
+
+    nonisolated var episodes: EpisodeTally { tally.withLock { $0 } }
 
     nonisolated func recordPhase(_ phase: TrainingPhase) {
         state.withLock { $0.phase = phase }
@@ -39,6 +43,7 @@ final class TrainingAccumulator: Sendable {
     }
 
     nonisolated func recordEpisode(reward: Double, length: Int) {
+        tally.withLock { $0.record(reward) }
         state.withLock {
             let timestep = max(0, $0.timestep + 1)
             $0.episodes.append((timestep: timestep, reward: reward, length: length))
@@ -84,5 +89,6 @@ final class TrainingAccumulator: Sendable {
 
     nonisolated func reset() {
         state.withLock { $0 = Pending() }
+        tally.withLock { $0 = EpisodeTally() }
     }
 }

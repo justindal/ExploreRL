@@ -4,11 +4,12 @@ import Synchronization
 nonisolated extension SessionStorage {
     func save(
         _ session: SavedSession, history: TrainingHistory, checkpoint: URL,
-        versions: LearningVersions? = nil
+        versions: LearningVersions? = nil, checkpoints: RunCheckpoints? = nil
     ) throws {
         try replaceFolder(for: session.id) { staged in
             try FileManager.default.copyItem(at: checkpoint, to: staged.checkpoint)
             add(versions, of: session, to: staged)
+            add(checkpoints, of: session, to: staged)
             try write(history, to: staged)
             try write(session, to: staged)
         }
@@ -48,7 +49,7 @@ nonisolated extension SessionStorage {
             let fm = FileManager.default
             try fm.createDirectory(at: staged.url, withIntermediateDirectories: true)
             try prepare(staged)
-            excludeReplayDataFromBackup(in: staged)
+            excludeLargeDataFromBackup(in: staged)
 
             try changes.withLock { _ in
                 try check(folder(for: id))
@@ -70,6 +71,11 @@ nonisolated extension SessionStorage {
         _ = try? versions?.copy(to: folder.versions, before: session.results.currentTimestep)
     }
 
+    /// Adds the checkpoints up to the agent's own step. The agent is worth saving without them.
+    func add(_ checkpoints: RunCheckpoints?, of session: SavedSession, to folder: SessionFolder) {
+        try? checkpoints?.copy(to: folder.checkpoints, through: session.results.currentTimestep)
+    }
+
     func write(_ session: SavedSession, to folder: SessionFolder) throws {
         try encode(session, to: folder.summary)
     }
@@ -82,12 +88,12 @@ nonisolated extension SessionStorage {
         try encode(document, to: folder.document)
     }
 
-    func excludeReplayDataFromBackup(in folder: SessionFolder) {
-        var url = folder.replayData
-        guard url.fileExists else { return }
+    func excludeLargeDataFromBackup(in folder: SessionFolder) {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
-        try? url.setResourceValues(values)
+        for var url in [folder.replayData, folder.checkpoints] where url.fileExists {
+            try? url.setResourceValues(values)
+        }
     }
 
     private func encode(_ value: some Encodable, to url: URL) throws {
