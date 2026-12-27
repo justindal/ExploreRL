@@ -85,12 +85,3 @@ struct TrainingRewardPanel: View {
         return value.formatted(.number.precision(.fractionLength(digits)))
     }
 }
-
-private struct CompactLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 4) {
-            configuration.icon
-            configuration.title
-        }
-    }
-}

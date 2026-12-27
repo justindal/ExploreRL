@@ -15,23 +15,14 @@ enum EvaluationStatus: Equatable {
     var errorMessage: String? {
         if case .failed(let message) = self { message } else { nil }
     }
+}
 
-    var summaryTitle: String {
-        switch self {
-        case .completed: "Evaluation complete"
-        case .running: "Evaluation in progress"
-        default: "Partial results"
-        }
-    }
+struct EvaluationEpisode: Identifiable, Equatable {
+    let number: Int
+    let reward: Double
+    let length: Int
 
-    var summarySymbol: String {
-        switch self {
-        case .completed: "checkmark.circle.fill"
-        case .running, .loading: "clock"
-        case .failed: "exclamationmark.triangle"
-        case .idle: "pause.circle"
-        }
-    }
+    var id: Int { number }
 }
 
 struct EvaluationState {
@@ -44,6 +35,31 @@ struct EvaluationState {
     var renderEnabled: Bool = true
     var renderFPS: Int = 60
     var renderVersion: Int = 0
+
+    var episodes: [EvaluationEpisode] {
+        zip(episodeRewards, episodeLengths).enumerated().map { index, episode in
+            EvaluationEpisode(number: index + 1, reward: episode.0, length: episode.1)
+        }
+    }
+
+    /// The best episode, unless others did just as well.
+    var bestEpisode: EvaluationEpisode? {
+        guard episodeRewards.count > 1, let best = episodeRewards.max() else { return nil }
+        let leaders = episodes.filter { $0.reward == best }
+        return leaders.count == 1 ? leaders.first : nil
+    }
+
+    var showsResults: Bool { status == .running || !episodeRewards.isEmpty }
+
+    var averageTitle: String {
+        switch status {
+        case .running: "Average so far"
+        case .completed: "Average reward"
+        case .idle, .loading, .failed:
+            episodeRewards.count == 1
+                ? "Reward of 1 episode" : "Average of \(episodeRewards.count) episodes"
+        }
+    }
 
     var meanReward: Double? {
         guard !episodeRewards.isEmpty else { return nil }
@@ -63,17 +79,12 @@ struct EvaluationState {
         return Double(episodeLengths.reduce(0, +)) / Double(episodeLengths.count)
     }
 
-    var stdLength: Double? {
-        guard episodeLengths.count > 1, let mean = meanLength else { return nil }
-        let variance =
-            episodeLengths.reduce(0.0) { $0 + (Double($1) - mean) * (Double($1) - mean) }
-            / Double(episodeLengths.count)
-        return variance.squareRoot()
-    }
-
     var progress: Double {
-        guard totalEpisodes > 0 else { return 0 }
-        return Double(currentEpisode) / Double(totalEpisodes)
+        switch status {
+        case .running: Double(currentEpisode) / Double(max(1, totalEpisodes))
+        case .completed: 1
+        case .idle, .loading, .failed: 0
+        }
     }
 
     mutating func reset() {

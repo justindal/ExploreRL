@@ -4,11 +4,8 @@ import Foundation
 final class TrainingEvaluationViewModel {
     let evaluation = EvaluateViewModel()
     private(set) var snapshot: TrainingSnapshot?
-    private(set) var isConfirmed = false
-    private(set) var isSaving = false
+    private(set) var savedName: String?
     private(set) var errorMessage: String?
-    var saveToLibrary = false
-    var name = ""
     private var isClosed = false
     private var train: TrainViewModel?
 
@@ -17,30 +14,28 @@ final class TrainingEvaluationViewModel {
         errorMessage = nil
         self.train = train
         do {
-            let prepared = try await train.makeSnapshot(for: id)
+            var prepared = try await train.makeSnapshot(for: id)
             guard !isClosed, !Task.isCancelled else {
                 train.storage.discard(prepared)
                 return
             }
+            prepared.session.name = train.runName(for: id)
             snapshot = prepared
-            name = "\(id) - \(prepared.session.results.currentTimestep.formatted()) steps"
         } catch is CancellationError {
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    func confirm() async {
-        guard let snapshot, !isSaving, !isConfirmed, !isClosed else { return }
-        isSaving = true
-        errorMessage = nil
-        defer { isSaving = false }
-        do {
-            if saveToLibrary { _ = try train?.keep(snapshot, name: name) }
-            isConfirmed = true
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+    func suggestedName() -> String {
+        SessionName.suggested(
+            for: snapshot?.session.name ?? "",
+            existing: train?.storage.listSessions().map(\.name) ?? [])
+    }
+
+    func save(name: String) throws {
+        guard let snapshot, let train, savedName == nil, !isClosed else { return }
+        savedName = try train.keep(snapshot, name: name).name
     }
 
     func close() async {

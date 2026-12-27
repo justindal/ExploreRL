@@ -31,6 +31,12 @@ extension SavedSession {
         return "saved \(savedAt.formatted(date: .abbreviated, time: .omitted))"
     }
 
+    func trainedDescription(environmentTitle: String) -> String {
+        let steps = "rained for \(results.currentTimestep.formatted()) steps"
+        return name.localizedStandardContains(environmentTitle)
+            ? "T\(steps)" : "\(environmentTitle), t\(steps)"
+    }
+
     func goalDescription(_ goal: Double?) -> String? {
         guard let goal, let reward = results.meanReward else { return nil }
         let remaining = goal - reward

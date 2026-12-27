@@ -39,7 +39,7 @@ private struct CheckpointRow: View {
                     Text("\(checkpoint.step.formatted()) steps")
                         .font(.app(.body).weight(.medium))
                         .foregroundStyle(AppColor.ink)
-                    if isBest { BestCheckpointBadge() }
+                    if isBest { BestBadge() }
                 }
                 Text("Episode \(checkpoint.details.episodeCount.formatted())")
                     .font(.app(.footnote))

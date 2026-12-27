@@ -10,7 +10,7 @@ struct CheckpointSummary: View {
                 Text("At \(checkpoint.step.formatted()) steps")
                     .font(.app(.subheadline).weight(.medium))
                     .foregroundStyle(AppColor.secondaryInk)
-                if isBest { BestCheckpointBadge() }
+                if isBest { BestBadge() }
             }
             Text(checkpoint.details.averageReward?.rewardText ?? "—")
                 .font(.system(size: 52, weight: .bold))
@@ -26,16 +26,5 @@ struct CheckpointSummary: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .animation(.snappy(duration: 0.2), value: checkpoint.step)
-    }
-}
-
-struct BestCheckpointBadge: View {
-    var body: some View {
-        Text("Best")
-            .font(.app(.caption).weight(.semibold))
-            .foregroundStyle(AppColor.improving)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(AppColor.improving.opacity(0.14), in: .capsule)
     }
 }

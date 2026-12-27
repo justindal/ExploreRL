@@ -10,7 +10,7 @@ struct RunSettingsContent: View {
                 TrainingLengthSection(viewModel: viewModel)
                     .disabled(viewModel.isLocked)
                 LiveViewControls(
-                    config: viewModel.config, onChange: viewModel.editLiveView,
+                    isOn: rendersLive, speed: renderSpeed,
                     onAdjusting: { viewModel.isAdjusting = $0 }
                 )
                 .runSettingsCard()
@@ -45,6 +45,18 @@ struct RunSettingsContent: View {
                 resetButton
             }
         }
+    }
+
+    private var rendersLive: Binding<Bool> {
+        Binding(
+            get: { viewModel.config.renderDuringTraining },
+            set: { value in viewModel.editLiveView { $0.renderDuringTraining = value } })
+    }
+
+    private var renderSpeed: Binding<Int> {
+        Binding(
+            get: { viewModel.config.renderFPS },
+            set: { value in viewModel.editLiveView { $0.renderFPS = value } })
     }
 
     private var resetButton: some View {
