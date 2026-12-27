@@ -5,6 +5,7 @@ struct TrainingSnapshot: Identifiable {
     let history: TrainingHistory
     let directory: URL
     var versions: LearningVersions?
+    var checkpoints: RunCheckpoints?
 
     var id: UUID { session.id }
     var checkpointDirectory: URL { directory.appendingPathComponent("checkpoint", isDirectory: true) }

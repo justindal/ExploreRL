@@ -43,7 +43,7 @@ extension TrainViewModel {
         let snapshot = TrainingSnapshot(
             session: session, history: state.history,
             directory: storage.snapshotDirectory(for: session.id),
-            versions: learningVersions[id])
+            versions: learningVersions[id], checkpoints: checkpointStores[id])
         do {
             try await checkpointWriter(for: id)?(snapshot.checkpointDirectory)
             try Task.checkCancellation()
@@ -99,15 +99,17 @@ extension TrainViewModel {
 
     @MainActor
     @discardableResult
-    func openSession(_ session: SavedSession) -> Task<Void, Never>? {
+    func openSession(_ session: SavedSession, at step: Int? = nil) -> Task<Void, Never>? {
         let id = session.environmentID
         guard openingSessions[id] == nil else { return nil }
-        if recentRuns[id]?.id == session.id, hasAlgorithm(for: id) { return nil }
+        let isOpen = recentRuns[id]?.id == session.id && hasAlgorithm(for: id)
+        if isOpen, step == nil { return nil }
         openingSessions[id] = session
         sessionErrors[id] = nil
         return Task {
             do {
-                try await loadSession(session)
+                if !isOpen { try await loadSession(session) }
+                if let step { try await goBack(to: step, for: id) }
             } catch {
                 sessionErrors[id] = error.localizedDescription
             }
@@ -139,6 +141,8 @@ extension TrainViewModel {
         parentSessionIDs[id] = nil
         recentRuns[id] = nil
         learningVersions[id] = nil
+        setCheckpoints(nil, for: id)
+        checkpointNotices[id] = nil
         refills[id] = nil
         autoSaveNotices[id] = nil
         tabularAgents[id] = nil

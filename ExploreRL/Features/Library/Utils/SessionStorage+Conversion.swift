@@ -23,7 +23,7 @@ nonisolated extension SessionStorage {
             try write(original.history, to: folder)
             guard try TrainingHistory(data: Data(contentsOf: folder.history)) == original.history
             else { throw SessionReadError.damagedCharts }
-            excludeReplayDataFromBackup(in: folder)
+            excludeLargeDataFromBackup(in: folder)
             try write(original.session, to: folder)
         } catch {
             try? FileManager.default.removeItem(at: folder.history)
