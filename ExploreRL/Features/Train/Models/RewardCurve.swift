@@ -49,6 +49,25 @@ nonisolated struct RewardCurve: Equatable {
         average.min { abs($0.step - step) < abs($1.step - step) }
     }
 
+    /// Where the average was at `steps`, without the ones before the curve begins.
+    ///
+    /// Steps after the last episode share the end of the curve.
+    func marks(at steps: [Int]) -> [Point] {
+        guard let last = average.last else { return [] }
+        var marks = steps.filter { $0 < last.step }.compactMap(mark)
+        if steps.contains(where: { $0 >= last.step }) { marks.append(last) }
+        return marks
+    }
+
+    private func mark(at step: Int) -> Point? {
+        guard let index = average.firstIndex(where: { $0.step > step }), index > 0 else {
+            return nil
+        }
+        let (start, end) = (average[index - 1], average[index])
+        let progress = Double(step - start.step) / Double(end.step - start.step)
+        return Point(step: step, value: start.value + (end.value - start.value) * progress)
+    }
+
     func isWithinReach(_ goal: Double) -> Bool {
         guard let bounds else { return false }
         let span = bounds.upperBound - bounds.lowerBound

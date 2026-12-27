@@ -24,6 +24,13 @@ extension LibraryViewModel {
         change { _ = try storage.updateAgent(agent.id, from: run) }
     }
 
+    func saveCheckpoint(
+        _ checkpoint: RunCheckpoint, of session: SavedSession, as name: String
+    ) throws {
+        _ = try storage.saveCheckpoint(checkpoint, of: session, name: name)
+        loadSessions()
+    }
+
     @discardableResult
     private func change(_ body: () throws -> Void) -> Bool {
         defer {

@@ -15,6 +15,13 @@ struct RunSettingsContent: View {
                 )
                 .runSettingsCard()
                 .disabled(!viewModel.canChangeLiveView)
+                CheckpointControls(
+                    settings: viewModel.config.checkpoints,
+                    totalTimesteps: viewModel.config.totalTimesteps,
+                    onChange: viewModel.editCheckpoints
+                )
+                .runSettingsCard()
+                .disabled(!viewModel.canChangeLiveView)
             }
             if !viewModel.hasProgress {
                 EnvironmentRows(viewModel: viewModel)

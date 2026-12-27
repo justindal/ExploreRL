@@ -5,6 +5,7 @@ struct RewardCurveChart: View {
     let curve: RewardCurve
     let goal: Double?
     var isGrowing = false
+    var checkpoints: [Int] = []
     @Binding var selectedStep: Int?
 
     var body: some View {
@@ -51,7 +52,18 @@ struct RewardCurveChart: View {
                         }
                 }
 
-                if let marker = selectedStep.flatMap(curve.average(near:)) ?? curve.average.last {
+                ForEach(curve.marks(at: checkpoints)) { point in
+                    PointMark(x: .value("Step", point.step), y: .value("Average", point.value))
+                        .symbol {
+                            Circle()
+                                .fill(AppColor.surface)
+                                .stroke(AppColor.brand, lineWidth: 2)
+                                .frame(width: 9, height: 9)
+                        }
+                        .accessibilityLabel("Checkpoint at \(point.step.formatted()) steps")
+                }
+
+                if let marker = selectedPoint ?? curve.average.last {
                     PointMark(x: .value("Step", marker.step), y: .value("Average", marker.value))
                         .symbolSize(460)
                         .foregroundStyle(AppColor.brand.opacity(0.16))
@@ -69,6 +81,12 @@ struct RewardCurveChart: View {
         }
         .animation(.smooth, value: values)
         .animation(.smooth, value: steps)
+    }
+
+    private var selectedPoint: RewardCurve.Point? {
+        guard let selectedStep else { return nil }
+        return checkpoints.contains(selectedStep)
+            ? curve.marks(at: [selectedStep]).first : curve.average(near: selectedStep)
     }
 
     private var horizontalRange: ClosedRange<Double> {

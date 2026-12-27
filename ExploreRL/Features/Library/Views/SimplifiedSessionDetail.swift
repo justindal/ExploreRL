@@ -7,6 +7,7 @@ struct SimplifiedSessionDetail: View {
     let chartsError: String?
     let lacksReplayData: Bool
     let canBeWatched: Bool
+    let checkpoints: CheckpointSource?
     @Environment(\.environmentGoals) private var environmentGoals
 
     var body: some View {
@@ -21,7 +22,8 @@ struct SimplifiedSessionDetail: View {
                 if state.hasHistory {
                     SessionRewardSummary(
                         session: session, state: state,
-                        goal: environmentGoals[session.environmentID])
+                        goal: environmentGoals[session.environmentID],
+                        checkpoints: checkpoints?.checkpoints ?? [])
                 }
                 if let chartsError {
                     SessionNotice(message: chartsError)
@@ -33,6 +35,10 @@ struct SimplifiedSessionDetail: View {
                 }
                 if canBeWatched {
                     WatchAgentRow(session: session)
+                        .padding(.horizontal, 20)
+                }
+                if let checkpoints {
+                    CheckpointsPanel(source: checkpoints)
                         .padding(.horizontal, 20)
                 }
                 if session.playGame != nil {

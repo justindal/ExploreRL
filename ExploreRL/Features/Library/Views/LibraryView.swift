@@ -4,6 +4,7 @@ struct LibraryView: View {
     @Binding var externalImportURLs: [URL]
     let savedRunCount: Int
     var onLoad: (SavedSession) -> Void
+    let onContinue: (SavedSession, _ step: Int) -> Void
     var onEvaluate: (SavedSession) -> Void
 
     @Environment(\.environmentTitles) private var environmentTitles
@@ -381,6 +382,8 @@ struct LibraryView: View {
                 LibraryDetailView(
                     session: session,
                     onLoad: onLoad,
+                    onContinue: onContinue,
+                    onSaveCheckpoint: viewModel.saveCheckpoint,
                     onEvaluate: onEvaluate,
                     onExport: exportAndShare,
                     onRename: beginRenaming,

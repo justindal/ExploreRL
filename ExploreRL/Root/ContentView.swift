@@ -159,7 +159,7 @@ struct ContentView: View {
                         actions: HomeActions(
                             openEnvironment: { id, _ in openRun(id) },
                             openLibrary: { selectedTab = .library },
-                            continueTraining: { session, _ in loadSession(session) },
+                            continueTraining: { session, _ in loadSession(session, at: nil) },
                             evaluate: { sessionToEvaluate = $0 }
                         ),
                         openExplore: { selectedTab = .explore }
@@ -169,7 +169,8 @@ struct ContentView: View {
                 LibraryView(
                     externalImportURLs: $pendingImportURLs,
                     savedRunCount: trainViewModel.savedRunCount,
-                    onLoad: loadSession,
+                    onLoad: { loadSession($0, at: nil) },
+                    onContinue: { loadSession($0, at: $1) },
                     onEvaluate: { sessionToEvaluate = $0 }
                 )
             case .train:
@@ -194,8 +195,8 @@ struct ContentView: View {
             selectedTab = .train
         }
 
-        private func loadSession(_ session: SavedSession) {
-            trainViewModel.openSession(session)
+        private func loadSession(_ session: SavedSession, at step: Int?) {
+            trainViewModel.openSession(session, at: step)
             openRun(session.environmentID)
         }
     #endif

@@ -8,6 +8,8 @@ import SwiftUI
 struct LibraryDetailView: View {
     let session: SavedSession
     let onLoad: (SavedSession) -> Void
+    let onContinue: (SavedSession, _ step: Int) -> Void
+    let onSaveCheckpoint: (RunCheckpoint, _ session: SavedSession, _ name: String) throws -> Void
     let onEvaluate: (SavedSession) -> Void
     let onExport: (SavedSession) -> Void
     let onRename: (SavedSession) -> Void
@@ -19,6 +21,7 @@ struct LibraryDetailView: View {
     @State private var showDeleteAlert = false
     @State private var viewModel = SessionDetailViewModel()
     @Environment(\.usesPosters) private var usesPosters
+    @Environment(\.environmentGoals) private var environmentGoals
     @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
     #if os(iOS)
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -74,12 +77,12 @@ struct LibraryDetailView: View {
             ModernSessionDetail(
                 session: session, state: state, issue: issue,
                 chartsError: viewModel.chartsError, lacksReplayData: viewModel.lacksReplayData,
-                canBeWatched: viewModel.canBeWatched)
+                canBeWatched: viewModel.canBeWatched, checkpoints: checkpoints)
         } else {
             SimplifiedSessionDetail(
                 session: session, state: state, issue: issue,
                 chartsError: viewModel.chartsError, lacksReplayData: viewModel.lacksReplayData,
-                canBeWatched: viewModel.canBeWatched)
+                canBeWatched: viewModel.canBeWatched, checkpoints: checkpoints)
         }
     }
 
@@ -94,6 +97,7 @@ struct LibraryDetailView: View {
                     SessionRefillNote()
                 }
                 if viewModel.canBeWatched { WatchAgentRow(session: session) }
+                if let checkpoints { CheckpointsPanel(source: checkpoints) }
                 RaceAgentRow(session: session)
                 metricsSection
                 SessionSettingsPanels(session: session)
@@ -115,6 +119,17 @@ struct LibraryDetailView: View {
 
     private var state: TrainingState {
         TrainingState(results: session.results, history: viewModel.history)
+    }
+
+    private var checkpoints: CheckpointSource? {
+        guard !viewModel.checkpoints.isEmpty else { return nil }
+        return CheckpointSource(
+            environmentID: session.environmentID, state: state,
+            goal: environmentGoals[session.environmentID], checkpoints: viewModel.checkpoints,
+            continueTitle: "Continue from Here",
+            canContinue: { _ in issue == nil },
+            onContinue: { onContinue(session, $0.step) },
+            onSave: { try onSaveCheckpoint($0, session, $1) })
     }
 
     private var issue: SessionCompatibilityIssue? { SessionCompatibility.issue(with: session) }
@@ -155,7 +170,9 @@ struct LibraryDetailView: View {
     private var metricsSection: some View {
         let state = state
         if state.hasHistory {
-            TrainingRewardPanel(state: state, algorithm: session.algorithmType, goal: nil)
+            TrainingRewardPanel(
+                state: state, algorithm: session.algorithmType, goal: nil,
+                checkpoints: viewModel.checkpoints)
                 .padding(.vertical, 20)
                 .surfacePanel(padding: 0)
         }

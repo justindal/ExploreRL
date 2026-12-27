@@ -6,6 +6,7 @@ struct TrainingRewardPanel: View {
     let goal: Double?
     var caption: String?
     var chartHeight: CGFloat = 160
+    var checkpoints: [RunCheckpoint] = []
     @State private var selectedStep: Int?
 
     var body: some View {
@@ -55,7 +56,7 @@ struct TrainingRewardPanel: View {
 
             RewardCurveChart(
                 curve: curve, goal: visibleGoal, isGrowing: state.status == .training,
-                selectedStep: $selectedStep
+                checkpoints: checkpoints.map(\.step), selectedStep: $selectedStep
             )
                 .frame(height: chartHeight)
         }

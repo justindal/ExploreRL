@@ -7,6 +7,7 @@ struct ModernSessionDetail: View {
     let chartsError: String?
     let lacksReplayData: Bool
     let canBeWatched: Bool
+    let checkpoints: CheckpointSource?
     @Environment(\.environmentTitles) private var environmentTitles
     @Environment(\.environmentGoals) private var environmentGoals
 
@@ -57,7 +58,8 @@ struct ModernSessionDetail: View {
                 let goal = environmentGoals[session.environmentID]
                 TrainingRewardPanel(
                     state: state, algorithm: session.algorithmType, goal: goal,
-                    caption: session.goalDescription(goal))
+                    caption: session.goalDescription(goal),
+                    checkpoints: checkpoints?.checkpoints ?? [])
             }
             if let chartsError {
                 SessionNotice(message: chartsError)
@@ -69,6 +71,10 @@ struct ModernSessionDetail: View {
             }
             if canBeWatched {
                 WatchAgentRow(session: session)
+                    .padding(.horizontal, AppLayout.spacing)
+            }
+            if let checkpoints {
+                CheckpointsPanel(source: checkpoints)
                     .padding(.horizontal, AppLayout.spacing)
             }
             if session.playGame != nil {

@@ -4,11 +4,14 @@ struct TrainingStageCharts: View {
     let state: TrainingState
     let algorithm: AlgorithmType
     let goal: Double?
+    var checkpoints: [RunCheckpoint] = []
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                TrainingRewardPanel(state: state, algorithm: algorithm, goal: goal, chartHeight: 220)
+                TrainingRewardPanel(
+                    state: state, algorithm: algorithm, goal: goal, chartHeight: 220,
+                    checkpoints: checkpoints)
                 TrainingChartsSection(state: state)
                     .padding(.horizontal, 24)
             }

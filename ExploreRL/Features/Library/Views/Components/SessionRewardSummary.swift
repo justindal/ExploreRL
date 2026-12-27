@@ -4,6 +4,7 @@ struct SessionRewardSummary: View {
     let session: SavedSession
     let state: TrainingState
     let goal: Double?
+    var checkpoints: [RunCheckpoint] = []
     @State private var selectedStep: Int?
 
     var body: some View {
@@ -31,7 +32,7 @@ struct SessionRewardSummary: View {
 
             RewardCurveChart(
                 curve: curve, goal: goal.flatMap { curve.isWithinReach($0) ? $0 : nil },
-                selectedStep: $selectedStep
+                checkpoints: checkpoints.map(\.step), selectedStep: $selectedStep
             )
             .frame(height: 160)
         }

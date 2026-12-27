@@ -29,7 +29,8 @@ struct TrainingWorkspaceStage<StageMenu: View>: View {
             if showsCharts {
                 TrainingStageCharts(
                     state: vm.trainingState(for: id), algorithm: config.algorithm,
-                    goal: env.spec?.rewardThreshold
+                    goal: env.spec?.rewardThreshold,
+                    checkpoints: vm.runCheckpoints[id] ?? []
                 )
                 .id(id)
                 .transition(chartsTransition)
