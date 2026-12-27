@@ -9,7 +9,7 @@ enum SettingNumberStyle: Equatable {
     func text(_ value: Double) -> String {
         switch self {
         case .plain:
-            if value != 0, abs(value) < 1e-6 { return String(value) }
+            if value != 0, abs(value) < 1e-6 { return Self.scientificText(value) }
             if value == value.rounded() { return value.formatted(.number.precision(.fractionLength(0))) }
             return value.formatted(.number.precision(.significantDigits(1...6)))
         case .percent:
@@ -26,7 +26,9 @@ enum SettingNumberStyle: Equatable {
         let grouping = Locale.current.groupingSeparator ?? ","
         let digits = text.trimmingPrefix("-")
             .replacing(grouping, with: "").replacing(decimal, with: "", maxReplacements: 1)
-        guard !digits.isEmpty, digits.allSatisfy(\.isWholeNumber) else { return Double(text) }
+        guard !digits.isEmpty, digits.allSatisfy(\.isWholeNumber) else {
+            return Double(text.replacing(decimal, with: "."))
+        }
         return try? Double(text, format: .number, lenient: false)
     }
 
@@ -37,7 +39,7 @@ enum SettingNumberStyle: Equatable {
         case .percent: number = value * 100
         case .shareOfRun(let steps): number = (value * Double(steps)).rounded()
         }
-        if number != 0, abs(number) < 1e-6 { return String(number) }
+        if number != 0, abs(number) < 1e-6 { return Self.scientificText(number) }
         return number.formatted(
             .number.grouping(.never).precision(.significantDigits(1...10)))
     }
@@ -61,6 +63,25 @@ enum SettingNumberStyle: Equatable {
         case .percent: return number / 100
         case .shareOfRun(let steps): return steps > 0 ? number / Double(steps) : nil
         }
+    }
+}
+
+extension SettingNumberStyle {
+    func alternateText(for text: String) -> String? {
+        guard self == .plain, let value = value(of: text), value != 0 else { return nil }
+        if text.localizedCaseInsensitiveContains("e") {
+            return abs(value) < 1e-6 ? nil : self.text(value)
+        }
+        return abs(value) > 0.01 ? nil : Self.scientificText(value)
+    }
+
+    private static func scientificText(_ value: Double) -> String {
+        value.formatted(
+            .number.notation(.scientific).precision(.significantDigits(1...10))
+                .locale(Locale(identifier: "en_US_POSIX"))
+        )
+        .replacing("E", with: "e")
+        .replacing(".", with: Locale.current.decimalSeparator ?? ".")
     }
 }
 

@@ -40,7 +40,8 @@ struct OptimizerTable: View {
         let title = isSingle ? value.title : "\(column.title) \(value.title)"
         let isEditable = viewModel.isEditable(field)
         return SettingNumberField(
-            title: title, value: viewModel.number(for: field), alignment: .center
+            title: title, value: viewModel.number(for: field), alignment: .center,
+            showsAlternateText: true
         ) { viewModel.setNumber($0, for: field) }
         .font(.app(.subheadline))
         .fontWeight(viewModel.isChanged(field) ? .semibold : .regular)

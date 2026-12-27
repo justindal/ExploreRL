@@ -17,7 +17,8 @@ struct SettingNumberRow: View {
                     .foregroundStyle(AppColor.ink)
                     .layoutPriority(1)
                 SettingNumberField(
-                    title: title, value: value, style: format.style, onCommit: onChange
+                    title: title, value: value, style: format.style,
+                    showsAlternateText: !format.isWhole, onCommit: onChange
                 )
                 .fontWeight(isChanged ? .semibold : .regular)
                 .foregroundStyle(isChanged ? AppColor.brand : AppColor.secondaryInk)
