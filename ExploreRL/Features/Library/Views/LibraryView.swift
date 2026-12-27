@@ -23,9 +23,7 @@ struct LibraryView: View {
     @State private var agentToCompare: SavedSession?
     @State private var sessionToRename: SavedSession?
     @State private var renameText = ""
-    @State private var showFiltersPopover = false
-    @State private var draftSortOrder: SortOrder = .dateDesc
-    @State private var draftAlgorithmFilters: Set<AlgorithmFilter> = []
+    @State private var showsFilters = false
 
     private var groupedSessions: [(envID: String, sessions: [SavedSession])] {
         viewModel.groupedSessions(matching: searchText)
@@ -328,32 +326,19 @@ struct LibraryView: View {
             }
 
             ToolbarItem(placement: .automatic) {
-                Button {
-                    draftSortOrder = viewModel.sortOrder
-                    draftAlgorithmFilters = viewModel.algorithmFilters
-                    showFiltersPopover = true
-                } label: {
-                    Image(
-                        systemName: viewModel.algorithmFilters.isEmpty
-                            ? "line.3.horizontal.decrease.circle"
-                            : "line.3.horizontal.decrease.circle.fill"
-                    )
-                }
-                .popover(isPresented: $showFiltersPopover) {
-                    LibraryFiltersPopover(
-                        sortOrder: $draftSortOrder,
-                        algorithmFilters: $draftAlgorithmFilters,
-                        onApply: {
-                            viewModel.sortOrder = draftSortOrder
-                            viewModel.algorithmFilters = draftAlgorithmFilters
-                            showFiltersPopover = false
-                        }
-                    )
-                    .presentationCompactAdaptation(.popover)
-                }
+                Button("Sort and Filter", systemImage: filterSymbol) { showsFilters = true }
+                    .popover(isPresented: $showsFilters) {
+                        LibraryFilters(
+                            viewModel: viewModel, matchCount: sessions.count + recentRuns.count)
+                    }
             }
         }
         .navigationDestination(for: LibraryRoute.self) { destination(for: $0) }
+    }
+
+    private var filterSymbol: String {
+        viewModel.algorithmFilters.isEmpty
+            ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
     }
 
     @ViewBuilder

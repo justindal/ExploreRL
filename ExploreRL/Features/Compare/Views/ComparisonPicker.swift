@@ -8,63 +8,25 @@ struct ComparisonPicker: View {
     @Environment(\.environmentTitles) private var environmentTitles
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if candidates.isEmpty {
-                    ContentUnavailableView(
-                        "Nothing to Compare With", systemImage: "chart.xyaxis.line",
-                        description: Text(
-                            "This is your only agent for \(environmentTitle). Train another one there to compare them."
-                        ))
-                } else {
-                    list
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(AppColor.paper)
-            .navigationTitle("Compare With")
-            #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-            #else
-                .frame(minWidth: 420, idealWidth: 500, minHeight: 420)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+        SheetPage("Compare with", detail: candidates.isEmpty ? nil : detail) {
+            if candidates.isEmpty {
+                SheetEmptyState(
+                    symbol: "chart.xyaxis.line", title: "Nothing to compare with",
+                    message:
+                        "This is your only agent for \(environmentTitle). Train another one there to compare them."
+                )
+            } else {
+                AgentPickerList(saved: candidates.saved, recentRuns: candidates.recentRuns) {
+                    onPick($0)
+                    dismiss()
                 }
             }
         }
     }
 
-    private var list: some View {
-        List {
-            section("Saved agents", candidates.saved) { SavedSessionRow(session: $0) }
-            section(RecentRunList.title, candidates.recentRuns) { RecentRunRow(run: $0) }
-        }
-        .paperList()
-    }
+    private var detail: String { "Pick an agent to put beside \(name)." }
 
-    @ViewBuilder
-    private func section(
-        _ title: String, _ agents: [SavedSession],
-        @ViewBuilder row: @escaping (SavedSession) -> some View
-    ) -> some View {
-        if !agents.isEmpty {
-            Section(title) {
-                ForEach(agents) { other in
-                    Button {
-                        onPick(other)
-                        dismiss()
-                    } label: {
-                        row(other)
-                            .padding(.horizontal, 10)
-                    }
-                    .buttonStyle(.plain)
-                    .paperListRow()
-                }
-            }
-        }
-    }
+    private var name: String { agent.origin == .autosaved ? "this run" : agent.name }
 
     private var environmentTitle: String {
         environmentTitles[agent.environmentID] ?? agent.environmentID

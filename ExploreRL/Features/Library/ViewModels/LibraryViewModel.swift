@@ -1,9 +1,9 @@
 import Foundation
 
 enum SortOrder: String, CaseIterable, Identifiable {
-    case dateDesc = "Newest First"
-    case dateAsc = "Oldest First"
-    case rewardDesc = "Best Reward"
+    case dateDesc = "Newest first"
+    case dateAsc = "Oldest first"
+    case rewardDesc = "Best reward"
     case nameAsc = "Name"
 
     var id: String { rawValue }
@@ -46,6 +46,13 @@ final class LibraryViewModel {
         sessions = listing.sessions
         recentRuns = listing.recentRuns
         unreadableSessions = listing.unreadable
+    }
+
+    var hasCustomFilters: Bool { sortOrder != .dateDesc || !algorithmFilters.isEmpty }
+
+    func resetFilters() {
+        sortOrder = .dateDesc
+        algorithmFilters = []
     }
 
     func agent(withID id: UUID) -> SavedSession? {
