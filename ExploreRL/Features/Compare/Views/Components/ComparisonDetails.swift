@@ -28,7 +28,8 @@ struct ComparisonDetails: View {
         if let ownTopics = settings.ownTopics {
             ForEach(AgentSlot.allCases, id: \.self) { slot in
                 OwnSettingsList(
-                    slot: slot, name: viewModel.names[slot], topics: ownTopics[slot])
+                    slot: slot, title: "Settings of \(viewModel.names[slot])",
+                    topics: ownTopics[slot])
             }
         }
     }

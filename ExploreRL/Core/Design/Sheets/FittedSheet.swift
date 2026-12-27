@@ -7,6 +7,7 @@ struct FittedSheet<Content: View>: View {
     let lockNote: String?
     let content: Content
     @State private var height = 420.0
+    @Environment(\.dismiss) private var dismiss
 
     init(
         _ title: String, detail: String? = nil, lockNote: String? = nil,
@@ -52,7 +53,7 @@ struct FittedSheet<Content: View>: View {
                     .foregroundStyle(AppColor.ink)
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                SheetCloseButton()
+                SheetCloseButton { dismiss() }
             }
             if let detail {
                 Text(detail)

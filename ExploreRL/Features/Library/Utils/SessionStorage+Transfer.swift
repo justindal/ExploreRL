@@ -15,12 +15,12 @@ nonisolated extension SessionStorage {
     func exportSession(_ session: SavedSession) throws -> URL {
         try withStagingDirectory { staging in
             try copyForExport(folder(for: session.id), to: staging)
-            return try writeArchive(from: staging, name: sanitize(session.name))
+            return try writeArchive(from: staging, name: SessionName.fileName(for: session.name))
         }
     }
 
     func exportUnreadable(_ session: UnreadableSession) throws -> URL {
-        try writeArchive(from: session.folder.url, name: sanitize(session.name))
+        try writeArchive(from: session.folder.url, name: SessionName.fileName(for: session.name))
     }
 
     @concurrent
@@ -233,14 +233,6 @@ nonisolated extension SessionStorage {
         defer { try? extractStream.close() }
 
         _ = try ArchiveStream.process(readingFrom: decodeStream, writingTo: extractStream)
-    }
-
-    fileprivate func sanitize(_ name: String) -> String {
-        let invalid = CharacterSet(charactersIn: "/\\:?%*|\"<>")
-            .union(.newlines).union(.controlCharacters)
-        return name.components(separatedBy: invalid)
-            .joined(separator: "-")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     fileprivate func modificationDate(of url: URL) -> Date? {

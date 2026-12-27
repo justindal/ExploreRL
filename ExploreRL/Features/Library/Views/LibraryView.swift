@@ -11,6 +11,8 @@ struct LibraryView: View {
     @Environment(\.usesPosters) private var usesPosters
     @Environment(\.openPlay) private var openPlay
     @Environment(\.openWatch) private var openWatch
+    @Environment(\.trainWithPreset) private var trainWithPreset
+    @Environment(PresetsViewModel.self) private var presets
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(LibrarySyncViewModel.self) private var sync: LibrarySyncViewModel?
     @State private var viewModel = LibraryViewModel()
@@ -223,6 +225,11 @@ struct LibraryView: View {
         .onChange(of: externalImportURLs) { _, _ in
             consumePendingImports()
         }
+        .onChange(of: presets.presetToShow, initial: true) { _, id in
+            guard let id else { return }
+            presets.presetToShow = nil
+            path = [.presets, .preset(id)]
+        }
     }
 
     @ViewBuilder
@@ -326,6 +333,12 @@ struct LibraryView: View {
             }
 
             ToolbarItem(placement: .automatic) {
+                NavigationLink(value: LibraryRoute.presets) {
+                    Label("Presets", systemImage: "slider.horizontal.3")
+                }
+            }
+
+            ToolbarItem(placement: .automatic) {
                 Button("Sort and Filter", systemImage: filterSymbol) { showsFilters = true }
                     .popover(isPresented: $showsFilters) {
                         LibraryFilters(
@@ -380,6 +393,12 @@ struct LibraryView: View {
             } else {
                 sessionNotFound
             }
+        case .presets:
+            PresetLibraryView()
+                .runBarInset()
+        case .preset(let id):
+            PresetDetailView(id: id, environmentID: nil, onUse: trainWithPreset.perform)
+                .runBarInset()
         case .comparison(let first, let second):
             if let first = viewModel.agent(withID: first),
                 let second = viewModel.agent(withID: second)
@@ -466,6 +485,7 @@ struct LibraryView: View {
         WatchAgentMenuButton(session: session, openWatch: openWatch)
         RaceAgentMenuButton(session: session, openPlay: openPlay)
         CompareButton { agentToCompare = session }
+        SavePresetButton(session: session)
         Button {
             beginRenaming(session)
         } label: {

@@ -11,7 +11,7 @@ struct LearningRows: View {
                         Button(preset.rawValue) { viewModel.applyPreset(preset) }
                     }
                 } label: {
-                    SettingsRowLabel(title: "Start from a preset", accessory: .menu)
+                    SettingsRowLabel(title: "Suggested settings", accessory: .menu)
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(AppColor.ink)

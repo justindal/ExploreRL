@@ -17,6 +17,20 @@ struct AgentComparisonView: View {
             .animation(.smooth, value: viewModel.curves)
             .labeledContentStyle(AdaptiveLabeledContentStyle())
             .navigationTitle("Compare")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu("More", systemImage: "ellipsis") {
+                        Section("Save settings as preset") {
+                            ForEach(AgentSlot.allCases, id: \.self) { slot in
+                                SavePresetButton(
+                                    session: viewModel.agents[slot], title: viewModel.names[slot])
+                            }
+                        }
+                    }
+                    .menuIndicator(.hidden)
+                    .tint(.primary)
+                }
+            }
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(isCompact ? .hidden : .automatic, for: .tabBar)

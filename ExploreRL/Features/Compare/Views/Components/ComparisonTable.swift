@@ -5,6 +5,7 @@ struct ComparisonTable: View {
     var detail: String?
     let groups: [ComparisonGroup]
     let names: AgentPair<String>
+    var showsLineKeys = true
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -26,7 +27,8 @@ struct ComparisonTable: View {
                 }
                 ForEach(group.rows) { row in
                     if isStacked {
-                        StackedComparisonRow(row: row, names: names)
+                        StackedComparisonRow(
+                            row: row, names: names, showsLineKeys: showsLineKeys)
                     } else {
                         ComparisonTableRow(row: row, names: names)
                     }
@@ -57,7 +59,7 @@ struct ComparisonTable: View {
             heading
         } value: { slot in
             VStack(alignment: .trailing, spacing: 4) {
-                AgentLineKey(slot: slot)
+                if showsLineKeys { AgentLineKey(slot: slot) }
                 Text(names[slot])
                     .font(.app(.caption))
                     .foregroundStyle(AppColor.secondaryInk)
@@ -91,6 +93,7 @@ private struct ComparisonTableRow: View {
 private struct StackedComparisonRow: View {
     let row: ComparisonRow
     let names: AgentPair<String>
+    let showsLineKeys: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -99,7 +102,7 @@ private struct StackedComparisonRow: View {
             ForEach(AgentSlot.allCases, id: \.self) { slot in
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 10) {
-                        AgentLineKey(slot: slot)
+                        if showsLineKeys { AgentLineKey(slot: slot) }
                         Text(names[slot])
                             .foregroundStyle(AppColor.secondaryInk)
                     }

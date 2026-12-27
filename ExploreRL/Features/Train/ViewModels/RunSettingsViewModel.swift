@@ -7,6 +7,7 @@ import Observation
 final class RunSettingsViewModel {
     let environmentID: String
     let train: TrainViewModel
+    let isDraft: Bool
 
     private(set) var config: TrainingConfig
     private(set) var settings: [String: SettingValue]
@@ -15,12 +16,15 @@ final class RunSettingsViewModel {
     var sheet: RunSettingsSheet? {
         didSet { if sheet != oldValue { finishEditing() } }
     }
+    var showsPresets = false
     var isAdjusting = false {
         didSet { if isAdjusting != oldValue { resetWhenReady() } }
     }
 
     private var appliedConfig: TrainingConfig
     private var appliedSettings: [String: SettingValue]
+    private var draftAlgorithms: [AlgorithmType]?
+    private var draftGoal: Double?
     private var texts: [RunSettingField: String] = [:]
     @ObservationIgnored private var needsReset = false
     @ObservationIgnored private var resetTask: Task<Void, Never>?
@@ -28,12 +32,26 @@ final class RunSettingsViewModel {
     init(environmentID: String, train: TrainViewModel) {
         self.environmentID = environmentID
         self.train = train
+        isDraft = false
         let config = train.trainingConfig(for: environmentID)
         let settings = train.settings(for: environmentID)
         self.config = config
         self.settings = settings
         appliedConfig = config
         appliedSettings = settings
+    }
+
+    /// Edits a preset's settings without touching a run.
+    init(draft preset: EnvironmentPreset) {
+        environmentID = preset.environmentID
+        train = TrainViewModel()
+        isDraft = true
+        var config = preset.config
+        config.renderDuringTraining = false
+        self.config = config
+        settings = preset.completeSettings
+        appliedConfig = config
+        appliedSettings = preset.completeSettings
     }
 
     var trainedSteps: Int { train.trainingState(for: environmentID).currentTimestep }
@@ -60,9 +78,12 @@ final class RunSettingsViewModel {
         train.env(for: environmentID)?.spec?.displayName ?? environmentID
     }
 
-    var environmentGoal: Double? { train.environmentGoal(for: environmentID) }
+    var environmentGoal: Double? {
+        isDraft ? draftGoal : train.environmentGoal(for: environmentID)
+    }
 
     var availableAlgorithms: [AlgorithmType] {
+        if isDraft { return draftAlgorithms ?? [config.algorithm] }
         guard let env = train.env(for: environmentID) else { return AlgorithmType.allCases }
         return train.availableAlgorithms(for: environmentID, env: env)
     }
@@ -74,11 +95,12 @@ final class RunSettingsViewModel {
     }
 
     var offersMetroPresets: Bool {
-        environmentID == MetroRunnerSettings.id && config.algorithm == .ppo
+        hasProgress && environmentID == MetroRunnerSettings.id && config.algorithm == .ppo
     }
 
     private var observesImages: Bool {
-        train.env(for: environmentID).map { ObservationKind.hasImages(in: $0.observationSpace) }
+        if isDraft { return environmentDefinitions.contains(where: \.shapesObservations) }
+        return train.env(for: environmentID).map { ObservationKind.hasImages(in: $0.observationSpace) }
             ?? false
     }
 
@@ -109,7 +131,7 @@ final class RunSettingsViewModel {
         guard canChangeLiveView else { return }
         change(&config.earlyStopping)
         change(&appliedConfig.earlyStopping)
-        train.changeEarlyStopping(for: environmentID, change)
+        if !isDraft { train.changeEarlyStopping(for: environmentID, change) }
     }
 
     func editSettings(_ change: (inout [String: SettingValue]) -> Void) {
@@ -138,6 +160,34 @@ final class RunSettingsViewModel {
 
     func applyPreset(_ preset: MetroRunnerTrainingPreset) {
         edit { $0 = preset.applying(to: $0, currentStep: trainedSteps) }
+    }
+
+    var compared: ComparedSettings {
+        ComparedSettings(environmentID: environmentID, config: config, environment: settings)
+    }
+
+    func canUse(_ preset: EnvironmentPreset) -> Bool {
+        !hasProgress && !isLocked && preset.environmentID == environmentID
+            && availableAlgorithms.contains(preset.config.algorithm)
+    }
+
+    func use(_ preset: EnvironmentPreset) {
+        guard canUse(preset) else { return }
+        texts = [:]
+        config = preset.config.keepingViewOptions(of: config)
+        settings = preset.completeSettings
+        if settings != appliedSettings { train.forgetRandomMap(for: environmentID) }
+        applyIfPossible()
+    }
+
+    func loadDraft() async {
+        guard isDraft, draftAlgorithms == nil else { return }
+        draftGoal = await Gymnazo.registry()[environmentID]?.rewardThreshold
+        let contract = try? await EnvValueContract.load(id: environmentID, options: EnvOptions())
+        guard let algorithms = contract?.algorithms, algorithms.contains(config.algorithm) else {
+            return
+        }
+        draftAlgorithms = algorithms
     }
 
     func resetToDefaults() {
@@ -487,10 +537,7 @@ extension RunSettingsViewModel {
     }
 
     private var defaultSettings: [String: SettingValue] {
-        Dictionary(
-            uniqueKeysWithValues: EnvSettingsConfig.settings(for: environmentID).map {
-                ($0.id, $0.defaultValue)
-            })
+        EnvSettingsConfig.defaults(for: environmentID)
     }
 
     private func isAdjustable(_ topic: RunSettingTopic) -> Bool {
@@ -519,7 +566,10 @@ extension RunSettingsViewModel {
         updateRunPermission()
     }
 
+    var hasInvalidText: Bool { texts.keys.contains { message(for: $0) != nil } }
+
     func close() {
+        guard !isDraft else { return }
         resetTask?.cancel()
         resetTask = nil
         train.invalidSettingsEnvs.remove(environmentID)
@@ -538,7 +588,7 @@ extension RunSettingsViewModel {
 
     private func applyIfPossible() {
         updateRunPermission()
-        guard !hasProgress else { return }
+        guard !hasProgress, !isDraft else { return }
         var didApply = false
         if settings != appliedSettings {
             for (key, value) in settings {
@@ -559,8 +609,8 @@ extension RunSettingsViewModel {
     }
 
     private func updateRunPermission() {
-        guard !isLocked else { return }
-        if texts.keys.contains(where: { message(for: $0) != nil }) {
+        guard !isLocked, !isDraft else { return }
+        if hasInvalidText {
             train.invalidSettingsEnvs.insert(environmentID)
         } else {
             train.invalidSettingsEnvs.remove(environmentID)

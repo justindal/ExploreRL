@@ -14,7 +14,10 @@ struct PosterCard<Header: View, Content: View>: View {
                 .padding(.top, 20)
                 .padding(.bottom, 56)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(alignment: .leading) { PosterCardArt(poster: poster) }
+                .background(alignment: .leading) {
+                    PosterCardArt(poster: poster)
+                        .allowsHitTesting(false)
+                }
                 .clipped()
             content
         }

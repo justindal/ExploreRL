@@ -13,6 +13,8 @@ struct ContentView: View {
     @State private var evaluation = EvaluateViewModel()
     @State private var pendingImportURLs: [URL] = []
     @State private var environmentToOpen: String?
+    @State private var presets = PresetsViewModel()
+    @State private var importError: String?
 
     #if os(macOS)
         @State private var navigation = TrainNavigation()
@@ -43,12 +45,13 @@ struct ContentView: View {
         }
         .presentsPlay()
         .presentsWatch()
-        .onOpenURL { url in
-            guard url.pathExtension.lowercased() == "xrlsession" else { return }
-            hasSeenOnboarding = true
-            pendingImportURLs.append(url)
-            selectedTab = .library
+        .presentsPresets(train: trainViewModel) { id in
+            open(id)
+            selectedTab = .train
         }
+        .environment(presets)
+        .errorAlert($importError)
+        .onOpenURL(perform: importFile)
         .environment(
             \.environmentTitles,
             Dictionary(envSpecs.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
@@ -112,6 +115,33 @@ struct ContentView: View {
         )
     }
 
+    private func open(_ environmentID: String?) {
+        #if os(macOS)
+            navigation.selectedEnvironmentID = environmentID
+        #else
+            environmentToOpen = environmentID
+        #endif
+    }
+
+    private func importFile(_ url: URL) {
+        switch url.pathExtension.lowercased() {
+        case "xrlsession":
+            pendingImportURLs.append(url)
+        case EnvironmentPreset.fileExtension:
+            Task {
+                do {
+                    presets.presetToShow = try await presets.importPreset(from: url).id
+                } catch {
+                    importError = error.localizedDescription
+                }
+            }
+        default:
+            return
+        }
+        hasSeenOnboarding = true
+        selectedTab = .library
+    }
+
     private func finishOnboarding(_ result: OnboardingResult) async {
         if let id = result.environmentID {
             await trainViewModel.loadEnv(id: id)
@@ -119,11 +149,7 @@ struct ContentView: View {
                 trainViewModel.startTraining(for: id)
             }
         }
-        #if os(macOS)
-            navigation.selectedEnvironmentID = result.environmentID
-        #else
-            environmentToOpen = result.environmentID
-        #endif
+        open(result.environmentID)
         selectedTab = result.tab
         hasSeenOnboarding = true
     }

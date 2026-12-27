@@ -17,6 +17,9 @@ struct RunSettingsView: View {
             .sheet(item: $viewModel.sheet) { sheet in
                 RunSettingSheetView(sheet: sheet, viewModel: viewModel)
             }
+            .sheet(isPresented: $viewModel.showsPresets) {
+                RunPresetsSheet(run: viewModel)
+            }
             .alert("Reset to defaults?", isPresented: $confirmsReset) {
                 Button("Reset", role: .destructive, action: viewModel.resetToDefaults)
                 Button("Cancel", role: .cancel) {}

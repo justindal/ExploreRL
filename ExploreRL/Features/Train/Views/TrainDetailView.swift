@@ -188,4 +188,5 @@ struct TrainDetailView: View {
 
 #Preview {
     TrainDetailView(id: "CartPole", vm: TrainViewModel())
+        .environment(PresetsViewModel())
 }

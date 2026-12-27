@@ -15,6 +15,7 @@ struct RecentRunMenu: View {
         WatchAgentMenuButton(session: run, openWatch: openWatch)
         RaceAgentMenuButton(session: run, openPlay: openPlay)
         CompareButton { actions.compare(run) }
+        SavePresetButton(session: run)
         Divider()
         RecentRunSaveButtons(run: run, actions: actions)
         Divider()

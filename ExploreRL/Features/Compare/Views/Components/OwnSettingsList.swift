@@ -1,15 +1,15 @@
 import SwiftUI
 
 struct OwnSettingsList: View {
-    let slot: AgentSlot
-    let name: String
+    var slot: AgentSlot?
+    let title: String
     let topics: [SettingsComparison.OwnTopic]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
-                AgentLineKey(slot: slot)
-                Text("Settings of \(name)")
+                if let slot { AgentLineKey(slot: slot) }
+                Text(title)
                     .font(.app(.headline))
                     .foregroundStyle(AppColor.ink)
                     .accessibilityAddTraits(.isHeader)

@@ -29,6 +29,21 @@ struct EnvValueContract: Sendable {
     }
 }
 
+extension EnvValueContract {
+    /// The algorithms that can train in the environment.
+    var algorithms: [AlgorithmType] {
+        let isTabularOnly = if case .tuple = observation.kind { observation.kind.isTabular } else { false }
+        return AlgorithmType.allCases.filter { algorithm in
+            if algorithm.requiresDiscreteActions && !action.kind.isDiscrete { return false }
+            if algorithm.requiresContinuousActions && !action.kind.isContinuous { return false }
+            if algorithm.requiresDiscreteObservations {
+                return observation.kind.isDiscrete || isTabularOnly
+            }
+            return !isTabularOnly
+        }
+    }
+}
+
 struct SpaceContract: Sendable {
     let kind: SpaceKind
     let flatDimension: Int?

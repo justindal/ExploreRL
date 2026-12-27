@@ -109,6 +109,11 @@ struct SettingDefinition: Identifiable {
 }
 
 struct EnvSettingsConfig {
+    static func defaults(for envID: String) -> [String: SettingValue] {
+        Dictionary(
+            settings(for: envID).map { ($0.id, $0.defaultValue) }, uniquingKeysWith: { $1 })
+    }
+
     static func settings(for envID: String) -> [SettingDefinition] {
         let baseName = envID.split(separator: "-").first.map(String.init) ?? envID
         let seedSetting = SettingDefinition(

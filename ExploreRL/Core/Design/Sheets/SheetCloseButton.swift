@@ -1,10 +1,11 @@
 import SwiftUI
 
+/// Pass the sheet's own dismiss action. Read inside the sheet's navigation stack, that action has no effect on the Mac.
 struct SheetCloseButton: View {
-    @Environment(\.dismiss) private var dismiss
+    let action: () -> Void
 
     var body: some View {
-        Button { dismiss() } label: {
+        Button(action: action) {
             Image(systemName: "xmark")
                 .font(.app(.footnote).weight(.bold))
                 .foregroundStyle(AppColor.ink)
