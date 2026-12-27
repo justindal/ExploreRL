@@ -60,7 +60,7 @@ struct SettingsComparisonTests {
             "algorithm", "totalTimesteps", "seed", "tabular", "dqn", "ppo", "sac", "td3",
         ]
         let withoutEffect: Set = [
-            "evalFrequency", "evalEpisodes", "renderDuringTraining", "renderFPS",
+            "evalFrequency", "evalEpisodes", "renderDuringTraining", "renderFPS", "checkpoints",
         ]
         let names = Set(Mirror(reflecting: TrainingConfig()).children.compactMap(\.label))
         #expect(names == compared.union(withoutEffect))
