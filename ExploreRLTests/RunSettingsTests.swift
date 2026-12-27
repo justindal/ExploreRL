@@ -57,6 +57,24 @@ struct RunSettingsModelTests {
     }
 
     @Test
+    func testNumberStyle_showsSmallNumbersBothWays() {
+        let plain = SettingNumberStyle.plain
+        #expect(plain.alternateText(for: plain.text(0.001)) == "1e-3")
+        #expect(plain.alternateText(for: plain.text(0.00063)) == "6\(point)3e-4")
+        #expect(plain.alternateText(for: "1e-3") == plain.text(0.001))
+        #expect(plain.alternateText(for: "2.5E-4") == plain.text(0.00025))
+        #expect(plain.value(of: "2\(point)5e-4") == 0.00025)
+        #expect(plain.text(1e-8) == "1e-8")
+        for text in ["0", "1", plain.text(0.99), "1e-8", "1e-", "e", ""] {
+            #expect(plain.alternateText(for: text) == nil, "\(text)")
+        }
+        #expect(SettingNumberStyle.percent.alternateText(for: "0") == nil)
+        #expect(SettingNumberStyle.percent.alternateText(for: "1") == nil)
+    }
+
+    private var point: String { Locale.current.decimalSeparator ?? "." }
+
+    @Test
     func testLengthScale_coversShortLongAndPausedRuns() {
         let usual = TrainingLengthScale(steps: 100_000, trained: 0)
         #expect(usual.lower == 10_000 && usual.upper == 1_000_000)
