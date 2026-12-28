@@ -75,7 +75,7 @@ struct TrainingWorkspaceStage<StageMenu: View>: View {
             Color.clear
         } else {
             EnvironmentPosterArt(poster: poster)
-                .clipShape(.rect(cornerRadius: 30, style: .continuous))
+                .outlinedClip(in: .rect(cornerRadius: 30, style: .continuous))
         }
     }
 

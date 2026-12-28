@@ -12,7 +12,7 @@ struct SimplifiedEvaluation: View {
                     if !vm.state.renderEnabled {
                         EnvironmentPosterArt(poster: poster)
                             .frame(width: 76, height: 76)
-                            .clipShape(.rect(cornerRadius: 19, style: .continuous))
+                            .outlinedClip(in: .rect(cornerRadius: 19, style: .continuous))
                     }
                     EvaluationTitle(session: session, font: .app(.title2).bold())
                         .foregroundStyle(AppColor.ink)

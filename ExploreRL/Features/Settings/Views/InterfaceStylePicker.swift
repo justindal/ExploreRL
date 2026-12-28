@@ -68,7 +68,7 @@ struct InterfaceStylePicker: View {
 
     private func art(_ poster: EnvironmentPoster, radius: CGFloat) -> some View {
         EnvironmentPosterArt(poster: poster)
-            .clipShape(.rect(cornerRadius: radius, style: .continuous))
+            .outlinedClip(in: .rect(cornerRadius: radius, style: .continuous))
     }
 }
 

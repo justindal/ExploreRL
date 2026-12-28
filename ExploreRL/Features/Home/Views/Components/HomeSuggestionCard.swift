@@ -31,7 +31,7 @@ struct HomeSuggestionCard: View {
                         .background(.white, in: .capsule)
                         .padding(18)
                 }
-                .clipShape(.rect(cornerRadius: 30, style: .continuous))
+                .outlinedClip(in: .rect(cornerRadius: 30, style: .continuous))
                 .contentShape(.rect(cornerRadius: 30, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -49,7 +49,7 @@ struct HomeSuggestionRow: View {
         HStack(spacing: 14) {
             EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: spec.id))
                 .frame(width: 60, height: 60)
-                .clipShape(.rect(cornerRadius: 15, style: .continuous))
+                .outlinedClip(in: .rect(cornerRadius: 15, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 Text(spec.title)
                     .font(.app(.headline))

@@ -28,7 +28,7 @@ struct SystemCheckResults: View {
             if showsArtwork {
                 EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: estimate.environmentID))
                     .frame(width: 48, height: 48)
-                    .clipShape(.rect(cornerRadius: 12, style: .continuous))
+                    .outlinedClip(in: .rect(cornerRadius: 12, style: .continuous))
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 3) {

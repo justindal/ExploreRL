@@ -20,7 +20,7 @@ struct HomeAgentCard: View {
                         .background(.white, in: .circle)
                         .padding(12)
                 }
-                .clipShape(.rect(cornerRadius: 26, style: .continuous))
+                .outlinedClip(in: .rect(cornerRadius: 26, style: .continuous))
                 .contentShape(.rect(cornerRadius: 26, style: .continuous))
         }
         .buttonStyle(.plain)

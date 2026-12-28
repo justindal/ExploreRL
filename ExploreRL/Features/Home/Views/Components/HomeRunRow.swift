@@ -12,7 +12,7 @@ struct HomeRunRow: View {
                 HStack(spacing: 14) {
                     EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: id))
                         .frame(width: 76, height: 76)
-                        .clipShape(.rect(cornerRadius: 18, style: .continuous))
+                        .outlinedClip(in: .rect(cornerRadius: 18, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(title)
