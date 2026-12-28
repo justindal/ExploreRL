@@ -22,6 +22,11 @@ extension View {
         }
     }
 
+    func outlinedClip(in shape: some InsettableShape) -> some View {
+        clipShape(shape)
+            .outlined(in: shape)
+    }
+
     func outlinedSurface(in shape: some InsettableShape) -> some View {
         background(AppColor.surface, in: shape)
             .outlined(in: shape)

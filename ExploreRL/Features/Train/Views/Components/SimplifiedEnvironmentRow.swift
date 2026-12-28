@@ -14,7 +14,7 @@ struct SimplifiedEnvironmentRow: View {
         HStack(spacing: 14) {
             EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: environmentID))
                 .frame(width: 76, height: 76)
-                .clipShape(.rect(cornerRadius: 18, style: .continuous))
+                .outlinedClip(in: .rect(cornerRadius: 18, style: .continuous))
 
             let layout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))

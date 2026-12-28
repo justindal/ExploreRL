@@ -7,7 +7,7 @@ struct EnvironmentThumbnail: View {
     var body: some View {
         EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: environmentID))
             .frame(width: size, height: size)
-            .clipShape(.rect(cornerRadius: size / 4, style: .continuous))
+            .outlinedClip(in: .rect(cornerRadius: size / 4, style: .continuous))
             .accessibilityHidden(true)
     }
 }

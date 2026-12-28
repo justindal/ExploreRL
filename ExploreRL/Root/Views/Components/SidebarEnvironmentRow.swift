@@ -13,7 +13,7 @@ struct SidebarEnvironmentRow: View {
             HStack(spacing: usesPosters ? 12 : 10) {
                 EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: id))
                     .frame(width: artSize, height: artSize)
-                    .clipShape(.rect(cornerRadius: artSize * 0.25, style: .continuous))
+                    .outlinedClip(in: .rect(cornerRadius: artSize * 0.25, style: .continuous))
                 if usesPosters {
                     VStack(alignment: .leading, spacing: 2) {
                         name

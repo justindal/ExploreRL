@@ -10,7 +10,7 @@ struct SessionHero: View {
                 SessionTitle(session: session, color: poster.ink)
                     .padding(20)
             }
-            .clipShape(.rect(cornerRadius: 30, style: .continuous))
+            .outlinedClip(in: .rect(cornerRadius: 30, style: .continuous))
             .accessibilityElement(children: .combine)
     }
 

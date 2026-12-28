@@ -74,7 +74,7 @@ private struct HomePlayCard: View {
                         .background(.white, in: .capsule)
                         .padding(12)
                 }
-                .clipShape(shape)
+                .outlinedClip(in: shape)
                 .contentShape(shape)
         }
         .buttonStyle(.plain)
@@ -94,7 +94,7 @@ private struct HomePlayRow: View {
         HStack(spacing: 14) {
             EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: entry.game.id))
                 .frame(width: 60, height: 60)
-                .clipShape(.rect(cornerRadius: 15, style: .continuous))
+                .outlinedClip(in: .rect(cornerRadius: 15, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.title)
                     .font(.app(.headline))

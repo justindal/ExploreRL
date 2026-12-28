@@ -58,7 +58,7 @@ struct HomeContinueRow: View {
         HStack(spacing: 14) {
             EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: run.environmentID))
                 .frame(width: 60, height: 60)
-                .clipShape(.rect(cornerRadius: 15, style: .continuous))
+                .outlinedClip(in: .rect(cornerRadius: 15, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.app(.headline))

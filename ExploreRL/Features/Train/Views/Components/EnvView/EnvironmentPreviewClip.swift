@@ -9,7 +9,10 @@ private struct EnvironmentPreviewClip: ViewModifier {
     @Environment(\.isStagePreview) private var isStagePreview
 
     func body(content: Content) -> some View {
-        content.clipShape(.rect(cornerRadius: isStagePreview ? 0 : 20, style: .continuous))
+        let shape = RoundedRectangle(cornerRadius: isStagePreview ? 0 : 20, style: .continuous)
+        content
+            .clipShape(shape)
+            .outlined(in: shape, isVisible: !isStagePreview)
     }
 }
 

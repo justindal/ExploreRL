@@ -66,7 +66,7 @@ struct SimplifiedSessionDetail: View {
         HStack(spacing: 14) {
             EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: session.environmentID))
                 .frame(width: 76, height: 76)
-                .clipShape(.rect(cornerRadius: 19, style: .continuous))
+                .outlinedClip(in: .rect(cornerRadius: 19, style: .continuous))
             SessionTitle(session: session)
         }
     }

@@ -9,7 +9,7 @@ struct RecentRunRow: View {
         HStack(spacing: 14) {
             EnvironmentPosterArt(poster: EnvironmentPoster(environmentID: run.environmentID))
                 .frame(width: 44, height: 44)
-                .clipShape(.rect(cornerRadius: 12, style: .continuous))
+                .outlinedClip(in: .rect(cornerRadius: 12, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 let layout = dynamicTypeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))

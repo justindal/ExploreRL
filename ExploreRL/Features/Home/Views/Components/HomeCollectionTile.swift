@@ -8,7 +8,7 @@ struct HomeCollectionTile: View {
             .aspectRatio(1, contentMode: .fit)
             .saturation(isTrained ? 1 : 0)
             .opacity(isTrained ? 1 : 0.28)
-            .clipShape(shape)
+            .outlinedClip(in: shape)
             .overlay(alignment: .bottomTrailing) {
                 if entry.progress == .solved {
                     Image(systemName: "checkmark")
