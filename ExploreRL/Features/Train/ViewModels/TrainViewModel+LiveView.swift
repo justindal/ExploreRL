@@ -1,8 +1,10 @@
 import Foundation
 
 extension TrainViewModel {
-    func showsChartsOnStage(for id: String) -> Bool {
-        !trainingConfig(for: id).renderDuringTraining && trainingState(for: id).hasHistory
+    func stageContent(for id: String, besideSettings: Bool) -> TrainingStageContent {
+        guard trainingState(for: id).hasHistory else { return .picture }
+        guard trainingConfig(for: id).renderDuringTraining else { return .charts }
+        return besideSettings ? .pictureAndCharts : .picture
     }
 
     func canChangeLiveView(for id: String) -> Bool {
