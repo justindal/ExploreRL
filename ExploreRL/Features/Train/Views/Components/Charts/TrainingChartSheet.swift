@@ -102,6 +102,7 @@ private struct MetricPicker: View {
             .padding(.horizontal, 16)
             .frame(minHeight: 44)
             .background(isSelected ? AppColor.ink : AppColor.surface, in: .capsule)
+            .outlined(in: .capsule)
             .contentShape(.capsule)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

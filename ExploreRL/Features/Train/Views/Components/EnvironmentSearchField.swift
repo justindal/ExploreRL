@@ -25,7 +25,7 @@ struct EnvironmentSearchField: View {
         .font(.app(.body))
         .padding(.horizontal, 16)
         .frame(minHeight: 48)
-        .background(AppColor.surface, in: .capsule)
+        .outlinedSurface(in: .capsule)
         .contentShape(.capsule)
         .onTapGesture { isFocused = true }
         .onChange(of: isFocused) { _, isFocused in

@@ -35,6 +35,7 @@ struct RunSettingsCard: ViewModifier {
             .padding(.horizontal, usesPosters ? 22 : 8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(usesPosters ? fill : .clear, in: .rect(cornerRadius: 26, style: .continuous))
+            .outlined(in: .rect(cornerRadius: 26, style: .continuous), isVisible: usesPosters)
     }
 }
 

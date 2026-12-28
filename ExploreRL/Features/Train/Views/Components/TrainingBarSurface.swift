@@ -7,6 +7,7 @@ extension View {
         if #available(iOS 26, macOS 26, *) {
             background(AppColor.surface.opacity(0.7), in: shape)
                 .glassEffect(.regular.interactive(), in: shape)
+                .outlined(in: shape)
         } else {
             environment(\.colorScheme, .dark)
                 .background {

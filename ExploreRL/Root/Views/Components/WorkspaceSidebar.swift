@@ -45,6 +45,7 @@ struct WorkspaceSidebar: View {
             }
         }
         .background(AppColor.paper)
+        .outlined(edge: .trailing)
         .task(id: selection) { await vm.refreshSavedAgents() }
         #if os(macOS)
             .focusable()
