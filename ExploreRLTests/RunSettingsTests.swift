@@ -233,19 +233,35 @@ struct RunSettingsViewModelTests {
 @MainActor
 struct StageChartsTests {
     @Test
-    func testShowsChartsOnStage_whenLiveViewIsOff_needsHistory() {
+    func testStageContent_whenRunHasNoResults_keepsThePicture() {
         let viewModel = TrainViewModel()
-        viewModel.updateTrainingConfig(for: "CartPole") { $0.renderDuringTraining = false }
-        #expect(!viewModel.showsChartsOnStage(for: "CartPole"))
-        viewModel.updateTrainingState(for: "CartPole") { $0.rewardHistory = [1, 2] }
-        #expect(viewModel.showsChartsOnStage(for: "CartPole"))
+        for isRendering in [true, false] {
+            viewModel.updateTrainingConfig(for: "CartPole") { $0.renderDuringTraining = isRendering }
+            for besideSettings in [true, false] {
+                #expect(
+                    viewModel.stageContent(for: "CartPole", besideSettings: besideSettings)
+                        == .picture)
+            }
+        }
     }
 
     @Test
-    func testShowsChartsOnStage_whenLiveViewIsOn_keepsTheEnvironment() {
+    func testStageContent_whenLiveViewIsOff_showsTheCharts() {
+        let viewModel = TrainViewModel()
+        viewModel.updateTrainingConfig(for: "CartPole") { $0.renderDuringTraining = false }
+        viewModel.updateTrainingState(for: "CartPole") { $0.rewardHistory = [1, 2] }
+        for besideSettings in [true, false] {
+            #expect(
+                viewModel.stageContent(for: "CartPole", besideSettings: besideSettings) == .charts)
+        }
+    }
+
+    @Test
+    func testStageContent_whenSettingsHideTheChartsPanel_showsBoth() {
         let viewModel = TrainViewModel()
         viewModel.updateTrainingConfig(for: "CartPole") { $0.renderDuringTraining = true }
         viewModel.updateTrainingState(for: "CartPole") { $0.rewardHistory = [1, 2] }
-        #expect(!viewModel.showsChartsOnStage(for: "CartPole"))
+        #expect(viewModel.stageContent(for: "CartPole", besideSettings: true) == .pictureAndCharts)
+        #expect(viewModel.stageContent(for: "CartPole", besideSettings: false) == .picture)
     }
 }

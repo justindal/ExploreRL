@@ -5,6 +5,7 @@ struct TrainingWorkspaceStage<StageMenu: View>: View {
     let id: String
     let env: any Env
     @Bindable var vm: TrainViewModel
+    let content: TrainingStageContent
     let onOpenRun: (String) -> Void
     @ViewBuilder let menu: StageMenu
     @Environment(\.usesPosters) private var usesPosters
@@ -26,19 +27,21 @@ struct TrainingWorkspaceStage<StageMenu: View>: View {
                     .fixedSize()
             }
             .padding(.horizontal, 28)
-            if showsCharts {
-                TrainingStageCharts(
-                    state: vm.trainingState(for: id), algorithm: config.algorithm,
-                    goal: env.spec?.rewardThreshold,
-                    checkpoints: vm.runCheckpoints[id] ?? []
-                )
-                .id(id)
-                .transition(chartsTransition)
-            } else {
+            if content != .charts {
                 preview
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(.horizontal, 28)
-                    .padding(.bottom, 20)
+                    .padding(.bottom, content == .picture ? 20 : 0)
+            }
+            if content != .picture {
+                TrainingStageCharts(
+                    state: vm.trainingState(for: id), algorithm: config.algorithm,
+                    goal: env.spec?.rewardThreshold,
+                    checkpoints: vm.runCheckpoints[id] ?? [],
+                    isCompact: content == .pictureAndCharts
+                )
+                .id(id)
+                .transition(chartsTransition)
             }
         }
         .padding(.top, 20)
@@ -50,7 +53,7 @@ struct TrainingWorkspaceStage<StageMenu: View>: View {
             .padding(.bottom, 24)
         }
         .background { backdrop.ignoresSafeArea() }
-        .animation(reducesMotion ? nil : .smooth(duration: 0.4), value: showsCharts)
+        .animation(reducesMotion ? nil : .smooth(duration: 0.4), value: content)
         .animation(.smooth(duration: 0.3), value: vm.isFinished(id))
     }
 
@@ -80,7 +83,7 @@ struct TrainingWorkspaceStage<StageMenu: View>: View {
     private var backdrop: some View {
         if !usesPosters {
             AppColor.paper
-        } else if showsEnvironment || showsCharts {
+        } else if showsEnvironment || content != .picture {
             poster.background
         } else {
             EnvironmentPosterArt(poster: poster)
@@ -88,7 +91,7 @@ struct TrainingWorkspaceStage<StageMenu: View>: View {
     }
 
     private var barColorScheme: ColorScheme {
-        guard usesPosters, !showsCharts else { return colorScheme }
+        guard usesPosters, content == .picture else { return colorScheme }
         return poster.usesDarkInk ? .light : .dark
     }
 
@@ -97,8 +100,6 @@ struct TrainingWorkspaceStage<StageMenu: View>: View {
     }
 
     private var showsEnvironment: Bool { config.renderDuringTraining }
-
-    private var showsCharts: Bool { vm.showsChartsOnStage(for: id) }
 
     private var config: TrainingConfig { vm.trainingConfig(for: id) }
 

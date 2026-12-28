@@ -17,7 +17,9 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            TrainingWorkspaceStage(id: id, env: env, vm: vm, onOpenRun: onOpenRun) { menu }
+            TrainingWorkspaceStage(
+                id: id, env: env, vm: vm, content: stageContent, onOpenRun: onOpenRun
+            ) { menu }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             sidePanel
                 .frame(width: Self.sidePanelWidth(in: width))
@@ -26,6 +28,10 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
         }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
         .task { await vm.refreshSavedAgents() }
+    }
+
+    private var stageContent: TrainingStageContent {
+        vm.stageContent(for: id, besideSettings: showsSettings)
     }
 
     @ViewBuilder
@@ -52,7 +58,7 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
         } else {
             ScrollView {
                 TrainingRunDetails(
-                    id: id, env: env, vm: vm, showsCharts: !vm.showsChartsOnStage(for: id),
+                    id: id, env: env, vm: vm, showsCharts: stageContent == .picture,
                     onEditSettings: { showsSettings = true }, onEvaluate: onEvaluate
                 )
                 .padding(.vertical, 20)
