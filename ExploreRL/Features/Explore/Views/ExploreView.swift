@@ -135,7 +135,10 @@ struct ExploreView: View {
                             NavigationLink(value: item) {
                                 ExploreItemRow(item: item)
                             }
-                            .listRowBackground(AppColor.surface)
+                            .listRowBackground(
+                                GroupedRowSurface(
+                                    isFirst: item == entry.items.first,
+                                    isLast: item == entry.items.last))
                         }
                     }
                 }

@@ -26,7 +26,7 @@ struct TrainingMetricCard: View {
             .minimumScaleFactor(0.75)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppColor.surface, in: .rect(cornerRadius: 22, style: .continuous))
+            .outlinedSurface(in: .rect(cornerRadius: 22, style: .continuous))
             .contentShape(.rect(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(.plain)

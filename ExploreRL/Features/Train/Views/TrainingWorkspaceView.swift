@@ -25,6 +25,7 @@ struct TrainingWorkspaceView<StageMenu: View>: View {
                 .frame(width: Self.sidePanelWidth(in: width))
                 .frame(maxHeight: .infinity)
                 .background { AppColor.paper.ignoresSafeArea() }
+                .outlined(edge: .leading)
         }
         .onGeometryChange(for: Double.self) { $0.size.width } action: { width = $0 }
         .task { await vm.refreshSavedAgents() }

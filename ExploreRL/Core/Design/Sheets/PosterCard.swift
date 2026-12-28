@@ -23,6 +23,7 @@ struct PosterCard<Header: View, Content: View>: View {
         }
         .background(AppColor.surface)
         .clipShape(.rect(cornerRadius: 26, style: .continuous))
+        .outlined(in: .rect(cornerRadius: 26, style: .continuous))
     }
 }
 

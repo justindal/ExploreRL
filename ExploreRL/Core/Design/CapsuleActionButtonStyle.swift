@@ -43,12 +43,14 @@ private struct CapsuleActionSurface: ViewModifier {
                     in: .capsule
                 )
                 .glassEffect(.regular, in: .capsule)
+                .outlined(in: .capsule, isVisible: !isProminent)
         } else {
             content.background {
                 Capsule()
                     .fill(isProminent ? AppColor.prominentFill : AppColor.surface)
                     .shadow(color: .black.opacity(0.2), radius: 14, y: 6)
             }
+            .outlined(in: .capsule, isVisible: !isProminent)
         }
     }
 }

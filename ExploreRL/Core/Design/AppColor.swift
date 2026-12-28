@@ -3,6 +3,7 @@ import SwiftUI
 enum AppColor {
     static let paper = Color("Paper")
     static let surface = Color("Surface")
+    static let outline = Color("Outline")
     static let prominentFill = Color("ProminentFill")
     static let ink = Color("Ink")
     static let secondaryInk = Color("SecondaryInk")

@@ -52,7 +52,7 @@ struct ExploreDocPage<Content: View>: View {
                             .foregroundStyle(.tertiary)
                     }
                     .padding(10)
-                    .background(AppColor.surface, in: .rect(cornerRadius: 14))
+                    .outlinedSurface(in: .rect(cornerRadius: 14))
                 }
                 .buttonStyle(.plain)
             }

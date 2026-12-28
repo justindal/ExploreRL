@@ -81,7 +81,7 @@ private struct AlgorithmCard: View {
             }
             .padding(18)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(AppColor.surface, in: shape)
+            .outlinedSurface(in: shape)
             .overlay {
                 if isSelected { shape.strokeBorder(AppColor.brand, lineWidth: 3) }
             }

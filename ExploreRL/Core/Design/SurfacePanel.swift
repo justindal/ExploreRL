@@ -8,6 +8,7 @@ extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(AppColor.surface)
             .clipShape(.rect(cornerRadius: 26, style: .continuous))
+            .outlined(in: .rect(cornerRadius: 26, style: .continuous))
     }
 
     func paperList() -> some View {

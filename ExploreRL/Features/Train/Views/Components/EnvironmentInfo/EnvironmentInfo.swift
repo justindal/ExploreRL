@@ -102,6 +102,7 @@ struct EnvironmentInfo: View {
         }
         .padding()
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .outlined(in: RoundedRectangle(cornerRadius: 12))
     }
 
     @ViewBuilder
@@ -148,6 +149,7 @@ struct EnvironmentInfo: View {
                 .regularMaterial,
                 in: RoundedRectangle(cornerRadius: 12)
             )
+            .outlined(in: RoundedRectangle(cornerRadius: 12))
         }
     }
 
