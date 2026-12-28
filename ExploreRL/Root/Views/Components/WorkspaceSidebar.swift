@@ -45,6 +45,9 @@ struct WorkspaceSidebar: View {
             }
         }
         .background(AppColor.paper)
+        #if os(macOS)
+            .overlay(alignment: .top) { titleBarCover }
+        #endif
         .outlined(edge: .trailing)
         .task(id: selection) { await vm.refreshSavedAgents() }
         #if os(macOS)
@@ -66,6 +69,16 @@ struct WorkspaceSidebar: View {
     }
 
     #if os(macOS)
+        /// Keeps scrolled rows from showing under the window buttons on pages that hide the toolbar's background.
+        private var titleBarCover: some View {
+            Color.clear
+                .frame(height: 0)
+                .frame(maxWidth: .infinity)
+                .background { AppColor.paper.ignoresSafeArea(edges: .top) }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+
         private func moveSelection(_ direction: MoveCommandDirection) {
             let destinations =
                 tabs.map(WorkspaceDestination.tab)
